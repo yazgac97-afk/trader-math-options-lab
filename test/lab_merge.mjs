@@ -1,0 +1,4 @@
+import { mergeLab } from '../src/lab/merge.js'; import assert from 'assert';
+const a = { x: { n: 3, c: 2, r: [[1, 5, 20261201, 1, 0], [0, 6, 20261202, 1, 0]], lv: 1, t: 10 } }, b = { x: { n: 5, c: 4, r: [[1, 5, 20261201, 1, 0], [1, 7, 20261203, 1, 0]], lv: 2, t: 20 }, y: { n: 1, c: 1, r: [[1, 1, 1, 1, 0]], t: 1 } };
+const m = JSON.parse(mergeLab('tol.lab.st', JSON.stringify(a), JSON.stringify(b))); assert.equal(m.x.n, 5); assert.equal(m.x.lv, 2); assert.equal(m.x.r.length, 3); assert(m.y); const again = mergeLab('tol.lab.st', JSON.stringify(m), JSON.stringify(b)); assert.equal(JSON.parse(again).x.r.length, 3);
+assert.equal(JSON.parse(mergeLab('tol.lab.mis', JSON.stringify([{ id: 'x', seed: 1, d: 1, t: 1 }]), JSON.stringify([{ id: 'x', seed: 1, d: 1, t: 5 }, { id: 'x', seed: 2, d: 1, t: 2 }]))).length, 2); assert.equal(JSON.parse(mergeLab('tol.lab.log', '[{"t":1}]', '[{"t":1},{"t":2}]')).length, 2); console.log('merge ok');

@@ -1,0 +1,15 @@
+const { app, BrowserWindow, ipcMain, safeStorage, session, shell, screen } = require('electron'); const path = require('path'), fs = require('fs');
+// Own data folder, separate from Trader Math Games.
+app.setPath('userData', path.join(app.getPath('appData'), 'Trader Math Options Lab'));
+if (!app.requestSingleInstanceLock()) app.quit(); let win = null; app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+const F = (n) => path.join(app.getPath('userData'), n); const read = (n) => { try { return JSON.parse(fs.readFileSync(F(n), 'utf8')); } catch { return null; } };
+ipcMain.handle('key:get', () => { try { return safeStorage.decryptString(fs.readFileSync(F('ai-key.bin'))); } catch { return ''; } });
+ipcMain.handle('key:set', (_e, v) => { try { if (!v) { fs.rmSync(F('ai-key.bin'), { force: true }); return true; } if (!safeStorage.isEncryptionAvailable()) throw new Error('secure storage unavailable'); fs.writeFileSync(F('ai-key.bin'), safeStorage.encryptString(String(v))); return true; } catch (e) { throw new Error('key not saved: ' + e.message); } });
+function create() { const s = read('window.json') || {}; const o = { width: s.w || 1280, height: s.h || 860 }; if (Number.isFinite(s.x) && screen.getAllDisplays().some((d) => s.x + 80 > d.workArea.x && s.x < d.workArea.x + d.workArea.width - 80 && s.y >= d.workArea.y - 10 && s.y < d.workArea.y + d.workArea.height - 80)) { o.x = s.x; o.y = s.y; }
+  win = new BrowserWindow({ ...o, minWidth: 360, minHeight: 480, title: 'Trader Math Options Lab', backgroundColor: '#101215', autoHideMenuBar: true, icon: path.join(__dirname, 'icon.ico'), webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false } }); if (s.max) win.maximize(); win.setMenu(null);
+  const save = () => { if (!win || win.isDestroyed()) return; const b = win.getNormalBounds(); try { fs.mkdirSync(app.getPath('userData'), { recursive: true }); fs.writeFileSync(F('window.json'), JSON.stringify({ x: b.x, y: b.y, w: b.width, h: b.height, max: win.isMaximized() })); } catch {} }; win.on('close', save);
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); win.webContents.on('will-navigate', (e, u) => { if (!u.startsWith('file:')) e.preventDefault(); });
+  win.webContents.on('before-input-event', (e, i) => { if (i.type !== 'keyDown') return; if (i.key === 'F11') { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); } else if (i.key === 'F12') { win.webContents.toggleDevTools(); e.preventDefault(); } });
+  win.loadFile(path.join(__dirname, 'app', 'index.html')); }
+app.whenReady().then(() => { session.defaultSession.webRequest.onBeforeRequest((d, cb) => cb({ cancel: !/^(file:|data:|blob:|devtools:|https:\/\/api\.anthropic\.com\/)/.test(d.url) })); session.defaultSession.setPermissionRequestHandler((_w, p, cb) => cb(p === 'fullscreen' || p === 'clipboard-sanitized-write' || p === 'clipboard-read')); create(); app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) create(); }); });
+app.on('window-all-closed', () => app.quit());
