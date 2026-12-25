@@ -16,6 +16,7 @@ export const ACTIONS = {
   mistakes: ['Ctrl+Shift+E', ['Mistake notebook', 'Hata defteri'], 'global'],
   flashcards: ['Ctrl+Shift+Y', ['Flashcards due', 'Zamanı gelen kartlar'], 'global'],
   ai: ['Ctrl+I', ['Open AI coach', 'AI koçu aç'], 'global'],
+  snip: ['S', ['Select an area for the AI chat', 'AI sohbeti için alan seç'], 'global'],
 };
 const RESERVED = new Set(['Ctrl+C', 'Ctrl+V', 'Ctrl+X', 'Ctrl+A', 'Ctrl+Z', 'Ctrl+Y', 'Ctrl+Shift+Z', 'Alt+F4', 'Ctrl+W', 'Ctrl+N', 'Ctrl+T', 'Ctrl+Shift+I', 'F12', 'F11']);
 export const binding = (id) => (store.get('keys', {})[id] ?? ACTIONS[id][0]);
@@ -53,8 +54,8 @@ export function onKey(e) {
   for (const id of Object.keys(ACTIONS)) {
     const b = norm(binding(id) || ''); if (!b || (b !== c1 && b !== c2)) continue;
     const [, , scope] = ACTIONS[id];
-    if (inAi && id !== 'palette') return; // never steal keys from the AI chat input
-    if (inText && !/^(Ctrl|Alt|F\d)/.test(b)) return; // plain keys stay with the field (answer entry, search, notes)
+    if (id === 'snip' && inText && !el.matches('.lb-in,.cc-a input')) return; if (inAi && id !== 'palette' && id !== 'snip') return; // never steal keys from the AI chat input
+    if (inText && id !== 'snip' && !/^(Ctrl|Alt|F\d)/.test(b)) return; // plain keys stay with the field (answer entry, search, notes)
     if (scope === 'game' && !ctx.game) continue; if (scope === 'lobby' && !ctx.lobby) continue;
     const fn = handlers[id] || (id.startsWith('pin') ? () => handlers.pin(+id.slice(3)) : null); if (!fn) continue;
     if (e.repeat && !/^(nextTab|prevTab|back|fwd)$/.test(id)) { e.preventDefault(); return; }

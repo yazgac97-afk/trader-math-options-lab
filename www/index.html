@@ -15921,7 +15921,8 @@ body.in-game .gtop .back-link{min-height:40px;display:inline-flex;align-items:ce
     dashboard: ["Ctrl+Shift+D", ["Dashboard", "Kontrol paneli"], "global"],
     mistakes: ["Ctrl+Shift+E", ["Mistake notebook", "Hata defteri"], "global"],
     flashcards: ["Ctrl+Shift+Y", ["Flashcards due", "Zamanı gelen kartlar"], "global"],
-    ai: ["Ctrl+I", ["Open AI coach", "AI koçu aç"], "global"]
+    ai: ["Ctrl+I", ["Open AI coach", "AI koçu aç"], "global"],
+    snip: ["S", ["Select an area for the AI chat", "AI sohbeti için alan seç"], "global"]
   };
   var RESERVED = /* @__PURE__ */ new Set(["Ctrl+C", "Ctrl+V", "Ctrl+X", "Ctrl+A", "Ctrl+Z", "Ctrl+Y", "Ctrl+Shift+Z", "Alt+F4", "Ctrl+W", "Ctrl+N", "Ctrl+T", "Ctrl+Shift+I", "F12", "F11"]);
   var binding = (id) => store.get("keys", {})[id] ?? ACTIONS[id][0];
@@ -15994,8 +15995,9 @@ body.in-game .gtop .back-link{min-height:40px;display:inline-flex;align-items:ce
       const b = norm(binding(id) || "");
       if (!b || b !== c1 && b !== c2) continue;
       const [, , scope] = ACTIONS[id];
-      if (inAi && id !== "palette") return;
-      if (inText && !/^(Ctrl|Alt|F\d)/.test(b)) return;
+      if (id === "snip" && inText && !el.matches(".lb-in,.cc-a input")) return;
+      if (inAi && id !== "palette" && id !== "snip") return;
+      if (inText && id !== "snip" && !/^(Ctrl|Alt|F\d)/.test(b)) return;
       if (scope === "game" && !ctx.game) continue;
       if (scope === "lobby" && !ctx.lobby) continue;
       const fn = handlers[id] || (id.startsWith("pin") ? () => handlers.pin(+id.slice(3)) : null);
@@ -16101,6 +16103,133 @@ body.in-game .gtop .back-link{min-height:40px;display:inline-flex;align-items:ce
     return wrap;
   }
 
+  // src/snip.js
+  var on = null;
+  function pickArea() {
+    if (on) {
+      on(null);
+      return Promise.resolve(null);
+    }
+    return new Promise((done) => {
+      const box = h("div.snip-r"), tip = h("div.snip-t", h("span", L("Drag over the part you want. Esc cancels.", "İstediğin yeri sürükleyerek seç. Esc iptal eder.")), h("button.xbtn", { type: "button", title: L("Cancel", "İptal"), "aria-label": L("Cancel", "İptal"), onpointerdown: (e) => e.stopPropagation(), onclick: () => end(null) }, "✕"));
+      const ov = h("div.snip", { role: "dialog", "aria-label": L("Select an area", "Alan seç") }, box, tip);
+      let a = null, r2 = null;
+      const end = (v) => {
+        on = null;
+        ov.remove();
+        window.removeEventListener("keydown", key, true);
+        done(v);
+      };
+      on = end;
+      const key = (e) => {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (e.key === "Escape" || e.key.toLowerCase() === "s" && !e.repeat) end(null);
+      };
+      ov.addEventListener("pointerdown", (e) => {
+        if (e.button) return;
+        e.preventDefault();
+        ov.setPointerCapture(e.pointerId);
+        a = [e.clientX, e.clientY];
+        r2 = null;
+        tip.style.opacity = 0;
+      });
+      ov.addEventListener("pointermove", (e) => {
+        if (!a) return;
+        const x = Math.max(0, Math.min(a[0], e.clientX)), y = Math.max(0, Math.min(a[1], e.clientY));
+        r2 = { x, y, w: Math.min(innerWidth, Math.max(a[0], e.clientX)) - x, h: Math.min(innerHeight, Math.max(a[1], e.clientY)) - y };
+        ov.classList.add("go");
+        Object.assign(box.style, { left: r2.x + "px", top: r2.y + "px", width: r2.w + "px", height: r2.h + "px" });
+      });
+      const up2 = () => {
+        if (!a) return;
+        a = null;
+        if (r2 && r2.w > 12 && r2.h > 12) return end(r2);
+        ov.classList.remove("go");
+        tip.style.opacity = 1;
+      };
+      ov.addEventListener("pointerup", up2);
+      ov.addEventListener("pointercancel", up2);
+      window.addEventListener("keydown", key, true);
+      document.body.append(ov);
+    });
+  }
+  var XH = "http://www.w3.org/1999/xhtml";
+  function copy() {
+    const src = document.body, body = src.cloneNode(true);
+    const A2 = [src, ...src.querySelectorAll("*")], B2 = [body, ...body.querySelectorAll("*")];
+    A2.forEach((e, i) => {
+      const c = B2[i];
+      if (e.tagName === "INPUT" && e.type !== "password") {
+        c.setAttribute("value", e.value);
+        if (e.checked) c.setAttribute("checked", "");
+      } else if (e.tagName === "INPUT") c.setAttribute("value", "");
+      else if (e.tagName === "TEXTAREA") c.textContent = e.value;
+      else if (e.tagName === "SELECT") [...c.options].forEach((o, k) => k === e.selectedIndex ? o.setAttribute("selected", "") : o.removeAttribute("selected"));
+      if (e !== src && e.scrollTop > 0 && e.tagName !== "TEXTAREA" && c.firstElementChild) {
+        c.style.overflow = "hidden";
+        c.firstElementChild.style.marginTop = -e.scrollTop + "px";
+      }
+    });
+    body.querySelectorAll(".snip,.sel-bar,.ai-bub,script,.toast").forEach((e) => e.remove());
+    const main2 = body.querySelector("#app .shell");
+    if (main2 && scrollY) main2.style.setProperty("transform", `translateY(${-scrollY}px)`);
+    body.style.height = innerHeight + "px";
+    body.style.overflow = "hidden";
+    body.style.margin = "0";
+    return body;
+  }
+  async function grab(r2) {
+    const W3 = innerWidth, H3 = innerHeight, de = document.documentElement;
+    const body = copy();
+    const root2 = document.createElementNS(XH, "html");
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    for (const { name, value } of [...de.attributes]) {
+      root2.setAttribute(name, value);
+      if (/^data-|^style$|^class$/.test(name)) svg.setAttribute(name, value);
+    }
+    svg.setAttribute("width", W3);
+    svg.setAttribute("height", H3);
+    svg.setAttribute("viewBox", `0 0 ${W3} ${H3}`);
+    const fo = document.createElementNS("http://www.w3.org/2000/svg", "foreignObject");
+    fo.setAttribute("width", W3);
+    fo.setAttribute("height", H3);
+    const st2 = document.createElementNS(XH, "style");
+    st2.textContent = [...document.querySelectorAll("head style")].map((s) => s.textContent).join("\n") + "\n*{animation:none!important;transition:none!important;caret-color:transparent!important}";
+    root2.style.cssText += `;width:${W3}px;height:${H3}px;overflow:hidden;display:block`;
+    root2.append(st2, body);
+    fo.append(root2);
+    svg.append(fo);
+    const xml = new XMLSerializer().serializeToString(svg).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "");
+    const im = new Image();
+    im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml);
+    await im.decode();
+    await new Promise((f) => setTimeout(f, 60));
+    const k = Math.min(Math.max(2, devicePixelRatio || 1), 1500 / Math.max(r2.w, r2.h), 3);
+    const cv2 = document.createElement("canvas");
+    cv2.width = Math.round(r2.w * k);
+    cv2.height = Math.round(r2.h * k);
+    const g2 = cv2.getContext("2d");
+    g2.fillStyle = getComputedStyle(document.body).backgroundColor;
+    g2.fillRect(0, 0, cv2.width, cv2.height);
+    g2.scale(k, k);
+    g2.drawImage(im, -r2.x, -r2.y, W3, H3);
+    clear(root2);
+    return cv2.toDataURL("image/png");
+  }
+  async function snip() {
+    const r2 = await pickArea();
+    if (!r2) return null;
+    try {
+      return await grab(r2);
+    } catch (e) {
+      console.error(e);
+      toast(L("This area could not be captured.", "Bu alan alınamadı."));
+      return null;
+    }
+  }
+  var SNIP_CSS = `.snip{position:fixed;inset:0;z-index:600;cursor:crosshair;touch-action:none;user-select:none;background:#0000001f}.snip.go{background:transparent}.snip-r{position:absolute;display:none;border:2px solid var(--acc);border-radius:4px;box-shadow:0 0 0 9999px #00000059}.snip.go .snip-r{display:block}.snip-t{position:absolute;top:18px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:var(--tx);color:var(--pn);border-radius:12px;padding:6px 6px 6px 16px;font-size:14px;width:max-content;max-width:calc(100vw - 24px)}.snip-t .xbtn{color:inherit}`;
+
   // src/ai.js
   var API = "https://api.anthropic.com/v1";
   var KIT = null;
@@ -16113,7 +16242,7 @@ body.in-game .gtop .back-link{min-height:40px;display:inline-flex;align-items:ce
   var busy = false;
   var showSet = false;
   var maxed = false;
-  var pendingImg = null;
+  var imgs = [];
   var ctxFn = () => ({});
   var cur = {};
   var fresh = (m = mode) => ({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), mode: m, t: Date.now(), th: [] });
@@ -16300,12 +16429,14 @@ ${quote}
 ${a.text}`;
     }));
     if (ad.length) content.push({ type: "text", text: ad.join("\n\n") });
-    if (pendingImg) content.push({ type: "image", source: { type: "base64", media_type: pendingImg.type, data: pendingImg.data } });
+    for (const p of imgs) content.push({ type: "image", source: { type: "base64", media_type: p.type, data: p.data } });
     content.push({ type: "text", text: text0 });
     freeze(th);
-    th.push({ role: "user", content, text: text0, quote, img: pendingImg && pendingImg.url, hidden });
-    pendingImg = null;
+    th.push({ role: "user", content, text: text0, quote, imgs: imgs.length ? imgs.map((p) => p.url) : void 0, hidden });
+    const had = imgs.length;
+    imgs = [];
     quote = null;
+    if (had) draw();
     if (root.querySelector(".ai-quote")) draw();
     draft = "";
     if (inpRef) inpRef.value = "";
@@ -16507,6 +16638,200 @@ ${a.text}`;
     draw();
   };
   var isPhone = () => window.matchMedia("(max-width: 760px)").matches;
+  var lay = () => store.get("ai.lay", "float");
+  var setLay = (v) => {
+    store.set("ai.lay", v);
+    maxed = false;
+    draw();
+  };
+  var clampN = (v, a, b) => Math.max(a, Math.min(Math.max(a, b), v));
+  function rect() {
+    const r2 = store.get("ai.win", null) || { w: 430, h: Math.min(680, innerHeight - 90), x: innerWidth - 454, y: innerHeight - Math.min(680, innerHeight - 90) - 24 };
+    const w = clampN(r2.w, 420, innerWidth - 16), hh = clampN(r2.h, 320, innerHeight - 16);
+    return { w, h: hh, x: clampN(r2.x, 8, innerWidth - w - 8), y: clampN(r2.y, 8, innerHeight - hh - 8) };
+  }
+  function place(r2) {
+    if (!root) return;
+    const st2 = (o) => {
+      for (const k of ["left", "right", "top", "bottom", "width", "height"]) if (o[k] == null) root.style.removeProperty(k);
+      else root.style.setProperty(k, o[k], "important");
+    };
+    const ph = isPhone(), l = lay(), side = open2 && !ph && !maxed && l !== "float";
+    root.classList.toggle("float", !ph && !maxed && l === "float");
+    root.classList.toggle("sheet", ph);
+    const w = clampN(store.get("ai.w", 440), 420, Math.max(420, innerWidth - 420));
+    const beside = side && innerWidth - w > 560;
+    document.body.classList.toggle("ai-l", beside && l === "left");
+    document.body.classList.toggle("ai-r", beside && l === "right");
+    document.body.style.setProperty("--aiw", w + "px");
+    if (ph) {
+      const s = root.classList.contains("typing") ? 1 : store.get("ai.sheet", 0.62);
+      st2({ left: "0px", right: "0px", width: "100vw", top: `calc(var(--vvt,0px) + var(--vvh,100vh) * ${(1 - s).toFixed(3)})`, height: `calc(var(--vvh,100vh) * ${s.toFixed(3)})` });
+      root.classList.toggle("tall", s > 0.97);
+    } else if (maxed) st2({ left: "0px", right: "0px", top: "0px", width: "100vw", height: "100vh" });
+    else if (l === "float") {
+      r2 ??= rect();
+      st2({ left: r2.x + "px", top: r2.y + "px", right: "auto", width: r2.w + "px", height: r2.h + "px" });
+    } else st2({ left: l === "left" ? "0px" : "auto", right: l === "left" ? "auto" : "0px", top: "0px", width: w + "px", height: "100vh" });
+  }
+  var track = (e, mv, up2) => {
+    e.preventDefault();
+    const m = (v) => mv(v), u = (v) => {
+      removeEventListener("pointermove", m);
+      removeEventListener("pointerup", u);
+      removeEventListener("pointercancel", u);
+      root.classList.remove("drag");
+      up2?.(v);
+    };
+    root.classList.add("drag");
+    addEventListener("pointermove", m);
+    addEventListener("pointerup", u);
+    addEventListener("pointercancel", u);
+  };
+  var snapEl = null;
+  var snapTo = (z) => {
+    snapEl?.remove();
+    snapEl = null;
+    if (z) {
+      snapEl = h("div.ai-snap." + z);
+      document.body.append(snapEl);
+    }
+  };
+  function dragWin(e) {
+    if (e.button || e.target.closest("button,select,input")) return;
+    const sx = e.clientX, sy = e.clientY;
+    if (isPhone()) {
+      const s0 = store.get("ai.sheet", 0.62), H3 = innerHeight;
+      let s = s0;
+      return track(e, (v) => {
+        s = clampN(s0 - (v.clientY - sy) / H3, 0.2, 1);
+        store.set("ai.sheet", s);
+        place();
+      }, () => {
+        if (s < 0.3) {
+          store.set("ai.sheet", 0.62);
+          open2 = false;
+          return draw();
+        }
+        store.set("ai.sheet", s > 0.85 ? 1 : Math.max(0.42, s));
+        place();
+      });
+    }
+    if (maxed) return;
+    let r2 = null, z = null, on2 = false;
+    const start2 = () => {
+      on2 = true;
+      const b = root.getBoundingClientRect();
+      r2 = lay() === "float" ? rect() : { ...rect(), y: 8 };
+      if (lay() !== "float") {
+        r2.x = clampN(sx - r2.w / 2, 8, innerWidth - r2.w - 8);
+        store.set("ai.lay", "float");
+      }
+      r2.dx = sx - r2.x;
+      r2.dy = sy - (lay() === "float" ? r2.y : b.top);
+    };
+    track(e, (v) => {
+      if (!on2) {
+        if (Math.hypot(v.clientX - sx, v.clientY - sy) < 6) return;
+        start2();
+      }
+      r2.x = clampN(v.clientX - r2.dx, 8, innerWidth - r2.w - 8);
+      r2.y = clampN(v.clientY - r2.dy, 8, innerHeight - r2.h - 8);
+      place(r2);
+      const n2 = v.clientX < 14 ? "left" : v.clientX > innerWidth - 14 ? "right" : v.clientY < 6 ? "top" : null;
+      if (n2 !== z) snapTo(z = n2);
+    }, () => {
+      snapTo(null);
+      if (!on2) return;
+      if (z === "top") {
+        maxed = true;
+      } else if (z) store.set("ai.lay", z);
+      else store.set("ai.win", { x: r2.x, y: r2.y, w: r2.w, h: r2.h });
+      draw();
+    });
+  }
+  function grips() {
+    if (isPhone()) {
+      root.appendChild(h("div.ai-pull", { onpointerdown: dragWin, "aria-hidden": "true" }));
+      return;
+    }
+    if (maxed) return;
+    if (lay() !== "float") {
+      const left = lay() === "left";
+      root.appendChild(h("div.ai-g." + (left ? "e" : "w"), { onpointerdown: (e) => {
+        const x0 = e.clientX, w0 = root.offsetWidth;
+        track(e, (v) => {
+          store.set("ai.w", Math.round(clampN(w0 + (left ? v.clientX - x0 : x0 - v.clientX), 420, innerWidth - 420)));
+          place();
+        });
+      } }));
+      return;
+    }
+    for (const d of ["n", "s", "e", "w", "se", "sw", "ne", "nw"]) root.appendChild(h("div.ai-g." + d, { onpointerdown: (e) => {
+      const x0 = e.clientX, y0 = e.clientY, a = rect();
+      let r2 = a;
+      track(e, (v) => {
+        const dx = v.clientX - x0, dy = v.clientY - y0;
+        r2 = { ...a };
+        if (d.includes("e")) r2.w = clampN(a.w + dx, 420, innerWidth - a.x - 8);
+        if (d.includes("s")) r2.h = clampN(a.h + dy, 320, innerHeight - a.y - 8);
+        if (d.includes("w")) {
+          r2.w = clampN(a.w - dx, 420, a.x + a.w - 8);
+          r2.x = a.x + a.w - r2.w;
+        }
+        if (d.includes("n")) {
+          r2.h = clampN(a.h - dy, 320, a.y + a.h - 8);
+          r2.y = a.y + a.h - r2.h;
+        }
+        place(r2);
+      }, () => store.set("ai.win", r2));
+    } }));
+  }
+  function bubble0() {
+    const b = h("button.ai-bub", { title: L("AI coach (drag to move)", "AI koç (sürükleyip taşıyabilirsin)"), "aria-label": L("Open the AI coach", "AI koçu aç") }, "AI");
+    const put0 = () => {
+      const p = store.get("ai.bub", null) || { r: 1, y: isPhone() ? 0.46 : 0.9 };
+      b.style.left = p.r ? "auto" : "14px";
+      b.style.right = p.r ? "14px" : "auto";
+      b.style.top = clampN(p.y * innerHeight, 70, innerHeight - 70) + "px";
+    };
+    put0();
+    addEventListener("resize", put0);
+    let moved2 = false;
+    b.addEventListener("pointerdown", (e) => {
+      if (e.button) return;
+      const x0 = e.clientX, y0 = e.clientY, q = b.getBoundingClientRect();
+      moved2 = false;
+      const mv = (v) => {
+        if (!moved2 && Math.hypot(v.clientX - x0, v.clientY - y0) < 7) return;
+        moved2 = true;
+        b.style.right = "auto";
+        b.style.left = q.left + v.clientX - x0 + "px";
+        b.style.top = q.top + v.clientY - y0 + "px";
+      };
+      const up2 = (v) => {
+        removeEventListener("pointermove", mv);
+        removeEventListener("pointerup", up2);
+        removeEventListener("pointercancel", up2);
+        if (moved2) {
+          store.set("ai.bub", { r: v.clientX > innerWidth / 2 ? 1 : 0, y: (q.top + v.clientY - y0) / innerHeight });
+          put0();
+        }
+      };
+      addEventListener("pointermove", mv);
+      addEventListener("pointerup", up2);
+      addEventListener("pointercancel", up2);
+    });
+    b.addEventListener("click", () => {
+      if (moved2) {
+        moved2 = false;
+        return;
+      }
+      open2 = true;
+      draw();
+    });
+    return b;
+  }
   function fitViewport() {
     if (!root) return;
     const vv = window.visualViewport;
@@ -16570,9 +16895,9 @@ ${a.text}`;
     histOpen = false;
     draw();
   }
-  var xBtn = (on, t) => h("button.xbtn", { type: "button", title: t || L("Close", "Kapat"), "aria-label": t || L("Close", "Kapat"), onclick: (e) => {
+  var xBtn = (on2, t) => h("button.xbtn", { type: "button", title: t || L("Close", "Kapat"), "aria-label": t || L("Close", "Kapat"), onclick: (e) => {
     e.stopPropagation();
-    on(e);
+    on2(e);
   } }, "✕");
   var undoT = 0;
   function undo(t, f) {
@@ -16671,7 +16996,7 @@ Task: ${q ? "Answer this question about the selected part: " + q : ADD[task][1]}
     const b = h("div.ai-msg." + m.role + (m.err ? ".err" : ""));
     b.__m = m;
     if (m.quote) b.appendChild(h("blockquote.ai-q", m.quote.length > 260 ? m.quote.slice(0, 260) + "…" : m.quote));
-    if (m.img) b.appendChild(h("img", { src: m.img, style: { maxWidth: "100%", marginBottom: "4px" } }));
+    (m.imgs || []).forEach((u) => b.appendChild(h("img.ai-im", { src: u, alt: L("Selected area", "Seçilen alan"), onclick: (e) => e.target.classList.toggle("big") })));
     const live = m.role === "assistant" && !m.err && !m.pending;
     const src = m.show && m.tr ? m.tr : t;
     if (m.role === "assistant" && !m.err) parts(src).forEach((x, i) => {
@@ -16695,7 +17020,7 @@ Task: ${q ? "Answer this question about the selected part: " + q : ADD[task][1]}
       b.appendChild(row2);
       if (m.te) b.appendChild(h("div.bad", "⚠ " + m.te));
     }
-    if (m.role === "user" && !m.img) b.appendChild(h("button.ai-act.ai-ed", { disabled: busy, title: L("Edit and ask again", "Düzenle ve yeniden sor"), onclick: () => editMsg(m) }, L("Edit", "Düzenle")));
+    if (m.role === "user" && !m.imgs) b.appendChild(h("button.ai-act.ai-ed", { disabled: busy, title: L("Edit and ask again", "Düzenle ve yeniden sor"), onclick: () => editMsg(m) }, L("Edit", "Düzenle")));
     if (m.retry) b.appendChild(h("button.pill", { disabled: busy, onclick: () => {
       if (!busy) turn(thread());
     } }, L("Try again", "Tekrar dene")));
@@ -16817,7 +17142,7 @@ Task: ${q ? "Answer this question about the selected part: " + q : ADD[task][1]}
     const want = [];
     if (!th.length) {
       const c = ctxFn();
-      want.push(h("div.note", { style: { padding: "8px" } }, mode === "coach" ? L("Ask anything, or tap a start below. Tap + beside any part of an answer to work inside it. Select text on any page to chat about it. The screen you are on is sent only when you send a message.", "İstediğini sor ya da aşağıdan bir başlangıç seç. Cevabın herhangi bir yerindeki + ile o kısmın içinde çalış. Herhangi bir sayfada metin seçip onun hakkında sohbet et. Açık ekran sadece mesaj gönderdiğinde iletilir.") : L('Pick a type and level, then Start interview. Answer in the box; "end" for the report.', 'Tür ve seviye seç, sonra Mülakatı başlat. Kutuya cevap yaz; rapor için "bitir".')));
+      want.push(h("div.note", { style: { padding: "8px" } }, mode === "coach" ? L("Ask anything, or tap a start below. Tap + beside any part of an answer to work inside it. Select text on any page to chat about it, or press S and drag over any part of the screen. The screen you are on is sent only when you send a message.", "İstediğini sor ya da aşağıdan bir başlangıç seç. Cevabın herhangi bir yerindeki + ile o kısmın içinde çalış. Herhangi bir sayfada metin seçip onun hakkında sohbet et ya da S ile ekranın istediğin yerini seç. Açık ekran sadece mesaj gönderdiğinde iletilir.") : L('Pick a type and level, then Start interview. Answer in the box; "end" for the report.', 'Tür ve seviye seç, sonra Mülakatı başlat. Kutuya cevap yaz; rapor için "bitir".')));
       const st2 = KIT ? KIT.starters(c, mode) : [];
       if (st2.length) want.push(h("div.cc-ch.cc-st", st2.map(([en, tr2]) => h("button.pill", { onclick: () => send(cL(en, tr2)) }, L(en, tr2)))));
     }
@@ -16846,10 +17171,7 @@ Task: ${q ? "Answer this question about the selected part: " + q : ADD[task][1]}
     if (sb && sb.textContent === "■" !== busy) sb.replaceWith(sendBtn(goRef));
   }
   function mountAi() {
-    fab = h("button.ai-fab", { title: "AI", onclick: () => {
-      open2 = !open2;
-      draw();
-    } }, "AI");
+    fab = bubble0();
     root = h("div.ai-panel");
     document.body.append(fab, root);
     if (window.visualViewport) {
@@ -16859,7 +17181,10 @@ Task: ${q ? "Answer this question about the selected part: " + q : ADD[task][1]}
       });
       window.visualViewport.addEventListener("scroll", fitViewport);
     }
-    addEventListener("resize", fitViewport);
+    addEventListener("resize", () => {
+      fitViewport();
+      if (open2) place();
+    });
     fitViewport();
     document.addEventListener("paste", (e) => {
       if (!open2) return;
@@ -16869,7 +17194,7 @@ Task: ${q ? "Answer this question about the selected part: " + q : ADD[task][1]}
         e.preventDefault();
       }
     });
-    optsOpen = !isPhone() && store.get("ai.bar", true);
+    optsOpen = !isPhone() && store.get("ai.bar", false);
     draw();
   }
   var aiOpen = () => !!open2;
@@ -16885,54 +17210,62 @@ Task: ${q ? "Answer this question about the selected part: " + q : ADD[task][1]}
   function askAi(text2) {
     startChat(null, text2);
   }
+  var addImg = (url) => {
+    imgs = [...imgs, { url, type: url.slice(5, url.indexOf(";")), data: url.split(",")[1] }].slice(-4);
+    draw();
+  };
+  async function snipToChat() {
+    if (ctxFn().exam) {
+      toast(L("Not during a test.", "Sınav sırasında kullanılamaz."));
+      return;
+    }
+    const wasPhone = open2 && (isPhone() || maxed || lay() === "float");
+    if (wasPhone) root.style.visibility = "hidden";
+    hideBar();
+    const u = await snip();
+    root.style.visibility = "";
+    if (!u) return;
+    mode = "coach";
+    open2 = true;
+    histOpen = false;
+    addImg(u);
+    setTimeout(() => inpRef?.focus({ preventScroll: true }), 30);
+  }
   function readImg(file) {
     const fr2 = new FileReader();
     fr2.onload = () => {
       const url = fr2.result;
-      pendingImg = { url, type: file.type || "image/png", data: url.split(",")[1] };
-      draw();
+      addImg(url);
     };
     fr2.readAsDataURL(file);
   }
   var QUICK = [["Explain this", "Bunu açıkla"], ["Explain more simply", "Daha basit anlat"], ["Show the mathematics", "Matematiğini göster"], ["Show the mental shortcut", "Zihinsel kısayolu göster"], ["Why was I wrong?", "Neden yanlış yaptım?"], ["What should I have done?", "Ne yapmalıydım?"], ["Give me a similar question", "Benzer bir soru ver"], ["Test me again", "Beni tekrar test et"], ["Analyze my performance", "Performansımı analiz et"], ["Create today's training plan", "Bugünün antrenman planını oluştur"]];
   function draw() {
     if (!root) return;
-    fab.style.display = open2 ? "none" : "";
+    fab.classList.toggle("off", open2);
     root.classList.toggle("on", open2);
-    root.style.width = maxed ? "100vw" : store.get("ai.w", 440) + "px";
     root.classList.toggle("phone", isPhone());
     fitViewport();
-    root.style.left = store.get("ai.dock", "right") === "left" ? "0" : "auto";
-    root.style.right = store.get("ai.dock", "right") === "left" ? "auto" : "0";
+    place();
     const hadFocus = inpRef && document.activeElement === inpRef;
     clear(root);
     msgsRef = null;
+    place();
     if (!open2) {
       inpRef = null;
       return;
     }
     const c = ctxFn();
     const th = thread();
-    const handle = h("div", { style: { position: "absolute", top: 0, bottom: 0, [store.get("ai.dock", "right") === "left" ? "right" : "left"]: 0, width: "5px", cursor: "col-resize", zIndex: 2 } });
-    handle.onpointerdown = (e) => {
-      e.preventDefault();
-      const x0 = e.clientX, w0 = store.get("ai.w", 440);
-      const left = store.get("ai.dock", "right") === "left";
-      const mv = (ev) => {
-        const w = Math.max(300, Math.min(window.innerWidth, w0 + (left ? ev.clientX - x0 : x0 - ev.clientX)));
-        root.style.width = w + "px";
-        store.set("ai.w", w);
-      };
-      const up2 = () => {
-        removeEventListener("pointermove", mv);
-        removeEventListener("pointerup", up2);
-      };
-      addEventListener("pointermove", mv);
-      addEventListener("pointerup", up2);
-    };
-    root.appendChild(handle);
+    grips();
     root.appendChild(h(
       "div.ai-head",
+      { onpointerdown: dragWin, ondblclick: (e) => {
+        if (!e.target.closest("button") && !isPhone()) {
+          maxed = !maxed;
+          draw();
+        }
+      } },
       h("b", "AI"),
       seg([{ v: "coach", l: ["Coach", "Koç"] }, { v: "interview", l: ["Interviewer", "Mülakatçı"] }], mode, (v) => {
         mode = v;
@@ -16945,10 +17278,7 @@ Task: ${q ? "Answer this question about the selected part: " + q : ADD[task][1]}
         draw();
       } }, "☰"),
       h("button.tbtn.ai-opt-t", { title: L("Quick actions & options", "Hızlı eylemler & seçenekler"), "aria-expanded": String(optsOpen), onclick: () => setOpts(!optsOpen) }, "⚡"),
-      h("button.tbtn.ai-wide", { title: L("Dock left/right", "Sola/sağa yerleştir"), onclick: () => {
-        store.set("ai.dock", store.get("ai.dock", "right") === "left" ? "right" : "left");
-        draw();
-      } }, "⇄"),
+      h("button.tbtn.ai-wide", { title: lay() === "float" ? L("Fix to the side, next to the page", "Yana sabitle, sayfanın yanında dursun") : L("Let it float", "Yüzen pencere yap"), "aria-label": L("Floating or fixed", "Yüzen ya da sabit"), onclick: () => setLay(lay() === "float" ? "right" : "float") }, lay() === "float" ? "◨" : "❏"),
       h("button.tbtn.ai-wide", { title: L("Expand", "Genişlet"), onclick: () => {
         maxed = !maxed;
         draw();
@@ -17009,11 +17339,16 @@ Task: ${q ? "Answer this question about the selected part: " + q : ADD[task][1]}
       grow(e.target);
     }, onfocus: () => {
       root.classList.add("typing");
+      if (isPhone()) place();
       setTimeout(() => {
         fitViewport();
         msgsEl.scrollTop = msgsEl.scrollHeight;
       }, 300);
-    }, onblur: () => setTimeout(() => root && root.classList.remove("typing"), 150), placeholder: mode === "coach" ? L("Ask the coach…", "Koça sor…") : L("Your answer…", "Cevabın…"), style: { flex: 1, resize: "none", fontFamily: "var(--sans)" }, onkeydown: (e) => {
+    }, onblur: () => setTimeout(() => {
+      if (!root) return;
+      root.classList.remove("typing");
+      if (isPhone()) place();
+    }, 150), placeholder: mode === "coach" ? L("Ask the coach…", "Koça sor…") : L("Your answer…", "Cevabın…"), style: { flex: 1, resize: "none", fontFamily: "var(--sans)" }, onkeydown: (e) => {
       if (e.key === "Enter" && !e.shiftKey && !isPhone()) {
         e.preventDefault();
         go2();
@@ -17022,7 +17357,7 @@ Task: ${q ? "Answer this question about the selected part: " + q : ADD[task][1]}
     const go2 = () => {
       if (busy) return;
       const v = inp2.value.trim();
-      if (!v && !pendingImg) return;
+      if (!v && !imgs.length) return;
       draft = "";
       inp2.value = "";
       grow(inp2);
@@ -17034,11 +17369,11 @@ Task: ${q ? "Answer this question about the selected part: " + q : ADD[task][1]}
         quote = null;
         draw();
       }, L("Remove the passage", "Seçimi kaldır"))) : null,
-      pendingImg ? h("div.row", h("img", { src: pendingImg.url, style: { height: "40px" } }), btn("✕", () => {
-        pendingImg = null;
+      imgs.length ? h("div.ai-ims", imgs.map((p, k) => h("span", h("img", { src: p.url, alt: L("Selected area", "Seçilen alan") }), xBtn(() => {
+        imgs = imgs.filter((_, z) => z !== k);
         draw();
-      }, "sm")) : null,
-      h("div.row", { style: { flexWrap: "nowrap" } }, file, h("button.tbtn", { title: L("Attach screenshot", "Ekran görüntüsü ekle"), onclick: () => file.click() }, "📎"), inp2, sendBtn(goRef = go2))
+      }, L("Remove", "Kaldır"))))) : null,
+      h("div.row", { style: { flexWrap: "nowrap" } }, file, h("button.tbtn", { title: L("Attach screenshot", "Ekran görüntüsü ekle"), onclick: () => file.click() }, "📎"), h("button.tbtn.ai-snip", { title: L("Select an area of the screen (S)", "Ekrandan alan seç (S)"), "aria-label": L("Select an area of the screen", "Ekrandan alan seç"), onclick: () => snipToChat() }, h("span", { html: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9 12h6M12 9v6"/></svg>' })), inp2, sendBtn(goRef = go2))
     ));
     inpRef = inp2;
     inp2.value = draft;
@@ -17534,12 +17869,12 @@ Task: ${q ? "Answer this question about the selected part: " + q : ADD[task][1]}
   // src/lab/s1.js
   var seqs = (n2, f) => {
     if (n2 > 5) return null;
-    const on = [], N = 2 ** n2;
+    const on2 = [], N = 2 ** n2;
     for (let i = 0; i < N; i++) {
       const b = i.toString(2).padStart(n2, "0").replace(/0/g, "H").replace(/1/g, "T");
-      if (f(b)) on.push(b);
+      if (f(b)) on2.push(b);
     }
-    return { t: "seq", n: n2, on, late: 1 };
+    return { t: "seq", n: n2, on: on2, late: 1 };
   };
   var hd = (b) => [...b].filter((x) => x === "H").length;
   var { C: C2, sum: sum2 } = engine_exports;
@@ -18100,8 +18435,8 @@ Task: ${q ? "Answer this question about the selected part: " + q : ADD[task][1]}
       const m = ty2 === "e" ? 1 : k;
       return { q: P(`P(success) = ${p}. Expected number of tries until success number ${m}?`, `P(başarı) = ${p}. ${m}. başarıya kadar beklenen deneme sayısı kaç?`), a: m / p, tol: 0.02, s: [[T2.ev, `${m} / ${p}`, m / p]] };
     }
-    const on = (1 - p) ** (N - 1) * p, wi = 1 - (1 - p) ** N;
-    return { q: P(`P(success) = ${p}. Probability that the first success comes ${ty2 === "on" ? "exactly on try" : "within the first"} ${N}${ty2 === "on" ? "" : " tries"}?`, `P(başarı) = ${p}. İlk başarının ${ty2 === "on" ? `tam ${N}. denemede` : `ilk ${N} deneme içinde`} gelme olasılığı nedir?`), a: ty2 === "on" ? on : wi, prob: true, s: ty2 === "on" ? [[P("Misses first", "Önce ıskalar"), `${n(1 - p)}^${N - 1}`, (1 - p) ** (N - 1)], [T2.prob, `${n((1 - p) ** (N - 1))} × ${p}`, on]] : [[T2.comp, `${n(1 - p)}^${N}`, (1 - p) ** N], [T2.prob, `1 − ${n((1 - p) ** N)}`, wi]], e: [[ty2 === "on" ? wi : on, W.other]] };
+    const on2 = (1 - p) ** (N - 1) * p, wi = 1 - (1 - p) ** N;
+    return { q: P(`P(success) = ${p}. Probability that the first success comes ${ty2 === "on" ? "exactly on try" : "within the first"} ${N}${ty2 === "on" ? "" : " tries"}?`, `P(başarı) = ${p}. İlk başarının ${ty2 === "on" ? `tam ${N}. denemede` : `ilk ${N} deneme içinde`} gelme olasılığı nedir?`), a: ty2 === "on" ? on2 : wi, prob: true, s: ty2 === "on" ? [[P("Misses first", "Önce ıskalar"), `${n(1 - p)}^${N - 1}`, (1 - p) ** (N - 1)], [T2.prob, `${n((1 - p) ** (N - 1))} × ${p}`, on2]] : [[T2.comp, `${n(1 - p)}^${N}`, (1 - p) ** N], [T2.prob, `1 − ${n((1 - p) ** N)}`, wi]], e: [[ty2 === "on" ? wi : on2, W.other]] };
   });
   sk("y-mom", Y, 2, P("Mean and spread of heads", "Yazı sayısının ortalaması ve yayılımı"), P("Mean np, variance np(1 − p). The spread grows with √n while the mean grows with n.", "Ortalama np, varyans np(1 − p). Yayılım √n ile, ortalama n ile büyür."), "\\mu=np,\\quad\\sigma=\\sqrt{np(1-p)}", P("Fair coin: SD = √n / 2. 100 tosses → 5.", "Adil para: SS = √n / 2. 100 atış → 5."), P("60 heads in 100 tosses is 2 SD, 600 in 1000 is 6.3 SD.", "100 atışta 60 yazı 2 SS, 1000 atışta 600 yazı 6.3 SS."), (c) => {
     const p = c.d === 1 ? 0.5 : c.R.pick([0.1, 0.2, 0.5, 0.6, 0.9]), N = c.R.pick([16, 25, 36, 64, 100, 400]), ty2 = c.R.pick(LVL(c, ["m", "s"], ["m", "v", "s"], ["s", "z"]));
@@ -19939,23 +20274,23 @@ Task: ${q ? "Answer this question about the selected part: " + q : ADD[task][1]}
     return null;
   }
   function deckMap(v) {
-    const on = new Set(v.on), gone = new Set(v.gone);
+    const on2 = new Set(v.on), gone = new Set(v.gone);
     return h("figure.lb-fig", h("div.lb-deck", { "data-nomath": "1" }, ["♠", "♥", "♦", "♣"].flatMap((s) => [h("i", s), ...RK2.map((k, i) => {
       const id = i + 1 + s;
-      return h("span" + (gone.has(id) ? ".gone" : on.has(id) ? ".on" : ""), k);
-    })])), h("figcaption", h("b.kx.on"), L(`${on.size} fit`, `${on.size} uygun`), h("b.kx"), L("possible", "olası"), gone.size ? [h("b.kx.gone"), L("cannot come", "gelemez")] : null));
+      return h("span" + (gone.has(id) ? ".gone" : on2.has(id) ? ".on" : ""), k);
+    })])), h("figcaption", h("b.kx.on"), L(`${on2.size} fit`, `${on2.size} uygun`), h("b.kx"), L("possible", "olası"), gone.size ? [h("b.kx.gone"), L("cannot come", "gelemez")] : null));
   }
   function grid(v) {
-    const on = new Set(v ? v.on : []), giv2 = v && v.giv ? new Set(v.giv) : null;
+    const on2 = new Set(v ? v.on : []), giv2 = v && v.giv ? new Set(v.giv) : null;
     const cap2 = h("figcaption");
     const say2 = () => {
-      cap2.textContent = v ? giv2 ? L(`${v.on.filter((x) => giv2.has(x)).length} of the ${giv2.size} cells left by the information`, `Bilgiden sonra kalan ${giv2.size} hücrenin ${v.on.filter((x) => giv2.has(x)).length} tanesi`) : L(`${on.size} of 36 cells`, `36 hücrenin ${on.size} tanesi`) : L(`Scratchpad: tap cells. Marked ${on.size} of 36`, `Karalama: hücrelere dokun. İşaretli ${on.size} / 36`);
+      cap2.textContent = v ? giv2 ? L(`${v.on.filter((x) => giv2.has(x)).length} of the ${giv2.size} cells left by the information`, `Bilgiden sonra kalan ${giv2.size} hücrenin ${v.on.filter((x) => giv2.has(x)).length} tanesi`) : L(`${on2.size} of 36 cells`, `36 hücrenin ${on2.size} tanesi`) : L(`Scratchpad: tap cells. Marked ${on2.size} of 36`, `Karalama: hücrelere dokun. İşaretli ${on2.size} / 36`);
     };
     const g2 = h("div.lb-mx", { "data-nomath": "1" }, h("i", "+"), [1, 2, 3, 4, 5, 6].map((b) => h("i", String(b))), [1, 2, 3, 4, 5, 6].flatMap((a) => [h("i", String(a)), ...[1, 2, 3, 4, 5, 6].map((b) => {
       const k = a * 10 + b;
-      const c = h("button" + (on.has(k) && (!giv2 || giv2.has(k)) ? ".on" : giv2 && !giv2.has(k) ? ".gone" : ""), { tabIndex: -1, disabled: !!v, "aria-label": `${a}, ${b}`, onclick: () => {
-        on.has(k) ? on.delete(k) : on.add(k);
-        c.classList.toggle("on", on.has(k));
+      const c = h("button" + (on2.has(k) && (!giv2 || giv2.has(k)) ? ".on" : giv2 && !giv2.has(k) ? ".gone" : ""), { tabIndex: -1, disabled: !!v, "aria-label": `${a}, ${b}`, onclick: () => {
+        on2.has(k) ? on2.delete(k) : on2.add(k);
+        c.classList.toggle("on", on2.has(k));
         say2();
       } }, String(a + b));
       return c;
@@ -19964,14 +20299,14 @@ Task: ${q ? "Answer this question about the selected part: " + q : ADD[task][1]}
     return h("figure.lb-fig", g2, cap2);
   }
   function seqMap(v) {
-    const on = new Set(v.on);
+    const on2 = new Set(v.on);
     const N = 2 ** v.n;
     const o = [];
     for (let i = 0; i < N; i++) {
       const b = i.toString(2).padStart(v.n, "0").replace(/0/g, "H").replace(/1/g, "T");
-      o.push(h("span" + (on.has(b) ? ".on" : ""), L(b, b.replace(/T/g, "t").replace(/H/g, "Y").replace(/t/g, "T"))));
+      o.push(h("span" + (on2.has(b) ? ".on" : ""), L(b, b.replace(/T/g, "t").replace(/H/g, "Y").replace(/t/g, "T"))));
     }
-    return h("figure.lb-fig", h("div.lb-seq", { "data-nomath": "1" }, o), h("figcaption", L(`${on.size} of ${N} sequences`, `${N} dizinin ${on.size} tanesi`)));
+    return h("figure.lb-fig", h("div.lb-seq", { "data-nomath": "1" }, o), h("figcaption", L(`${on2.size} of ${N} sequences`, `${N} dizinin ${on2.size} tanesi`)));
   }
   function normal({ z, up: up2, two }) {
     const W3 = 520, H3 = 150, X4 = (t) => 20 + (t + 3.4) / 6.8 * (W3 - 40), Y3 = (y) => H3 - 24 - y * 290;
@@ -21710,7 +22045,7 @@ a-ame|An American option may be used early. That makes sense only when what you 
       }
     };
     window.addEventListener("keydown", key, true);
-    G4.setLabCtx(() => alive() && q ? { id: q.id, page: st2.done && !exam2 ? "review" : "playing", exam: exam2, screen: aiText(q, st2.done && !exam2 ? st2 : null) } : null);
+    G4.setLabCtx(() => alive() && q ? { id: q.id, page: st2.done && !exam2 ? "review" : "playing", exam: exam2, keys: !st2.done ? q.keys || "" : "", screen: aiText(q, st2.done && !exam2 ? st2 : null) } : null);
     if (s.done) put(root2, report(s));
     else ask();
     return root2;
@@ -21814,24 +22149,24 @@ ${aiText(q, st2)}`);
   };
   var HOME = ["#/lab", ["LAB", "LABORATUVAR"]];
   var head2 = (t, d) => h("header.ph", h("div.ph-l", h("a.crumb", { href: HOME[0] }, "← " + LL(HOME[1])), h("h1.st-h1", t), d ? h("p.st-lead", d) : null));
-  var seg2 = (o, v, on) => {
+  var seg2 = (o, v, on2) => {
     const el = h("div.sgm.soft", { role: "radiogroup" });
     const dr = () => {
       clear(el);
       for (const [k, t] of o) put(el, h("button.st-lv" + (k === v ? ".on" : ""), { role: "radio", "aria-checked": String(k === v), onclick: () => {
         v = k;
         dr();
-        on(k);
+        on2(k);
       } }, LL(t)));
     };
     dr();
     return el;
   };
-  var num3 = (o, k, t, on, { step: step2 = "any", min, w } = {}) => h("label.lb-nf", h("span", t), h("input.inp", { type: "number", step: step2, min, value: o[k], style: w ? { width: w } : null, "data-k": k, oninput: (e) => {
+  var num3 = (o, k, t, on2, { step: step2 = "any", min, w } = {}) => h("label.lb-nf", h("span", t), h("input.inp", { type: "number", step: step2, min, value: o[k], style: w ? { width: w } : null, "data-k": k, oninput: (e) => {
     const v = parseFloat(String(e.target.value).replace(",", "."));
     if (Number.isFinite(v)) {
       o[k] = v;
-      on();
+      on2();
     }
   } }));
   var fillR = (r2) => {
@@ -21922,7 +22257,7 @@ ${aiText(q, st2)}`);
       clear(box);
       const fut = o.md === "b76", ba = o.md === "bac", fxm = o.md === "gk";
       const ivb = { px: "" };
-      const on = () => upd();
+      const on2 = () => upd();
       put(box, h("label.lb-nf", h("span", L("Model", "Model")), h("select.inp", { onchange: (e) => {
         const was = o.md;
         o.md = e.target.value;
@@ -21933,7 +22268,7 @@ ${aiText(q, st2)}`);
       } }, MD.map(([k, t]) => h("option", { value: k, selected: k === o.md }, LL(t))))), seg2([["C", ["Call", "Call"]], ["P", ["Put", "Put"]]], o.t, (v) => {
         o.t = v;
         upd();
-      }), h("div.lb-g2", num3(o, "S", fut || ba ? L("Futures price", "Vadeli fiyat") : "Spot", on), num3(o, "K", L("Strike", "Kullanım"), on), num3(o, "d", L("Calendar days", "Takvim günü"), on, { min: 0 }), num3(o, "v", ba ? L("Normal vol (points a year)", "Normal oynaklık (yıllık puan)") : L("IV %", "IV %"), on, { min: 0 }), num3(o, "r", fxm ? L("Domestic rate %", "Yerli faiz %") : L("Interest %", "Faiz %"), on), fut || ba ? null : num3(o, "q", fxm ? L("Foreign rate %", "Yabancı faiz %") : L("Dividend %", "Temettü %"), on), num3(o, "qty", L("Contracts", "Kontrat"), on), num3(o, "m", L("Multiplier", "Çarpan"), on)), seg2([[1, ["Long", "Uzun"]], [-1, ["Short", "Kısa"]]], o.dir, (v) => {
+      }), h("div.lb-g2", num3(o, "S", fut || ba ? L("Futures price", "Vadeli fiyat") : "Spot", on2), num3(o, "K", L("Strike", "Kullanım"), on2), num3(o, "d", L("Calendar days", "Takvim günü"), on2, { min: 0 }), num3(o, "v", ba ? L("Normal vol (points a year)", "Normal oynaklık (yıllık puan)") : L("IV %", "IV %"), on2, { min: 0 }), num3(o, "r", fxm ? L("Domestic rate %", "Yerli faiz %") : L("Interest %", "Faiz %"), on2), fut || ba ? null : num3(o, "q", fxm ? L("Foreign rate %", "Yabancı faiz %") : L("Dividend %", "Temettü %"), on2), num3(o, "qty", L("Contracts", "Kontrat"), on2), num3(o, "m", L("Multiplier", "Çarpan"), on2)), seg2([[1, ["Long", "Uzun"]], [-1, ["Short", "Kısa"]]], o.dir, (v) => {
         o.dir = v;
         upd();
       }), h("div.fld", h("div.fl2", L("Theta per", "Theta birimi")), seg2([["cal", ["Calendar day", "Takvim günü"]], ["tr", ["Trading day", "İş günü"]]], o.th, (v) => {
@@ -22098,7 +22433,7 @@ ${aiText(q, st2)}`);
     };
     const draw3 = () => {
       clear(L0);
-      const on = () => right();
+      const on2 = () => right();
       const reprice = () => {
         p.legs.forEach((l) => {
           if (l.t === "C" || l.t === "P") l.p = +legVal(l, p.S, p).price.toFixed(3);
@@ -22111,7 +22446,7 @@ ${aiText(q, st2)}`);
         p = { ...fresh2(+e.target.value), ...keep };
         p.legs = STRAT[+e.target.value][2].map((x) => mkLeg(x, p));
         draw3();
-      } }, h("option", { value: "" }, L("Choose…", "Seç…")), STRAT.map(([a, b], i) => h("option", { value: i, selected: i === p.st }, L(a, b))))), h("div.lb-g2", num3(p, "S", "Spot", on, { min: 0 }), num3(p, "m", L("Multiplier", "Çarpan"), on), num3(p, "r", L("Interest %", "Faiz %"), on), num3(p, "q", L("Dividend %", "Temettü %"), on)));
+      } }, h("option", { value: "" }, L("Choose…", "Seç…")), STRAT.map(([a, b], i) => h("option", { value: i, selected: i === p.st }, L(a, b))))), h("div.lb-g2", num3(p, "S", "Spot", on2, { min: 0 }), num3(p, "m", L("Multiplier", "Çarpan"), on2), num3(p, "r", L("Interest %", "Faiz %"), on2), num3(p, "q", L("Dividend %", "Temettü %"), on2)));
       p.legs.forEach((l, i) => {
         const o = l.t === "C" || l.t === "P";
         put(L0, h("div.lb-leg", h("div.lb-lh", h("select.inp", { "aria-label": L("Type", "Tür"), onchange: (e) => {
@@ -22129,7 +22464,7 @@ ${aiText(q, st2)}`);
           p.legs.splice(i, 1);
           p.st = -1;
           draw3();
-        } }, "✕")), h("div.lb-g3", num3(l, "n", L("Quantity ±", "Adet ±"), on), num3(l, "K", o ? L("Strike", "Kullanım") : L("Entry", "Giriş"), on), o ? num3(l, "d", L("Days", "Gün"), on, { min: 0 }) : null, o ? num3(l, "v", "IV %", on, { min: 0 }) : null, o ? num3(l, "p", L("Premium", "Prim"), on, { min: 0 }) : null)));
+        } }, "✕")), h("div.lb-g3", num3(l, "n", L("Quantity ±", "Adet ±"), on2), num3(l, "K", o ? L("Strike", "Kullanım") : L("Entry", "Giriş"), on2), o ? num3(l, "d", L("Days", "Gün"), on2, { min: 0 }) : null, o ? num3(l, "v", "IV %", on2, { min: 0 }) : null, o ? num3(l, "p", L("Premium", "Prim"), on2, { min: 0 }) : null)));
       });
       put(L0, h("div.lb-acts", h("button.pill", { onclick: () => {
         p.legs.push(mkLeg(["C", 100, 1, 60], p));
@@ -22276,7 +22611,7 @@ ${aiText(q, st2)}`);
       ({ cmp, twin, many, game })[tab]();
     };
     let tm;
-    const on = () => {
+    const on2 = () => {
       clearTimeout(tm);
       tm = setTimeout(() => {
         if (w.isConnected && o.S > 0 && o.iv > 0 && o.rv >= 0 && o.d >= 12 && o.d <= 400) draw3();
@@ -22285,7 +22620,7 @@ ${aiText(q, st2)}`);
     const box = h("section.pc.lb-form", seg2([[1, ["Long option", "Uzun opsiyon"]], [-1, ["Short option", "Kısa opsiyon"]]], o.side, (v) => {
       o.side = v;
       draw3();
-    }), h("div.lb-g2", num3(o, "S", L("Price = strike", "Fiyat = kullanım"), on), num3(o, "n", L("Options (multiplier 1)", "Opsiyon (çarpan 1)"), on), num3(o, "d", L("Trading days (12 to 400)", "İş günü (12-400)"), on), num3(o, "iv", L("Implied vol %", "Örtük oynaklık %"), on), num3(o, "rv", L("True vol of the path %", "Yolun gerçek oynaklığı %"), on), num3(o, "cost", L("Cost, bp of traded value", "Maliyet, işlem değerinin bp'si"), on), num3(o, "gap", L("Overnight gap halfway, %", "Yarı yolda gece boşluğu, %"), on), num3(o, "seed", L("Path number", "Yol numarası"), on)), h("p.sm3", L("ATM call, zero rates, IV kept constant for hedging and marking. Costs apply to every hedge trade.", "ATM call, faiz sıfır, hedge ve değerlemede IV sabit. Maliyet her hedge işlemine uygulanır.")), h("button.pill", { onclick: () => {
+    }), h("div.lb-g2", num3(o, "S", L("Price = strike", "Fiyat = kullanım"), on2), num3(o, "n", L("Options (multiplier 1)", "Opsiyon (çarpan 1)"), on2), num3(o, "d", L("Trading days (12 to 400)", "İş günü (12-400)"), on2), num3(o, "iv", L("Implied vol %", "Örtük oynaklık %"), on2), num3(o, "rv", L("True vol of the path %", "Yolun gerçek oynaklığı %"), on2), num3(o, "cost", L("Cost, bp of traded value", "Maliyet, işlem değerinin bp'si"), on2), num3(o, "gap", L("Overnight gap halfway, %", "Yarı yolda gece boşluğu, %"), on2), num3(o, "seed", L("Path number", "Yol numarası"), on2)), h("p.sm3", L("ATM call, zero rates, IV kept constant for hedging and marking. Costs apply to every hedge trade.", "ATM call, faiz sıfır, hedge ve değerlemede IV sabit. Maliyet her hedge işlemine uygulanır.")), h("button.pill", { onclick: () => {
       o.seed = 1 + Math.floor(Math.random() * 99999);
       const i = box.querySelector("[data-k=seed]");
       if (i) i.value = o.seed;
@@ -22569,14 +22904,14 @@ ${aiText(q, st2)}`);
   var pc = (x) => x == null ? "–" : Math.round(x * 100) + "%";
   var head3 = (t, d, crumb2, right) => h("header.ph", h("div.ph-l", crumb2 ? h("a.crumb", { href: crumb2[0] }, "← " + LL(crumb2[1])) : null, h("h1.st-h1", t), d ? h("p.st-lead", d) : null), right ? h("div.ph-r", right) : null);
   var HOME2 = ["#/lab/work", ["Practise", "Çalış"]];
-  var segs = (o, v, on, cls = ".soft") => {
+  var segs = (o, v, on2, cls = ".soft") => {
     const el = h("div.sgm" + cls, { role: "radiogroup" });
     const dr = () => {
       clear(el);
       for (const [k, t] of o) put(el, h("button.st-lv" + (k === v ? ".on" : ""), { role: "radio", "aria-checked": String(k === v), onclick: () => {
         v = k;
         dr();
-        on(k);
+        on2(k);
       } }, LL(t)));
     };
     dr();
@@ -22880,10 +23215,10 @@ ${aiText(q, st2)}`);
   var tr = () => S.lang === "tr";
   var fx3 = (s) => tex(tr() ? s.replace("\\text{beyond}", "\\text{ötesi}").replace("P(ITM)", "P(\\text{parada})").replace("P(ITM)", "P(\\text{parada})") : s, true);
   var row = (t, x) => h("div.lb-dl", h("b", t), h("p", LL(x)));
-  function inputs(o, on, full = true) {
+  function inputs(o, on2, full = true) {
     const save2 = () => {
       store.set("lab.atlas", o);
-      on();
+      on2();
     };
     const sl = (k, t, a, b, s, u = "") => {
       const v = h("input.inp.lb-sv", { type: "text", inputMode: "decimal", value: n(o[k]), "aria-label": t, onchange: (e) => {
@@ -23443,7 +23778,7 @@ ${aiText(q, st2)}`);
     const sy = symbols2(s);
     return sy.length ? h("dl.pt-y", { "data-nomath": "1", "data-noterm": "1" }, sy.map(([c, t]) => [h("dt", c), h("dd", LL(t))])) : null;
   }
-  var tile = (href, t, d, on) => h(href ? "a.osb" : "button.osb", href ? { href } : { onclick: on }, h("span", h("b", t), h("small", d)), h("i", "→"));
+  var tile = (href, t, d, on2) => h(href ? "a.osb" : "button.osb", href ? { href } : { onclick: on2 }, h("span", h("b", t), h("small", d)), h("i", "→"));
   function work(startPlan2, aiPlan2) {
     let min = store.get("lab.min", 10);
     const w = h("div.sw.pt");
@@ -23798,6 +24133,15 @@ details.adv[open]>summary::after,details.lb-more[open]>summary::after{content:"�
 .ai-head .seg{flex-wrap:nowrap;flex:none}.ai-panel:not(.phone) .ai-head{gap:5px}.ai-panel:not(.phone) .ai-head>b{display:none}.ai-panel:not(.phone) .ai-head .tbtn{min-width:32px;padding:0 4px}.ai-panel.phone .ai-head>b{display:none}.ai-panel.phone .ai-head{gap:4px}.ai-panel.phone .ai-head .tbtn{min-width:36px;padding:0}.ai-panel.phone .ai-head .seg-b{padding:0 9px}
 .ai-panel.max{z-index:75}
 .ai-panel.max.hs .ai-msgs,.ai-panel.max.hs .ai-in{padding-left:max(16px,calc(50% - 530px));padding-right:max(16px,calc(50% - 530px))}
+.ai-bub{position:fixed;z-index:62;width:52px;height:52px;margin-top:-26px;border-radius:50%;border:0;background:var(--acc);color:#fff;font:700 15px var(--mono);cursor:pointer;box-shadow:0 4px 16px #0004;touch-action:none;user-select:none}.ai-bub.off{display:none}.sd-open .ai-bub{visibility:hidden}@media(max-width:760px){.ai-bub{width:46px;height:46px;opacity:.92}}
+.ai-panel{z-index:70;border-left:1px solid var(--bd2)}.ai-panel.float{border:1px solid var(--bd2);border-radius:14px;box-shadow:0 18px 50px #0000003d;overflow:hidden}.ai-panel:not(.phone) .ai-head{cursor:move;user-select:none;touch-action:none}.ai-panel.drag{user-select:none}.ai-panel.max .ai-head{cursor:default}
+.ai-g{position:absolute;z-index:8;touch-action:none}.ai-g.n,.ai-g.s{left:12px;right:12px;height:7px;cursor:ns-resize}.ai-g.n{top:0}.ai-g.s{bottom:0}.ai-g.e,.ai-g.w{top:12px;bottom:12px;width:7px;cursor:ew-resize}.ai-g.e{right:0}.ai-g.w{left:0}.ai-g.se,.ai-g.sw,.ai-g.ne,.ai-g.nw{width:22px;height:22px}.ai-g.se{right:0;bottom:0;cursor:nwse-resize}.ai-g.nw{left:0;top:0;cursor:nwse-resize}.ai-g.sw{left:0;bottom:0;cursor:nesw-resize}.ai-g.ne{right:0;top:0;cursor:nesw-resize}
+.ai-snap{position:fixed;z-index:69;background:var(--acc);opacity:.16;top:0;bottom:0}.ai-snap.left{left:0;width:var(--aiw)}.ai-snap.right{right:0;width:var(--aiw)}.ai-snap.top{left:0;right:0}
+@media(min-width:761px){.simple.ai-r .shell{margin-right:var(--aiw)}.simple.ai-l .shell{margin-right:var(--aiw)}.simple.ai-l .shell,.simple.ai-l .side,.simple.ai-l .sm-top{transform:translateX(var(--aiw))}.simple.ai-r .sm-top{right:var(--aiw)}}
+.ai-panel.sheet{border-top:1px solid var(--bd2);border-radius:16px 16px 0 0;box-shadow:0 -10px 34px #0003;overflow:hidden}.ai-panel.sheet.tall{border-radius:0}.ai-pull{height:18px;flex:none;touch-action:none;display:grid;place-items:center;background:var(--hdr,var(--pn2));margin-bottom:-6px}.ai-pull::after{content:"";width:44px;height:5px;border-radius:3px;background:var(--bd2)}.ai-panel.sheet .ai-head{touch-action:none}.ai-panel.sheet:not(.tall) .ai-ctx{display:none}
+.ai-hist{top:52px}.ai-panel.sheet .ai-hist{top:64px}
+.ai-ims{display:flex;gap:8px;flex-wrap:wrap}.ai-ims span{position:relative}.ai-ims img{height:62px;max-width:150px;object-fit:cover;object-position:left top;border:1px solid var(--bd2);border-radius:8px;display:block}.ai-ims .xbtn{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;background:var(--tx);color:var(--pn);font-size:12px}.ai-im{display:block;max-width:100%;max-height:190px;border-radius:8px;border:1px solid var(--bd2);margin-bottom:6px;cursor:zoom-in}.ai-im.big{max-height:none;cursor:zoom-out}
+.ai-snip{display:inline-grid;place-items:center}.sel-bar .xbtn{margin-left:auto}@media(max-width:480px){.sel-bar button{padding:0 7px;font-size:12.5px}.sel-bar .xbtn{width:34px}}
 `;
 
   // src/lab/merge.js
@@ -23877,7 +24221,7 @@ details.adv[open]>summary::after,details.lb-more[open]>summary::after{content:"�
   var labItems = (go2) => [["#/lab", ["Learn", "Öğren"]], ["#/lab/work", ["Practise", "Çalış"]], ["#/lab/tools", ["Tools", "Araçlar"]], ["#/lab/terms", ["Glossary", "Terimler"]], ["#/lab/plan", ["Build a session", "Oturum kur"]], ["#/lab/calc", ["Option calculator", "Opsiyon hesaplayıcı"]], ["#/lab/position", ["Position builder", "Pozisyon kurucu"]], ["#/lab/hedge", ["Hedge simulator", "Hedge simülatörü"]], ["#/lab/table", ["Card table", "Kart masası"]], ["#/lab/interview", ["Interview cases", "Mülakat vakaları"]], ["#/lab/mistakes", ["Mistakes", "Hatalar"]], ["#/lab/progress", ["Progress", "İlerleme"]], ["#/lab/library", ["Formulas", "Formüller"]], ["#/lab/greeks", ["Greek atlas", "Greek Atlası"]], ["#/lab/dirty", ["Quick formulas", "Pratik formüller"]], ["#/lab/rules", ["Rules", "Kurallar"]], ["#/lab/ref", ["360 reference questions", "360 referans soru"]], ["#/lab/settings", ["Settings", "Ayarlar"]]].map(([p, t]) => ({ p, t: LL(t), s: L("page", "sayfa"), k: t.join(" ").toLowerCase(), run: () => go2(p) })).concat(SK.map((s) => ({ t: LL(s.n), s: LL(chapOf(s.id).n), k: (s.n.join(" ") + " " + s.id).toLowerCase(), run: () => go2("#/lab/s/" + s.id) })), SK.map((s) => ({ t: L("Drill: ", "Çalış: ") + LL(s.n), s: L("10 questions", "10 soru"), k: ("drill çalış " + s.n.join(" ")).toLowerCase(), run: () => start({ mode: "free", ids: [s.id], n: 10, name: LL(s.n), back: "#/lab/s/" + s.id }) })));
 
   // src/shell.js
-  var VERSION = "1.3.0";
+  var VERSION = "1.4.0";
   var NAME = "Trader Math Options Lab";
   var X3 = {};
   var initShell = (x) => {
@@ -24076,14 +24420,14 @@ details.adv[open]>summary::after,details.lb-more[open]>summary::after{content:"�
       toast("⚠ " + (e instanceof SyntaxError ? L("The file cannot be read.", "Dosya okunamadı.") : e.message));
     }
   };
-  var seg3 = (o, v, on, c = "") => {
+  var seg3 = (o, v, on2, c = "") => {
     const el = h("div.sgm.soft" + c, { role: "radiogroup" });
     const dr = () => {
       clear(el);
       for (const [k, t] of o) el.appendChild(h("button.st-lv" + (k === v ? ".on" : ""), { role: "radio", "aria-checked": String(k === v), onclick: () => {
         v = k;
         dr();
-        on(k);
+        on2(k);
       } }, LL(t)));
     };
     dr();
@@ -24141,7 +24485,7 @@ details.adv[open]>summary::after,details.lb-more[open]>summary::after{content:"�
 .wel{position:fixed;inset:0;z-index:500;display:grid;place-items:center;background:var(--bg);padding:24px}.wel>div{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}.wel img{width:64px;height:64px;border-radius:14px}.wel h1{font:400 36px var(--serif,Georgia,serif);margin:0;color:var(--tx)}.wel p{margin:0;color:var(--dim);font-size:16px}.wel>div>div{display:flex;gap:12px;margin-top:6px}.wel .pbtn{min-width:130px;min-height:50px}.wel small{color:var(--mut);font-size:13px}`;
 
   // src/main.js
-  document.head.appendChild(h("style", CSS + CSS2 + SIMPLE_CSS + LAB_CSS + SHELL_CSS));
+  document.head.appendChild(h("style", CSS + CSS2 + SIMPLE_CSS + LAB_CSS + SHELL_CSS + SNIP_CSS));
   document.documentElement.dataset.theme = S.theme;
   document.documentElement.dataset.density = S.density;
   if (!THEMES.some((t) => t[0] === S.theme)) useTheme("tradermath");
@@ -24235,6 +24579,10 @@ details.adv[open]>summary::after,details.lb-more[open]>summary::after{content:"�
   }, ai: () => {
     openAi("coach");
     return true;
+  }, snip: () => {
+    if (/s/i.test(labCtx()?.keys || "")) return false;
+    snipToChat();
+    return true;
   } };
   initKeys(H2);
   window.__tmHandlers = H2;
@@ -24255,7 +24603,7 @@ details.adv[open]>summary::after,details.lb-more[open]>summary::after{content:"�
   }).filter(Boolean).join("\n");
   setAiContext(() => {
     const c = labCtx();
-    return { page: c?.page || "home", exam: !!c?.exam, gameId: c?.id || "general", game: byId[c?.id] ? LL(byId[c.id].n) : "", module: "options and probability", rules: "", screen: c?.screen || "", scores: "", mistakes: misTxt() };
+    return { page: c?.page || "home", exam: !!c?.exam, gameId: c?.id || "general", game: byId[c?.id] ? LL(byId[c.id].n) : "", module: "options and probability", rules: "", screen: c?.screen || "", scores: "", keys: c?.keys, mistakes: misTxt() };
   });
   mountAi();
   if (!store.get("welcomed", false)) welcome(render3);

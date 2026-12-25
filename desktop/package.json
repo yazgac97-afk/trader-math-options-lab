@@ -1,7 +1,7 @@
 {
   "name": "trader-math-options-lab",
   "productName": "Trader Math Options Lab",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Private options and probability trainer",
   "main": "main.js",
   "author": "Eray Yazgaç",
