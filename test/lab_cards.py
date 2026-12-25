@@ -17,7 +17,7 @@ with sync_playwright() as p:
     go = lambda pg, h: (pg.goto(U + '#/lab/terms'), pg.goto(U + h), pg.wait_for_timeout(100)); ls = lambda pg, k: pg.evaluate(f"JSON.parse(localStorage.getItem('tol.{k}')||'null')")
     seen = lambda pg: pg.evaluate("[...document.querySelectorAll('.cr-felt .pk[data-c]')].map(e=>e.dataset.c)"); shot = lambda pg, n, **k: OUT and pg.screenshot(path=f'{OUT}/{n}.png', **k)
     wide = lambda pg: pg.evaluate("document.documentElement.scrollWidth-innerWidth")
-    pg = page(); go(pg, '#/lab/cards'); T('four modules', pg.locator('.cr-mod').count() == 4); T('menu entry is active', 'Kartlar' in pg.inner_text('.side a.on')); shot(pg, 'cr-hub'); T('no overflow', wide(pg) <= 0)
+    pg = page(); go(pg, '#/lab/cards'); T('four modules', pg.locator('.cr-mod').count() == 4); T('menu entry is active', 'Kart odası' in pg.inner_text('.side a.on')); shot(pg, 'cr-hub'); T('no overflow', wide(pg) <= 0)
     # expected value: full working, decision, reveal
     pg.evaluate("localStorage.setItem('tol.lab.crs', JSON.stringify({kind:{ev:'tot',odds:''},lv:{ev:2}}))"); go(pg, '#/lab/cards/ev'); c = seen(pg); T('three open, two hidden', len(c) == 3 and pg.locator('.cr-felt .pk.bk').count() == 2, c)
     s = sum(map(V, c)); a = s + 2 * (364 - s) / 49; T('input focused', pg.evaluate("document.activeElement.classList.contains('lb-in')")); pg.keyboard.type(f'{s} + 2*(364-{s})/49'); T('live value', '= ' in pg.inner_text('.cr-live')); shot(pg, 'cr-ev-ask'); pg.keyboard.press('Enter')
