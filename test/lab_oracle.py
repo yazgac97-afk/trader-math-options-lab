@@ -22,7 +22,7 @@ def coins(n, f, p=.5): return sum(f(''.join(s)) * p ** s.count('H') * (1 - p) **
 def bs(S, K, T, v, r=0, q=0, a=1):
     F = S * math.exp((r - q) * T); D = math.exp(-r * T); x = v * math.sqrt(T); d1 = math.log(F / K) / x + x / 2; d2 = d1 - x
     return dict(p=a * D * (F * N(a * d1) - K * N(a * d2)), d=a * math.exp(-q * T) * N(a * d1), g=math.exp(-q * T) * phi(d1) / (S * x), v=S * math.exp(-q * T) * phi(d1) * math.sqrt(T) / 100, itm=N(a * d2))
-def legs(t): return [(('S' if k == 'spot' else k[0]), float(K), float(p or 0), int(q.replace('−', '-'))) for q, k, K, p in [(m[0], m[1], m[2] or m[3], m[3] if m[2] else '') for m in re.findall(r'([+−]\d+) (?:(C|P)(\d+(?:\.\d+)?)|spot)? ?@(\d+(?:\.\d+)?)', t)] if k] + [('S', float(K), 0.0, int(q.replace('−', '-'))) for q, K in re.findall(r'([+−]\d+) spot @(\d+(?:\.\d+)?)', t)]
+def legs(t): return [(('S' if k.startswith('share') else k[0].upper()), float(K or at), 0.0 if k.startswith('share') else float(at), (1 if b.lower() == 'buy' else -1) * int(m)) for b, m, K, k, at in re.findall(r'(?i)(buy|sell) (\d+) (?:× (\d+(?:\.\d+)?) )?(call|put|share)s? at (\d+(?:\.\d+)?)', t)]
 def pl(L, x): return sum(q * ((x - K) if k == 'S' else ((max(x - K, 0) if k == 'C' else max(K - x, 0)) - p)) for k, K, p, q in L)
 def analyse(L):
     ks = sorted({0.0} | {K for k, K, *_ in L if k != 'S'}); top = max([K for _, K, *_ in L]) * 10; g = ks + [top]; vals = [pl(L, x) for x in g]; roots = []

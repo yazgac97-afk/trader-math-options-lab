@@ -61,7 +61,7 @@ with sync_playwright() as p:
         # the conversation stays when the coach opens a lesson
         n0 = pg.locator('.ai-msgs > *').count(); pg.locator('.cc-go').first.click(); pg.wait_for_timeout(250); T(W + 'lesson opened', '#/lab/s/g-gam' in pg.url); T(W + 'phone closes the chat', pg.evaluate("document.querySelector('.ai-panel.on')===null") == (vw <= 760)); 
         if vw <= 760: openc(pg)
-        T(W + 'conversation kept', pg.locator('.ai-msgs > *').count() == n0); pg.click('.ai-head .tbtn[title="' + tx('New conversation', 'Yeni sohbet') + '"]'); T(W + 'new conversation offers topic starters', pg.locator('.cc-st .pill').count() == 4 and tx('chart', 'grafik') in pg.inner_text('.cc-st'))
+        T(W + 'conversation kept', pg.locator('.ai-msgs > *').count() == n0); pg.click('.ai-head .tbtn[title="' + tx('New chat', 'Yeni sohbet') + '"]'); T(W + 'new conversation offers topic starters', pg.locator('.cc-st .pill').count() == 4 and tx('chart', 'grafik') in pg.inner_text('.cc-st'))
         T(W + 'every request valid', pg.evaluate("window.__bad") == [], pg.evaluate("window.__bad")); T(W + 'no console errors', not [e for e in pg.er if '529' not in e and '400' not in e], pg.er); T(W + 'no null or undefined', not any(x in pg.inner_text('.ai-panel') for x in ['null', 'undefined', 'NaN']))
         pg.context.close()
     # cards of all 220 topics and all formats, answered through the same path; nothing leaks before the answer
@@ -70,7 +70,7 @@ with sync_playwright() as p:
     fm = ['normal', 'near', 'gap', 'bad', 'trap', 'cmp']; right = 0
     for i, t in enumerate(ids):
         for f in (fm if i % 6 == 0 else [fm[i % 6]]):
-            pg.evaluate("document.querySelector('.ai-head .tbtn[title=\"New conversation\"]').click()"); script(pg, [{'u': 'ask_question', 'in': {'topic': t, 'format': f, 'level': i % 3 + 1}}], [{'t': 'ok'}]); pg.evaluate("(()=>{const a=document.querySelector('.ai-ta');a.value='q';document.querySelector('.ai-send').click()})()")
+            pg.evaluate("document.querySelector('.ai-head .tbtn[title=\"New chat\"]').click()"); script(pg, [{'u': 'ask_question', 'in': {'topic': t, 'format': f, 'level': i % 3 + 1}}], [{'t': 'ok'}]); pg.evaluate("(()=>{const a=document.querySelector('.ai-ta');a.value='q';document.querySelector('.ai-send').click()})()")
             pg.wait_for_selector('.cc-q', timeout=5000); q = pg.locator('.cc-q'); pre = q.inner_text(); T(f'{t} {f} clean', not re.search(r'null|undefined|NaN|\\\(', pre), pre)
             if q.locator('.cc-o button').count(): q.locator('.cc-o button').first.click()
             else: q.locator('.txtb').last.click()
@@ -81,7 +81,7 @@ with sync_playwright() as p:
     for i, t in enumerate(ids[::4]):
         pg.evaluate(f"window.__sq={0.1 + (i % 8) / 10}"); a = None
         for turn in (0, 1):
-            pg.evaluate("document.querySelector('.ai-head .tbtn[title=\"New conversation\"]').click()"); script(pg, [{'u': 'ask_question', 'in': {'topic': t, 'level': 2}}], [{'t': 'ok'}]); say(pg, 'q'); q = pg.locator('.cc-q')
+            pg.evaluate("document.querySelector('.ai-head .tbtn[title=\"New chat\"]').click()"); script(pg, [{'u': 'ask_question', 'in': {'topic': t, 'level': 2}}], [{'t': 'ok'}]); say(pg, 'q'); q = pg.locator('.cc-q')
             if not q.locator('.cc-a input').count(): break
             if turn == 0: q.locator('.txtb').last.click(); pg.wait_for_timeout(60); a = re.search(r'FINAL ANSWER: (\S+)', tr(req(pg))[0]['content']).group(1).replace(',', '')
             else:

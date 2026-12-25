@@ -2,7 +2,7 @@
 import { store } from '../core.js';
 import { SK, byId } from './skills.js';
 import { chance } from './adapt.js';
-import './ideas.js';
+import './ideas.js'; import './method.js';
 const S = (en, tr, ids) => ({ n: [en, tr], ids: ids.split(' ').map((x) => x.replace('*', '')), extra: ids.split(' ').filter((x) => x.endsWith('*')).map((x) => x.slice(0, -1)) });
 export const CHAP = [
   { id: 'c1', n: ['Mental arithmetic', 'Zihinden hesap'], g: ['Do every number in this app without a calculator.', 'Bu uygulamadaki her sayıyı hesap makinesiz bul.'], s: [S('Fast arithmetic', 'Hızlı aritmetik', 'm-add m-mul m-dsq* m-div'), S('Percent and fractions', 'Yüzde ve kesir', 'm-pct m-chg f-pct f-cmp m-bp'), S('Roots, powers and tables', 'Kök, kuvvet ve tablolar', 'm-sqrt m-time f-nor f-pow* m-log*'), S('Money and interest', 'Para ve faiz', 'm-not m-wav m-int m-cmp* m-fx')] },
