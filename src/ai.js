@@ -1,5 +1,6 @@
 // AI Coach + AI Interviewer (optional, off by default). Uses the user's own Anthropic API key.
 // Key storage: Electron safeStorage (window.spreadDeskSecure) on Windows, Android Keystore (SecureKey plugin) on Android, otherwise local storage on this device.
+import { on } from './opt.js';
 import { S, L, h, clear, put, store, btn, seg, toast, history } from './core.js';
 import { mathifyAI } from './tex.js';
 import { snip } from './snip.js';
@@ -38,7 +39,7 @@ export function langSeg() { return seg([{ v: 'tr', l: ['Türkçe', 'Türkçe'] }
 async function translate(m) { if (busy || m.tb) return; const src = m.content; const to = m.lg === 'tr' ? 'en' : 'tr'; if (m.tr) { m.show = !m.show; return refreshMsgs(); } m.tb = true; refreshMsgs(); try { m.tr = await aiComplete(`Translate the message into ${to === 'tr' ? 'natural, simple Turkish' : 'clear, simple English'}. Keep every number, formula ($...$) and the formatting unchanged. Reply with the translation only. ${TERMS}`, src, 4000); m.show = true; } catch (e) { m.te = e.message; } m.tb = false; refreshMsgs(); }
 function systemPrompt() {
   const c = ctxFn(); const lang = LANG[coachLang()];
-  const strict = c.page === 'playing' && (c.exam || store.get('ai.strict', true)); if (c.exam) c.screen = '';
+  const strict = c.page === 'playing' && isStrict(); if (c.exam) c.screen = '';
   const mist = store.get('ai.share', {}).mistakes && !c.exam ? c.mistakes : '';
   const ctx = `CONTEXT (shared by the user's own action)\nPAGE: ${c.page}\nTOPIC: ${c.game || '-'} (${c.module || '-'}) DIFFICULTY: ${c.diff || '-'}\nRULES:\n${(c.rules || '').slice(0, 5000)}\nSCREEN TEXT:\n${(c.screen || '').slice(0, 2500)}\nRECENT SCORES: ${c.scores || '-'}\nRECENT MISTAKES:\n${mist || '-'}`; const tools = KIT ? '\n\nUse your tools as described above; labels in offer_choices are in the answer language.' : '';
   const depth = DEPTH[store.get('ai.depth', 'medium')][1];
@@ -51,7 +52,7 @@ PROTOCOL
 - Do not teach, do not hint, do not offer choices during the interview.
 - The app measures the time and gives the speed points and, for ask_question, the accuracy points itself.
 - After ${iv.n || 5} questions, or when the candidate writes "bitir" or "end", call finish_interview once. The app draws the table and adds up the points; afterwards write at most three sentences.\n\n${ctx}`; }
-  return `You are the AI Coach inside Eray's private trading-interview training app "Trader Math Options Lab". Language: ${lang}. ${depth} Use LaTeX ($...$) for formulas. Never contradict the app's rules below.${c.exam ? '\nEXAM SIMULATION IN PROGRESS: give no hints, no methods and no answers about any question of this session until it ends; only answer questions about the app itself or say you can review everything afterwards.' : ''}${strict ? '\nSTRICT ASSESSMENT MODE IS ON: a question is open. Do NOT reveal the answer, the fair value, the hidden values or the optimal action for the CURRENT question on screen. You may explain rules and general method only. Do not put a question card in the chat now. After the session ends you may analyse everything.' : ''}${tools}\n\n${ctx}`;
+  return `You are the AI Coach inside Eray's private trading-interview training app "Trader Math Options Lab". Language: ${lang}. ${depth} Use LaTeX ($...$) for formulas. Never contradict the app's rules below.${c.exam ? '\nEXAM SIMULATION IN PROGRESS: give no hints, no methods and no answers about any question of this session until it ends; only answer questions about the app itself or say you can review everything afterwards.' : ''}${strict ? '\nSTRICT ASSESSMENT MODE IS ON: a question is open. Do NOT reveal the answer, the fair value, the hidden values or the optimal action for the CURRENT question on screen. You may explain rules and general method. Anything that is not this exact question (another sum such as 1/7, a definition, a table) you answer normally and at once. Do not put a question card in the chat now. After the session ends you may analyse everything.' : c.page === 'playing' && !c.exam ? '\nA question is open on the screen. When the student asks for the answer or for a calculation, give the result at once with the short working; the verified solution is in the context when there is one. When the student only asks for help or a hint, give a nudge first. Never refuse to answer and never ask the student to finish the question first.' : ''}${tools}\n\n${ctx}`;
 }
 function errMsg(status, body) {
   if (status === 401 || status === 403) return L('Authentication failed: check your API key in ⚙.', 'Kimlik doğrulama başarısız: ⚙ bölümündeki API anahtarını kontrol et.');
@@ -80,7 +81,7 @@ export function apiMessages(th, model, bare) {
   return out;
 }
 // one-off request for structured output (the caller validates the reply)
-export const aiReady = () => enabled();
+export const aiReady = () => enabled(); export const isStrict = () => store.get('ai.strict', false) === true;
 export async function aiComplete(system, user, max = 800) { if (!enabled()) throw new Error(L('AI is off.', 'AI kapalı.')); const key = await getKey(); if (!key) throw new Error(L('No API key.', 'API anahtarı yok.')); if (!store.get('ai.model', '')) await loadModels(); const r = await call('/messages', { method: 'POST', headers: headers(key), body: JSON.stringify({ model: store.get('ai.model', ''), max_tokens: max + 2500, system, messages: [{ role: 'user', content: user }] }) }, 60000); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(errMsg(r.status, j)); return (j.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('\n'); }
 async function send(text, hidden, shown) {
   if (mode === 'interview' && enabled() && !conv().iv) conv().iv = { type: 'mixed', level: 'junior', n: 5, secs: 90, ...store.get('ai.iv', {}), items: [] };
@@ -103,17 +104,18 @@ async function turn(th) {
   const key = await getKey(); if (!key) return fail(L('Add your Anthropic API key below and press Save.', 'Aşağıya Anthropic API anahtarını ekle ve Kaydet\'e bas.'), true);
   if (!store.get('ai.model', '')) { try { await loadModels(); } catch (e) { return fail(e.message, true); } }
   const model = store.get('ai.model', ''); if (!model) return fail(L('No model available for this key.', 'Bu anahtar için kullanılabilir model yok.'), true);
-  const ac = (stopper = new AbortController()); let ans = null;
+  const ac = (stopper = new AbortController()); let ans = null, said = false, words = false;
   try {
     for (let round = 0; round < 6; round++) {
       ans = { role: 'assistant', content: '', raw: [], tools: [], model, pending: true, lg: coachLang() }; th.push(ans); refreshMsgs();
-      await request(th, ans, model, key, ac.signal); const calls = ans.raw.filter((b) => b.type === 'tool_use'); const c = { ...ctxFn(), iv: conv().iv, mode };
-      for (const b of calls) { const t = { id: b.id, name: b.name, input: b.input }; if (b.broken) { b.input = {}; delete b.broken; Object.assign(t, { input: {}, res: 'The input was cut off. Try again, shorter.', err: true }); } else { let r; try { r = KIT.run(t, c); } catch (e) { r = { res: 'The app could not do this: ' + e.message, err: true }; } t.wait = !!r.wait; if (r.res) t.res = r.res; if (r.err) t.err = true; } ans.tools.push(t); }
+      await request(th, ans, model, key, ac.signal, false, words); said ||= !!ans.content.trim(); const calls = ans.raw.filter((b) => b.type === 'tool_use'); const c = { ...ctxFn(), iv: conv().iv, mode };
+      for (const b of calls) { const t = { id: b.id, name: b.name, input: b.input }; if (b.broken) { b.input = {}; delete b.broken; Object.assign(t, { input: {}, res: 'The input was cut off. Try again, shorter.', err: true }); } else { let r; try { /* buttons alone are not an answer: the coach has to write first */ if (b.name === 'offer_choices' && !said) { r = { err: true, res: 'Not shown: you have written no answer yet. Answer the student in words now.' }; words = true; } else r = KIT.run(t, c); } catch (e) { r = { res: 'The app could not do this: ' + e.message, err: true }; } t.wait = !!r.wait; if (r.res) t.res = r.res; if (r.err) t.err = true; } ans.tools.push(t); }
       // one thing at a time: a second open card in the same answer is not shown
       const open1 = ans.tools.filter((t) => t.wait); for (const t of open1.slice(1).reverse()) { if (t.no != null) conv().iv?.items.splice(t.no, 1); Object.assign(t, { wait: false, err: true, res: 'Not shown: only one card or one set of buttons at a time.' }); }
       delete ans.pending; if (!ans.content.trim() && !ans.tools.length) th.splice(th.indexOf(ans), 1); refreshMsgs();
       if (!calls.length || open1.length) break;
     }
+    if (!said && !th.slice(th.findLastIndex((m) => m.role === 'user' && !m.hidden) + 1).some((m) => (m.tools || []).some((t) => !t.err && t.name !== 'get_progress'))) throw new Error(L('The coach sent an empty answer. Please try again.', 'Koç boş cevap gönderdi. Tekrar dene.'));
   } catch (e) {
     const i = th.indexOf(ans); if (ans && ans.pending) { ans.raw = ans.content ? [{ type: 'text', text: ans.content }] : []; ans.tools = []; delete ans.pending; if (i >= 0 && !ans.content) th.splice(i, 1); }
     if (!ac.signal.aborted) th.push({ role: 'assistant', retry: true, content: '⚠ ' + (e.name === 'AbortError' ? L('Timed out: no answer within 3 minutes.', 'Zaman aşımı: 3 dakika içinde cevap gelmedi.') : /Failed to fetch|NetworkError|Load failed/i.test(e.message) ? L('Connection failed: check your internet connection.', 'Bağlantı başarısız: internet bağlantını kontrol et.') : e.message), err: true });
@@ -121,12 +123,12 @@ async function turn(th) {
   busy = false; stopper = null; if (th.again) return turn(th); refreshMsgs(); if (mode === 'interview') draw(); saveChat();
 }
 // one request; fills ans.content (text shown) and ans.raw (blocks exactly as they came, needed for the next request)
-async function request(th, ans, model, key, signal, bare) {
+async function request(th, ans, model, key, signal, bare, words) {
   let lastDraw = 0; const upd = () => { const now = Date.now(); if (now - lastDraw > 80) { lastDraw = now; refreshMsgs(); } }; const c = ctxFn();
   const depth = DEPTH[store.get('ai.depth', 'medium')][0] * (coachLang() === 'both' ? 2.2 : coachLang() === 'tr' ? 1.4 : 1);
-  const body = { model, max_tokens: Math.round(depth) + 3000, system: [...(KIT ? [{ type: 'text', text: KIT.guide(), cache_control: { type: 'ephemeral' } }] : []), { type: 'text', text: systemPrompt() }], messages: apiMessages(th, model, bare), stream: true, ...(KIT ? { tools: KIT.tools, ...(c.exam ? { tool_choice: { type: 'none' } } : {}) } : {}) };
+  const body = { model, max_tokens: Math.round(depth) + 3000, system: [...(KIT ? [{ type: 'text', text: KIT.guide(), cache_control: { type: 'ephemeral' } }] : []), { type: 'text', text: systemPrompt() }], messages: apiMessages(th, model, bare), stream: true, ...(KIT ? { tools: KIT.tools, ...(c.exam || words ? { tool_choice: { type: 'none' } } : {}) } : {}) };
   const r = await call('/messages', { method: 'POST', headers: headers(key), body: JSON.stringify(body) }, 180000, signal);
-  if (!r.ok) { const j = await r.json().catch(() => ({})); if (r.status === 400 && !bare && /thinking|signature/i.test(j.error?.message || '')) return request(th, ans, model, key, signal, true); throw new Error(errMsg(r.status, j)); }
+  if (!r.ok) { const j = await r.json().catch(() => ({})); if (r.status === 400 && !bare && /thinking|signature/i.test(j.error?.message || '')) return request(th, ans, model, key, signal, true, words); throw new Error(errMsg(r.status, j)); }
   const ct = (r.headers && r.headers.get && r.headers.get('content-type')) || ''; const textOf = () => ans.raw.filter((b) => b && b.type === 'text').map((b) => b.text).join('\n');
   if (ct.includes('event-stream') && r.body && r.body.getReader) {
     const rd = r.body.getReader(); const dec = new TextDecoder(); let buf = ''; const js = {}; const blocks = [];
@@ -229,7 +231,7 @@ function again(m) { const th = thread(), i = th.indexOf(m); if (busy || i < 1) r
 function editMsg(m) { const th = thread(), i = th.indexOf(m); if (busy || i < 0) return; const cut = th.splice(i); for (const x of cut) if (x.adds) x.adds = []; draft = plainOf(m); quote = m.quote || null; draw(); inpRef.focus(); inpRef.setSelectionRange(draft.length, draft.length); }
 // ---- a selection anywhere in the app: chat about it, or work inside the answer it belongs to ----
 let bar = null, selT = 0; const hideBar = () => { bar?.remove(); bar = null; };
-function selBar() { const s = getSelection(); const t = s && !s.isCollapsed ? s.toString().replace(/\s+/g, ' ').trim() : ''; if (t.length < 3 || !enabled() || ctxFn().exam) return hideBar(); const n = s.anchorNode, el = n?.nodeType === 1 ? n : n?.parentElement; if (!el || el.closest('input,textarea,.ai-in,.ai-head,.side,.sm-top,.sel-bar,button')) return hideBar(); if (bar?.__t === t) return; hideBar();
+function selBar() { const s = getSelection(); const t = s && !s.isCollapsed ? s.toString().replace(/\s+/g, ' ').trim() : ''; if (t.length < 3 || !on('ai.sel') || !enabled() || ctxFn().exam) return hideBar(); const n = s.anchorNode, el = n?.nodeType === 1 ? n : n?.parentElement; if (!el || el.closest('input,textarea,.ai-in,.ai-head,.side,.sm-top,.sel-bar,button')) return hideBar(); if (bar?.__t === t) return; hideBar();
   const inAns = el.closest('.ai-msg.assistant .ai-b'), m = inAns?.closest('.ai-msg').__m; const r = s.getRangeAt(0).getBoundingClientRect(); const end = () => { hideBar(); s.removeAllRanges(); }; const ask = (q) => () => { end(); chatAbout(t, q); };
   const it = m && !m.pending ? [...Object.entries(ADD).map(([k, [x]]) => [LLL(x), () => { end(); addInside(m, +inAns.dataset.i, k, t); }])] : [[L('Explain', 'Açıkla'), ask(cL('Explain this.', 'Bunu açıkla.'))], [L('Simpler', 'Daha basit'), ask(cL('Explain this much more simply.', 'Bunu çok daha basit anlat.'))], [L('Example', 'Örnek'), ask(cL('Give a numerical example of this.', 'Buna sayısal bir örnek ver.'))]];
   bar = h('div.sel-bar', { role: 'toolbar', onpointerdown: (e) => e.preventDefault() }, h('button.on', { onclick: ask(null) }, L('Chat about this', 'Bunun hakkında sohbet')), it.map(([x, f]) => h('button', { onclick: f }, x)), xBtn(end)); bar.__t = t; document.body.append(bar); const w = bar.offsetWidth, hh = bar.offsetHeight; bar.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; const touch = matchMedia('(pointer: coarse)').matches; const below = r.bottom + (touch ? 34 : 10); bar.style.top = Math.max(8, below + hh > innerHeight - 8 ? r.top - hh - 10 : below) + 'px'; }
@@ -251,7 +253,8 @@ function renderMsgs(el, th, force) {
 }
 const sendBtn = (go) => h('button.btn.pri.ai-send', busy ? { title: L('Stop', 'Durdur'), 'aria-label': L('Stop', 'Durdur'), onclick: () => stopper?.abort() } : { title: L('Send', 'Gönder'), 'aria-label': L('Send', 'Gönder'), onclick: go }, busy ? '■' : '➤'); let goRef = null;
 function refreshMsgs(force) { if (!open || !msgsRef || !msgsRef.isConnected) return draw(); renderMsgs(msgsRef, thread(), force); const sb = root.querySelector('.ai-send'); if (sb && (sb.textContent === '■') !== busy) sb.replaceWith(sendBtn(goRef)); }
-export function mountAi() {
+export function mountAi() { // the button and the text menu can be switched off (opt.js)
+
   setTimeout(sweepImgs, 4000);
   fab = bubble0(); root = h('div.ai-panel'); document.body.append(fab, root);
   if (window.visualViewport) { window.visualViewport.addEventListener('resize', () => { fitViewport(); if (msgsRef && open) msgsRef.scrollTop = msgsRef.scrollHeight; }); window.visualViewport.addEventListener('scroll', fitViewport); } addEventListener('resize', () => { fitViewport(); if (open) place(); }); fitViewport();
@@ -276,7 +279,7 @@ function draw() {
     t('.ai-hist-b', '☰', L('Chats', 'Sohbetler'), () => { menuOpen = false; if (sideHist()) store.set('ai.histSide', !store.get('ai.histSide', true)); else histOpen = !histOpen; draw(); }), seg([{ v: 'coach', l: ['Coach', 'Koç'] }, { v: 'interview', l: ['Interview', 'Mülakat'] }], mode, (v) => { mode = v; draw(); }), h('span.sp'),
     t('.ai-new', '+', L('New chat', 'Yeni sohbet'), newChat), t('.ai-more', '⋯', L('Menu', 'Menü'), () => { menuOpen = !menuOpen; draw(); }, { 'aria-expanded': String(menuOpen) }), t('.ai-close', '✕', L('Close', 'Kapat'), () => { open = false; menuOpen = false; draw(); })));
   if (menuOpen) root.appendChild(menuBox());
-  root.appendChild(h('div.note.ai-ctx', { style: { padding: '3px 10px', borderBottom: '1px solid var(--bd)' } }, (c.game ? c.game + ' · ' : L('General · ', 'Genel · ')) + (mode === 'coach' ? L('the coach sees this screen', 'koç bu ekranı görüyor') : L('simulated interview', 'simüle mülakat')) + (c.page === 'playing' && store.get('ai.strict', true) ? ' · ' + L('strict mode: no live answers', 'sıkı mod: canlı cevap yok') : '')));
+  root.appendChild(h('div.note.ai-ctx', { style: { padding: '3px 10px', borderBottom: '1px solid var(--bd)' } }, (c.game ? c.game + ' · ' : L('General · ', 'Genel · ')) + (mode === 'coach' ? L('the coach sees this screen', 'koç bu ekranı görüyor') : L('simulated interview', 'simüle mülakat')) + (c.page === 'playing' && isStrict() && !c.exam ? ' · ' : ''), c.page === 'playing' && isStrict() && !c.exam ? h('button.ai-sm', { onclick: () => { store.set('ai.strict', false); draw(); } }, L('strict mode is on: switch off', 'sıkı mod açık: kapat')) : null));
   root.classList.toggle('max', maxed); if (showSet || (!enabled() && !setHid)) root.appendChild(h('div.ai-setw', h('div.ai-mh', h('b', L('AI settings', 'AI ayarları')), xBtn(() => { showSet = false; setHid = true; draw(); })), settingsBox())); if (histOpen || (sideHist() && store.get('ai.histSide', true))) root.appendChild(histBox()); root.classList.toggle('hs', sideHist() && store.get('ai.histSide', true));
   const barX = () => xBtn(() => setOpts(false)); if (mode === 'interview') { const iv = conv().iv; if (iv && !iv.done) root.appendChild(h('div.ai-ivb', h('span', L(`Question ${Math.max(1, iv.items.length)} of ${iv.n}`, `Soru ${Math.max(1, iv.items.length)} / ${iv.n}`)), h('i', h('b', { style: { width: Math.min(100, (100 * iv.items.filter((x) => x.sc).length) / iv.n) + '%' } })), btn(L('End & report', 'Bitir ve raporla'), () => send(cL('end', 'bitir')), 'sm'))); }
   else root.appendChild(h('div.ai-bar' + (optsOpen ? '.open' : ''), { style: { padding: '6px 8px', display: 'flex', gap: '4px', flexWrap: 'wrap', borderBottom: '1px solid var(--bd)' } }, ...QUICK.map(([en, tr]) => h('button.chip', { style: { cursor: 'pointer' }, onclick: () => { if (isPhone()) optsOpen = false; send(cL(en, tr)); } }, L(en, tr))), barX()));
@@ -309,7 +312,7 @@ export function settingsBox() {
       h('div.row', btn(L('Reload model list', 'Model listesini yenile'), async () => { note = '…'; await redraw(); try { const l = await loadModels(); note = L(`${l.length} models available.`, `${l.length} model mevcut.`); } catch (e) { note = '⚠ ' + e.message; } await redraw(); draw(); }, 'sm'),
         models.length ? h('select.inp', { onchange: (e) => { store.set('ai.model', e.target.value); } }, models.map(([v, n]) => h('option', { value: v, selected: store.get('ai.model', '') === v }, n))) : h('span.dimc', hasKey ? L('no model loaded yet', 'henüz model yüklenmedi') : L('save a key first', 'önce anahtar kaydet'))),
       hasKey ? h('div.row', btn(L('Remove key', 'Anahtarı sil'), async () => { await setKey(''); store.set('ai.models', []); store.set('ai.model', ''); note = L('Key removed.', 'Anahtar silindi.'); await redraw(); draw(); }, 'sm')) : null,
-      h('div.f-row', h('span.fl', L('Strict assessment mode (no answer while a question is open)', 'Sıkı değerlendirme modu (soru açıkken cevap yok)')), seg([{ v: true, l: ['On', 'Açık'] }, { v: false, l: ['Off', 'Kapalı'] }], store.get('ai.strict', true), (v) => { store.set('ai.strict', v); draw(); })), msg);
+      h('div.f-row', h('span.fl', L('Strict mode: do not tell me the answer while a question is open', 'Sıkı mod: soru açıkken cevabını söyleme')), seg([{ v: true, l: ['On', 'Açık'] }, { v: false, l: ['Off', 'Kapalı'] }], isStrict(), (v) => { store.set('ai.strict', v); draw(); })), msg);
   };
   redraw(); return box;
 }

@@ -1,6 +1,6 @@
 // Interactive AI coach: what the coach can do inside the chat. The model only chooses; every question, grade, price and chart comes from the app's own engine.
 import { L, LL, h, clear, put, S } from '../core.js';
-import { xBtn } from '../ai.js';
+import { xBtn, isStrict } from '../ai.js';
 import { tex, mathify } from '../tex.js';
 import { SK, byId, n } from './skills.js';
 import { CHAP, chapOf, chProg, idsOf, nextStep, passed, status } from './path.js';
@@ -19,7 +19,7 @@ const str = { type: 'string' }, num = { type: 'number' }; const obj = (propertie
 const pts = (max) => ({ type: 'number', minimum: 0, maximum: max }); const topic = { type: 'string', description: 'Topic id from the TOPICS list, for example g-gam' };
 export const TOOLS = [
   { name: 'ask_question', description: 'Put one question card in the chat. The app creates the numbers, the student answers on the card, the app grades it and returns the verdict with the verified solution. Use this for every practice or test question. One card at a time; write nothing after calling it.', input_schema: obj({ topic, level: { type: 'integer', enum: [1, 2, 3], description: '1 easy, 2 normal, 3 hard. Leave out to use the student\'s own level.' }, format: { type: 'string', enum: ['normal', 'near', 'gap', 'bad', 'trap', 'cmp'], description: 'normal: type a number; near: pick the closest; gap: fill the missing line; bad: find the wrong line; trap: which mistake was made; cmp: which is larger' } }, ['topic']) },
-  { name: 'offer_choices', description: 'Show 2 to 4 short buttons the student can tap instead of typing: next steps, or a check question in words with plausible options. Tapping sends that text as the student\'s message. Write nothing after calling it.', input_schema: obj({ options: { type: 'array', items: str, description: '2 to 4 labels, at most 60 characters each, in the coach language' } }, ['options']) },
+  { name: 'offer_choices', description: 'Show 2 to 4 short buttons the student can tap instead of typing: next steps, or a check question in words with plausible options. Tapping sends that text as the student\'s message. Only after you have written your answer in the same reply: buttons are never an answer. Write nothing after calling it.', input_schema: obj({ options: { type: 'array', items: str, description: '2 to 4 labels, at most 60 characters each, in the coach language' } }, ['options']) },
   { name: 'show_figure', description: 'Put the app\'s live chart of a topic in the chat; the student moves its sliders. Only for topics marked with * in the TOPICS list. Tell the student what to move and what to watch.', input_schema: obj({ topic }, ['topic']) },
   { name: 'show_rules', description: 'Show the formula and the rules to memorise for a topic.', input_schema: obj({ topic }, ['topic']) },
   { name: 'price_option', description: 'Exact Black-Scholes-Merton price and Greeks of one European option from the app\'s engine, also shown to the student as a small table. Use it for every option number you state that is not already given.', input_schema: obj({ type: { type: 'string', enum: ['call', 'put'] }, spot: num, strike: num, days: { type: 'number', description: 'calendar days to expiry, 365 a year' }, vol: { type: 'number', description: 'volatility in percent, 20 means 20%' }, rate: { type: 'number', description: 'interest rate in percent, default 0' }, dividend: { type: 'number', description: 'dividend yield in percent, default 0' } }, ['type', 'spot', 'strike', 'days', 'vol']) },
@@ -33,14 +33,14 @@ export const GUIDE = () => `You are an INTERACTIVE coach: you teach by doing, in
 HOW TO WORK
 - Chat style: answer directly and briefly, usually 2 to 6 sentences or one short worked block. No headings, no preamble, no repeating the question, no closing summary. Go longer only when the student asks or the depth setting is long. Leave a blank line between ideas: the student can tap + beside each part.
 - Formulas in LaTeX, fractions always \\frac{…}{…}, never a/b.
-- Answer whatever is asked, also beyond this app, without remarks that it is off topic.
+- Answer whatever is asked, first and at once, also beyond this app, without remarks that it is off topic. "What is 1/7" gets the number and one line of working, not a condition. Every reply contains your answer in words; never reply with buttons alone.
 - Do not lecture. Give one idea in a few sentences, then let the student act: a question card, a chart to move, or buttons.
 - Practice and test questions always come from ask_question. Never invent a numeric exercise yourself when a topic fits. One open card at a time.
 - When a card comes back WRONG: do not dump the solution. Name what went right, point at the exact step that failed, and ask one short guiding question or offer a similar card. Explain in full when the student asks or misses twice in a row.
 - When a card comes back CORRECT: one sentence, then raise the level, change the format or move to a linked topic.
-- If a card is still open, never state its answer or any number of its solution. Give a nudge.
+- If a card is still open, nudge first; when the student asks for the answer, give it with the short working (unless strict mode or an interview is on).
 - Any option price or Greek you state comes from the question data or from price_option.
-- When you ask the student something in words, use offer_choices if the answer can be tapped. Close most explanations with offer_choices for the next step. Never put a card and choices in the same reply.
+- When you ask the student something in words, use offer_choices if the answer can be tapped. After an explanation you may add offer_choices for the next step, when a next step is useful. Never put a card and choices in the same reply.
 - The app grades. Never overrule its verdict or its solution.
 - "Quiz me" means: pick topics from get_progress or from the open topic, ask one card after another, and sum up after about five.
 TOPICS (id name; * = has a live chart)
@@ -69,7 +69,7 @@ const list = (x) => (Array.isArray(x) ? x : []).map(String).filter(Boolean).slic
 export function progress() { const a = St.all(), tried = SK.filter((s) => a[s.id]?.r?.length); if (!tried.length) return 'No answers yet: a new student. The path starts at chapter 1; ask what they already know.'; const pc = (x) => (x == null ? '-' : Math.round(x * 100) + '%'); const row = (s) => { const z = a[s.id]; return `${s.id} ${s.n[0]}: last 10 ${pc(St.acc(z, 10))}, ${z.n} answers, level ${z.lv || 1}${z.e ? ', errors ' + Object.entries(z.e).map(([k, v]) => `${St.ET[k]?.[0] || k} ${v}`).join(', ') : ''}`; }; const weak = tried.filter((s) => St.isWeak(a[s.id])).sort((p, q) => St.acc(a[p.id], 10) - St.acc(a[q.id], 10)).slice(0, 8), due = tried.filter((s) => St.isDue(s.id, a)).slice(0, 10), rec = tried.slice().sort((p, q) => (a[q.id].t || 0) - (a[p.id].t || 0)).slice(0, 6), nx = nextStep(a); const T = St.totals();
   return `Questions today ${T.today}, last 7 days ${T.week}.\nCHAPTERS: ${CHAP.map((c) => { const p = chProg(c, a); return `${c.id} ${p.ok}/${p.n} solid${passed(c) ? ', test passed' : ''}`; }).join('; ')}\nWEAK:\n${weak.map(row).join('\n') || '-'}\nDUE FOR REVIEW: ${due.map((s) => s.id).join(', ') || '-'}\nRECENT:\n${rec.map(row).join('\n')}\nNEXT ON THE PATH: ${nx ? (nx.exam ? `test of ${nx.c.id}` : `${nx.id} ${byId[nx.id].n[0]}`) : 'path finished'}`; }
 // ---- cards ----
-export const waiting = (t) => t.name === 'interview_question' ? 'The candidate wrote a message instead of answering on the card.' : t.name === 'ask_question' ? `The student has not answered the card yet and wrote a message instead. The card stays open. Do not reveal the answer.\n${aiText(build(t.it), null)}` : 'No answer.';
+export const waiting = (t) => t.name === 'interview_question' ? 'The candidate wrote a message instead of answering on the card.' : t.name === 'ask_question' ? `The student has not answered the card yet and wrote a message instead. The card stays open. ${t.no != null || isStrict() ? 'Do not reveal the answer.' : 'If the message asks for the answer, give it.'}\n${aiText(build(t.it), null, t.no != null || isStrict())}` : 'No answer.';
 const head = (a, b) => h('div.cc-h', h('b', a), b ? h('span', b) : null);
 // api: { reply(text, shown) sends the outcome back to the coach, say(text) sends a normal message, leave() keeps this conversation while another page opens }
 export function card(t, api) { const i = t.input || {};
