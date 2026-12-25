@@ -1,6 +1,6 @@
 {
   "name": "trader-math-options-lab",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "private": true,
   "description": "Trader Math Options Lab - private options and probability practice app (Eray). Not for distribution.",
   "scripts": {

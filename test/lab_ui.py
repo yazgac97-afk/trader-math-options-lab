@@ -17,7 +17,7 @@ with sync_playwright() as p:
     pg = page(); pg.evaluate("localStorage.setItem('tol.hist.math-trainer', JSON.stringify([{t:1,score:5}]))")
     # keyboard flow: solve ten sums using the visible cards only
     def solve():
-        cs = pg.evaluate("[...document.querySelectorAll('.lb-cards .card .c-tl')].map(e=>e.childNodes[0].textContent)"); a = 14 if 'A = 14' in pg.inner_text('.lb-ctx') else 1
+        cs = pg.evaluate("[...document.querySelectorAll('.lb-cards .pk .pk-c:not(.b) b')].map(e=>e.childNodes[0].textContent)"); a = 14 if 'A = 14' in pg.inner_text('.lb-ctx') else 1
         return sum({'A': a, 'J': 11, 'Q': 12, 'K': 13}.get(c) or int(c) for c in cs)
     go(pg, '#/lab/s/c-sum?step=3'); pg.click('text=Başka çalışma biçimleri'); pg.click('text=Kendi başına'); pg.wait_for_selector('.lb-in')
     for i in range(10):

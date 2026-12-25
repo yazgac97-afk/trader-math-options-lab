@@ -28,7 +28,7 @@ with P() as p:
             g.goto(U+'#/lab'+path); g.wait_for_timeout(80); x=g.inner_text('.main'); T(path+' text',not BAD.search(x),x[:200]); T(path+' width',g.evaluate("document.documentElement.scrollWidth-innerWidth")<=1)
         T('no errors '+lang,not g.er,g.er[:3])
     # the flow with a perfect learner: answers are read from the solution shown afterwards on the same seed
-    g=page(1280,900,'tr'); T('menu has five entries',g.locator('.side-b a.si').count()==5)
+    g=page(1280,900,'tr'); T('menu has six entries',g.locator('.side-b a.si').count()==6)
     g.click('#lab-start'); g.wait_for_timeout(100); T('first lesson opens','m-add' in g.evaluate('location.hash')); g.click('text=Örneği gör'); g.click('text=Tümünü göster'); g.click('text=Sen dene'); g.click('text=Alıştırmaya başla'); g.wait_for_selector('.lb-q')
     T('first question is guided',g.locator('.lb-gs').count()==1)
     def solve(wrong=False):

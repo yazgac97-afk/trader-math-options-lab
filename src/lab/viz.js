@@ -1,10 +1,14 @@
 // Visuals: cards, dice, deck map, 6×6 matrix, coin sequences, normal curve, payoff chart, curves
-import { L, LL, h, clear, cardEl, dieEl } from '../core.js';
+import { L, LL, h, clear, dieEl } from '../core.js';
+import { pcard } from './cards.js'; const cardEl = (r, s, o = {}) => (o.hidden ? pcard(null, { hidden: 1 }) : pcard({ r, s }));
 import * as E from './engine.js';
 import { n } from './skills.js';
 const TALL = () => (innerWidth <= 700 ? 1.35 : 1); const NS = 'http://www.w3.org/2000/svg'; export const sv = (t, a = {}, ...k) => { const e = document.createElementNS(NS, t); for (const [x, v] of Object.entries(a)) if (v != null) { if (x.startsWith('on')) e.addEventListener(x.slice(2), v); else e.setAttribute(x, v); } for (const c of k.flat()) if (c != null) e.append(c); return e; };
 const RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-export function viz(q, answered, { free = true } = {}) { const v = q.viz; if (!v) return null;
+export function viz(q, answered, { free = true } = {}) { const v = q.viz; const row = v?.t === 'cards' ? null : named(q); if (!v) return row; const more = other(q, v, answered, free); return row && more ? h('div.lb-vz', row, more) : more || row; }
+// cards that a question mentions in words are drawn as cards
+function named(q) { if (!Array.isArray(q.q)) return null; const m = [...(((q.ctx && q.ctx[0]) || '') + ' ' + q.q[0]).matchAll(/(?<![\w.,])(10|[2-9]|[AJQK])([♠♥♦♣])/g)].map((x) => [{ A: 1, J: 11, Q: 12, K: 13 }[x[1]] || +x[1], x[2]]); return m.length ? h('div.lb-cards.nmd', m.map(([r, s]) => cardEl(r, s))) : null; }
+function other(q, v, answered, free) {
   if (v.t === 'cards') return h('div.lb-cards', v.c.map(([r, s]) => cardEl(r, s)), Array.from({ length: v.hidden || 0 }, () => cardEl(1, '♠', { hidden: true })));
   if (v.t === 'dice') return h('div.lb-dice', v.v.map((x) => dieEl(x)), Array.from({ length: v.hidden || 0 }, () => dieEl(1, { hidden: true })));
   if (v.t === 'grid') return grid(answered ? v : null); if (!answered && v.late && !(v.t === 'pay' && !free)) return null;
