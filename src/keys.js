@@ -71,8 +71,8 @@ export function dialog(title, body, actions = []) {
   rememberFocus(); const box = h('div.dlg', { role: 'dialog', 'aria-modal': 'true', onclick: (e) => { if (e.target === box) close(); } });
   const close = () => { box.remove(); restoreFocus(); };
   const acts = h('div.act', actions.map(([lab, fn, cls]) => h('button.btn' + (cls ? '.' + cls : ''), { onclick: () => { close(); fn && fn(); } }, lab)), h('button.btn', { 'data-close': '1', onclick: close }, L('Close', 'Kapat') + ' (Esc)'));
-  box.appendChild(h('div', h('h3', title), body, acts)); document.body.appendChild(box); if (body && body.nodeType === 1) watchMath(body);
-  setTimeout(() => (box.querySelector('.act .btn.pri') || box.querySelector('input,button'))?.focus(), 0); return { close, box };
+  box.appendChild(h('div', h('button.xbtn.dlg-x', { type: 'button', title: L('Close', 'Kapat'), 'aria-label': L('Close', 'Kapat'), onclick: close }, '✕'), h('h3', title), body, acts)); document.body.appendChild(box); if (body && body.nodeType === 1) watchMath(body);
+  setTimeout(() => (box.querySelector('.act .btn.pri') || box.querySelector('input,button:not(.dlg-x)'))?.focus(), 0); return { close, box };
 }
 export function confirmDlg(title, text, yesLabel, onYes) { return dialog(title, h('div', text), [[yesLabel, onYes, 'pri']]); }
 // ---------- reference panel ----------

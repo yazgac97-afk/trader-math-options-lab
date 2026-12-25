@@ -1,7 +1,7 @@
 """Path flow: every lesson in every step, chapter pages, practice → next topic, chapter test, glossary, solution layers."""
 import re, json, sys
 from playwright.sync_api import sync_playwright as P
-U='file:///home/claude/options-lab/dist/index.html'; ok=0; bad=0
+U='file:///home/claude/trader-math-options-lab/dist/index.html'; ok=0; bad=0
 def T(n,c,i=''):
     global ok,bad
     if c: ok+=1

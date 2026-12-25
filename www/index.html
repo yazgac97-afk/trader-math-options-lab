@@ -1046,7 +1046,7 @@ body.in-game .gtop .back-link{min-height:40px;display:inline-flex;align-items:ce
     }
   };
   var uppercase = /([A-Z])/g;
-  var hyphenate = (str) => str.replace(uppercase, "-$1").toLowerCase();
+  var hyphenate = (str2) => str2.replace(uppercase, "-$1").toLowerCase();
   var ESCAPE_LOOKUP = {
     "&": "&amp;",
     ">": "&gt;",
@@ -5365,11 +5365,11 @@ body.in-game .gtop .back-link{min-height:40px;display:inline-flex;align-items:ce
       if (lookupSymbol(text2, fontName, mode2).metrics) {
         return makeSymbol(text2, fontName, mode2, options, classes.concat(fontClasses));
       } else if (ligatures.hasOwnProperty(text2) && fontName.slice(0, 10) === "Typewriter") {
-        var parts = [];
+        var parts2 = [];
         for (var i = 0; i < text2.length; i++) {
-          parts.push(makeSymbol(text2[i], fontName, mode2, options, classes.concat(fontClasses)));
+          parts2.push(makeSymbol(text2[i], fontName, mode2, options, classes.concat(fontClasses)));
         }
-        return makeFragment(parts);
+        return makeFragment(parts2);
       }
     }
     if (type === "mathord") {
@@ -6031,33 +6031,33 @@ body.in-game .gtop .back-link{min-height:40px;display:inline-flex;align-items:ce
       eqnNum = expression.pop();
     }
     var children = [];
-    var parts = [];
+    var parts2 = [];
     for (var i = 0; i < expression.length; i++) {
-      parts.push(expression[i]);
+      parts2.push(expression[i]);
       if (expression[i].hasClass("mbin") || expression[i].hasClass("mrel") || expression[i].hasClass("allowbreak")) {
         var nobreak = false;
         while (i < expression.length - 1 && expression[i + 1].hasClass("mspace") && !expression[i + 1].hasClass("newline")) {
           i++;
-          parts.push(expression[i]);
+          parts2.push(expression[i]);
           if (expression[i].hasClass("nobreak")) {
             nobreak = true;
           }
         }
         if (!nobreak) {
-          children.push(buildHTMLUnbreakable(parts, options));
-          parts = [];
+          children.push(buildHTMLUnbreakable(parts2, options));
+          parts2 = [];
         }
       } else if (expression[i].hasClass("newline")) {
-        parts.pop();
-        if (parts.length > 0) {
-          children.push(buildHTMLUnbreakable(parts, options));
-          parts = [];
+        parts2.pop();
+        if (parts2.length > 0) {
+          children.push(buildHTMLUnbreakable(parts2, options));
+          parts2 = [];
         }
         children.push(expression[i]);
       }
     }
-    if (parts.length > 0) {
-      children.push(buildHTMLUnbreakable(parts, options));
+    if (parts2.length > 0) {
+      children.push(buildHTMLUnbreakable(parts2, options));
     }
     var tagChild;
     if (tag) {
@@ -11006,16 +11006,16 @@ body.in-game .gtop .back-link{min-height:40px;display:inline-flex;align-items:ce
       return buildExpressionRow(group.mathml, options);
     }
   });
-  var sizeData = function sizeData2(str) {
-    if (/^[-+]? *(\d+(\.\d*)?|\.\d+)$/.test(str)) {
+  var sizeData = function sizeData2(str2) {
+    if (/^[-+]? *(\d+(\.\d*)?|\.\d+)$/.test(str2)) {
       return {
-        number: +str,
+        number: +str2,
         unit: "bp"
       };
     } else {
-      var match = /([-+]?) *(\d+(?:\.\d*)?|\.\d+) *([a-z]{2})/.exec(str);
+      var match = /([-+]?) *(\d+(?:\.\d*)?|\.\d+) *([a-z]{2})/.exec(str2);
       if (!match) {
-        throw new ParseError("Invalid size: '" + str + "' in \\includegraphics");
+        throw new ParseError("Invalid size: '" + str2 + "' in \\includegraphics");
       }
       var data = {
         number: +(match[1] + match[2]),
@@ -11060,19 +11060,19 @@ body.in-game .gtop .back-link{min-height:40px;display:inline-flex;align-items:ce
         for (var i = 0; i < attributes.length; i++) {
           var keyVal = attributes[i].split("=");
           if (keyVal.length === 2) {
-            var str = keyVal[1].trim();
+            var str2 = keyVal[1].trim();
             switch (keyVal[0].trim()) {
               case "alt":
-                alt = str;
+                alt = str2;
                 break;
               case "width":
-                width = sizeData(str);
+                width = sizeData(str2);
                 break;
               case "height":
-                height = sizeData(str);
+                height = sizeData(str2);
                 break;
               case "totalheight":
-                totalheight = sizeData(str);
+                totalheight = sizeData(str2);
                 break;
               default:
                 throw new ParseError("Invalid key: '" + keyVal[0] + "' in \\includegraphics.");
@@ -11416,13 +11416,13 @@ body.in-game .gtop .back-link{min-height:40px;display:inline-flex;align-items:ce
     } else {
       return base3;
     }
-    var parts = [finalGroup];
+    var parts2 = [finalGroup];
     if (sub2 && slant !== 0 && !subIsSingleCharacter) {
       var spacer = makeSpan(["mspace"], [], options);
       spacer.style.marginRight = makeEm(slant);
-      parts.unshift(spacer);
+      parts2.unshift(spacer);
     }
-    return makeSpan(["mop", "op-limits"], parts, options);
+    return makeSpan(["mop", "op-limits"], parts2, options);
   };
   var noSuccessor = /* @__PURE__ */ new Set(["\\smallint"]);
   var htmlBuilder$2 = (grp, options) => {
@@ -15003,14 +15003,14 @@ body.in-game .gtop .back-link{min-height:40px;display:inline-flex;align-items:ce
       if (argToken == null) {
         return null;
       }
-      var str = "";
+      var str2 = "";
       var nextToken;
       while ((nextToken = this.fetch()).text !== "EOF") {
-        str += nextToken.text;
+        str2 += nextToken.text;
         this.consume();
       }
       this.consume();
-      argToken.text = str;
+      argToken.text = str2;
       return argToken;
     }
     /**
@@ -15021,17 +15021,17 @@ body.in-game .gtop .back-link{min-height:40px;display:inline-flex;align-items:ce
     parseRegexGroup(regex, modeName) {
       var firstToken = this.fetch();
       var lastToken = firstToken;
-      var str = "";
+      var str2 = "";
       var nextToken;
-      while ((nextToken = this.fetch()).text !== "EOF" && regex.test(str + nextToken.text)) {
+      while ((nextToken = this.fetch()).text !== "EOF" && regex.test(str2 + nextToken.text)) {
         lastToken = nextToken;
-        str += lastToken.text;
+        str2 += lastToken.text;
         this.consume();
       }
-      if (str === "") {
+      if (str2 === "") {
         throw new ParseError("Invalid " + modeName + ": '" + firstToken.text + "'", firstToken);
       }
-      return firstToken.range(lastToken, str);
+      return firstToken.range(lastToken, str2);
     }
     /**
      * Parses a color description.
@@ -15773,8 +15773,8 @@ body.in-game .gtop .back-link{min-height:40px;display:inline-flex;align-items:ce
     }
     return out;
   }
-  function toTeX(run) {
-    let t = run;
+  function toTeX(run2) {
+    let t = run2;
     t = t.replace(/\\/g, "\\backslash ");
     t = t.replace(/(\d),(?=\d)/g, "$1{,}");
     t = groupArg(t, "√", "\\sqrt{", "}").replace(/√(\d+(?:[.{},]+\d+)*)/g, "\\sqrt{$1}").replace(new RegExp("√(\\p{L})", "gu"), "\\sqrt{$1}");
@@ -16033,10 +16033,10 @@ body.in-game .gtop .back-link{min-height:40px;display:inline-flex;align-items:ce
       close3();
       fn && fn();
     } }, lab)), h("button.btn", { "data-close": "1", onclick: close3 }, L("Close", "Kapat") + " (Esc)"));
-    box.appendChild(h("div", h("h3", title), body, acts));
+    box.appendChild(h("div", h("button.xbtn.dlg-x", { type: "button", title: L("Close", "Kapat"), "aria-label": L("Close", "Kapat"), onclick: close3 }, "✕"), h("h3", title), body, acts));
     document.body.appendChild(box);
     if (body && body.nodeType === 1) watchMath(body);
-    setTimeout(() => (box.querySelector(".act .btn.pri") || box.querySelector("input,button"))?.focus(), 0);
+    setTimeout(() => (box.querySelector(".act .btn.pri") || box.querySelector("input,button:not(.dlg-x)"))?.focus(), 0);
     return { close: close3, box };
   }
   function confirmDlg(title, text2, yesLabel, onYes) {
@@ -16103,6 +16103,11 @@ body.in-game .gtop .back-link{min-height:40px;display:inline-flex;align-items:ce
 
   // src/ai.js
   var API = "https://api.anthropic.com/v1";
+  var KIT = null;
+  var setAiKit = (k) => {
+    KIT = k;
+  };
+  var stopper = null;
   var open2 = false;
   var mode = "coach";
   var busy = false;
@@ -16110,7 +16115,9 @@ body.in-game .gtop .back-link{min-height:40px;display:inline-flex;align-items:ce
   var maxed = false;
   var pendingImg = null;
   var ctxFn = () => ({});
-  var threads = {};
+  var cur = {};
+  var fresh = (m = mode) => ({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), mode: m, t: Date.now(), th: [] });
+  var conv = () => cur[mode] ??= fresh();
   function setAiContext(fn) {
     ctxFn = fn;
   }
@@ -16142,11 +16149,7 @@ body.in-game .gtop .back-link{min-height:40px;display:inline-flex;align-items:ce
   }
   var enabled = () => store.get("ai.enabled", false) && !store.get("offline", false);
   var fetcher = (...a) => (window.__aiFetch || fetch)(...a);
-  var thread = () => {
-    const c = ctxFn();
-    const k = mode + "|" + (c.gameId || "general");
-    return threads[k] = threads[k] || [];
-  };
+  var thread = () => conv().th;
   var DEPTH = { short: [400, "Answer in at most 4 sentences."], medium: [900, "Answer concisely with the key steps."], long: [1800, "Answer thoroughly with full derivations and examples."], xlong: [3500, "Answer exhaustively: teach from first principles, derive every formula, give several worked examples and practice questions with solutions."], expert: [3e3, "Answer at expert quant-desk level: rigorous derivations, edge cases, alternative methods."] };
   var ITYPES = [["mixed", "Mixed Quant Trading", "Karışık Quant Trading"], ["math", "Mental Math", "Zihinden Matematik"], ["prob", "Probability", "Olasılık"], ["mm", "Market Making", "Piyasa Yapıcılık"], ["opt", "Options", "Opsiyonlar"], ["fut", "Futures", "Vadeliler"], ["etf", "ETF Trading", "ETF Trading"], ["fermi", "Fermi Estimation", "Fermi Tahmini"], ["gt", "Game Theory", "Oyun Teorisi"], ["logic", "Logic", "Mantık"]];
   var ILEVELS = [["intern", "Intern", "Stajyer"], ["grad", "Graduate", "Yeni mezun"], ["junior", "Junior Trader", "Junior Trader"], ["exp", "Experienced Trader", "Deneyimli Trader"], ["senior", "Senior Trader", "Kıdemli Trader"], ["expert", "Expert", "Uzman"]];
@@ -16159,7 +16162,7 @@ body.in-game .gtop .back-link{min-height:40px;display:inline-flex;align-items:ce
     draw();
   };
   var cL = (en, tr2) => coachLang() === "en" ? en : coachLang() === "tr" ? tr2 : L(en, tr2);
-  var TERMS = "Fixed terms (English = Turkish): strike = kullanım fiyatı, premium = prim, breakeven = başa baş, implied volatility = örtük oynaklık (IV), expiry = vade, long = uzun, short = kısa, hedge = hedge, spread = spread, fair value = adil değer, edge = kenar, payoff = ödeme, P&L = K/Z, discount factor = iskonto çarpanı, probability = olasılık, heads = yazı, tails = tura. Greek names stay as they are.";
+  var TERMS = "Fixed terms (English = Turkish): strike = kullanım fiyatı, premium = prim, breakeven = başa baş, implied volatility = örtük oynaklık (IV), expiry = vade, long = uzun, short = kısa, hedge = hedge, spread = spread, fair value = adil değer, edge = avantaj, payoff = ödeme, P&L = K/Z, discount factor = iskonto çarpanı, probability = olasılık, heads = yazı, tails = tura. Greek names stay as they are.";
   var LANG = {
     tr: `Turkish. Always answer in natural, simple Turkish, even when the question text, the context or an earlier message is in English. The first time a trading term appears, add the English term in parentheses. ${TERMS}`,
     en: `English. Always answer in clear, simple English, even when the question text, the context or an earlier message is in Turkish. ${TERMS}`,
@@ -16203,15 +16206,16 @@ ${(c.screen || "").slice(0, 2500)}
 RECENT SCORES: ${c.scores || "-"}
 RECENT MISTAKES:
 ${mist || "-"}`;
+    const tools = KIT ? "\n\nUse your tools as described above; labels in offer_choices are in the answer language." : "";
     const depth = DEPTH[store.get("ai.depth", "medium")][1];
     if (mode === "interview") {
       const t = ITYPES.find((x) => x[0] === store.get("ai.itype", "mixed")), lv = ILEVELS.find((x) => x[0] === store.get("ai.ilevel", "junior"));
       return `You run a SIMULATED quantitative trading interview (label it as simulated; use original questions, never real firms' proprietary questions). Type: ${t[1]}. Candidate level: ${lv[1]}. Language: ${lang}.
-Protocol: ask exactly ONE question at a time and wait. Challenge assumptions, ask follow-ups, demand numerical justification, sometimes change the information mid-question, add time pressure, flag inconsistencies, adapt difficulty to performance. After every answer: verdict, the correct answer with the shortest clean reasoning, and a score out of 10 split into accuracy /4, reasoning speed /2, communication /2, risk awareness /2. The candidate may answer in Turkish or English. When the candidate writes "bitir" or "end": produce a report with transparent criteria, final score /100, strengths, weaknesses, questions to retry, and which lab topics to drill. Use LaTeX ($...$) for formulas.
+Protocol: ask exactly ONE question at a time and wait. Challenge assumptions, ask follow-ups, demand numerical justification, sometimes change the information mid-question, add time pressure, flag inconsistencies, adapt difficulty to performance. After every answer: verdict, the correct answer with the shortest clean reasoning, and a score out of 10 split into accuracy /4, reasoning speed /2, communication /2, risk awareness /2. The candidate may answer in Turkish or English. When the candidate writes "bitir" or "end": produce a report with transparent criteria, final score /100, strengths, weaknesses, questions to retry, and which lab topics to drill. Use LaTeX ($...$) for formulas. For a numeric question you may use ask_question; the app then grades the accuracy part. Do not offer choices that give the answer away, and do not coach before the report.
 
 ${ctx3}`;
     }
-    return `You are the AI Coach inside Eray's private trading-interview training app "Trader Math Options Lab". Language: ${lang}. ${depth} Use LaTeX ($...$) for formulas. Never contradict the app's rules below.${c.exam ? "\nEXAM SIMULATION IN PROGRESS: give no hints, no methods and no answers about any question of this session until it ends; only answer questions about the app itself or say you can review everything afterwards." : ""}${strict ? "\nSTRICT ASSESSMENT MODE IS ON: a question is open. Do NOT reveal the answer, the fair value, the hidden values or the optimal action for the CURRENT question on screen. You may explain rules and general method only. After the session ends you may analyse everything." : ""}
+    return `You are the AI Coach inside Eray's private trading-interview training app "Trader Math Options Lab". Language: ${lang}. ${depth} Use LaTeX ($...$) for formulas. Never contradict the app's rules below.${c.exam ? "\nEXAM SIMULATION IN PROGRESS: give no hints, no methods and no answers about any question of this session until it ends; only answer questions about the app itself or say you can review everything afterwards." : ""}${strict ? "\nSTRICT ASSESSMENT MODE IS ON: a question is open. Do NOT reveal the answer, the fair value, the hidden values or the optimal action for the CURRENT question on screen. You may explain rules and general method only. Do not put a question card in the chat now. After the session ends you may analyse everything." : ""}${tools}
 
 ${ctx3}`;
   }
@@ -16222,8 +16226,9 @@ ${ctx3}`;
     if (status2 === 529 || status2 >= 500) return L("The AI service is temporarily unavailable. Try again shortly.", "AI servisi geçici olarak kullanılamıyor. Biraz sonra tekrar dene.");
     return body && body.error && body.error.message || L("Request failed.", "İstek başarısız.");
   }
-  async function call(path2, opt2, ms = 6e4) {
+  async function call(path2, opt2, ms = 6e4, signal) {
     const ac = new AbortController();
+    signal?.addEventListener("abort", () => ac.abort());
     const t = setTimeout(() => ac.abort(), ms);
     try {
       return await fetcher(API + path2, { ...opt2, signal: ac.signal });
@@ -16243,15 +16248,21 @@ ${ctx3}`;
     if (list[0] && !list.some((x) => x[0] === store.get("ai.model", ""))) store.set("ai.model", list[0][0]);
     return list;
   }
-  function apiMessages(th) {
+  function apiMessages(th, model2, bare) {
     const out = [];
-    for (const m of th.filter((x) => !x.err && !x.pending).slice(-30)) {
-      const blocks = typeof m.content === "string" ? [{ type: "text", text: m.content || "…" }] : m.content;
+    const add2 = (role, blocks) => {
+      if (!blocks.length) return;
       const last = out[out.length - 1];
-      if (last && last.role === m.role) last.content = last.content.concat(blocks);
-      else out.push({ role: m.role, content: blocks.slice() });
+      if (last && last.role === role) last.content = last.content.concat(blocks);
+      else out.push({ role, content: blocks.slice() });
+    };
+    for (const m of th.filter((x) => !x.err && !x.pending).slice(-40)) {
+      if (m.role === "assistant" && m.raw) {
+        add2("assistant", m.raw.filter((b) => b.type === "text" ? b.text.trim() : /thinking/.test(b.type) ? !bare && m.model === model2 : true));
+        if (m.tools?.length) add2("user", m.tools.map((t) => ({ type: "tool_result", tool_use_id: t.id, content: t.res || "No answer.", ...t.err ? { is_error: true } : {} })));
+      } else add2(m.role, typeof m.content === "string" ? [{ type: "text", text: m.content || "…" }] : m.content);
     }
-    while (out.length && out[0].role !== "user") out.shift();
+    while (out.length && (out[0].role !== "user" || out[0].content[0]?.type === "tool_result")) out.shift();
     return out;
   }
   var aiReady = () => enabled();
@@ -16260,52 +16271,146 @@ ${ctx3}`;
     const key = await getKey();
     if (!key) throw new Error(L("No API key.", "API anahtarı yok."));
     if (!store.get("ai.model", "")) await loadModels();
-    const r2 = await call("/messages", { method: "POST", headers: headers(key), body: JSON.stringify({ model: store.get("ai.model", ""), max_tokens: max, system, messages: [{ role: "user", content: user }] }) }, 6e4);
+    const r2 = await call("/messages", { method: "POST", headers: headers(key), body: JSON.stringify({ model: store.get("ai.model", ""), max_tokens: max + 2500, system, messages: [{ role: "user", content: user }] }) }, 6e4);
     const j = await r2.json().catch(() => ({}));
     if (!r2.ok) throw new Error(errMsg(r2.status, j));
     return (j.content || []).filter((b) => b.type === "text").map((b) => b.text).join("\n");
   }
-  async function send(text2) {
+  async function send(text2, hidden) {
     const th = thread();
     const push = (m) => {
       th.push(m);
       draw();
     };
-    if (busy) return;
+    if (busy) return false;
     if (!enabled()) {
       showSet = true;
-      return push({ role: "assistant", content: store.get("offline", false) ? L("Offline mode is on (Settings → AI coach): AI requests are blocked.", "Çevrimdışı mod açık (Ayarlar → AI koç): AI istekleri engelli.") : L('AI is off. Switch "AI features" to On below, add your API key and save.', 'AI kapalı. Aşağıda "AI özellikleri"ni Açık yap, API anahtarını ekle ve kaydet.'), err: true });
-    }
-    const key = await getKey();
-    if (!key) {
-      showSet = true;
-      return push({ role: "assistant", content: L("Add your Anthropic API key below and press Save.", "Aşağıya Anthropic API anahtarını ekle ve Kaydet'e bas."), err: true });
-    }
-    let model2 = store.get("ai.model", "");
-    if (!model2) {
-      try {
-        await loadModels();
-        model2 = store.get("ai.model", "");
-      } catch (e) {
-        showSet = true;
-        return push({ role: "assistant", content: "⚠ " + e.message, err: true });
-      }
-    }
-    if (!model2) {
-      showSet = true;
-      return push({ role: "assistant", content: L("No model available for this key.", "Bu anahtar için kullanılabilir model yok."), err: true });
+      push({ role: "assistant", content: store.get("offline", false) ? L("Offline mode is on (Settings → AI coach): AI requests are blocked.", "Çevrimdışı mod açık (Ayarlar → AI koç): AI istekleri engelli.") : L('AI is off. Switch "AI features" to On below, add your API key and save.', 'AI kapalı. Aşağıda "AI özellikleri"ni Açık yap, API anahtarını ekle ve kaydet.'), err: true });
+      return false;
     }
     const content = [];
+    const text0 = text2 || cL("Explain this screen.", "Bu ekranı açıkla.");
+    if (quote) content.push({ type: "text", text: `I selected this passage on the page and ask about it:
+<selected>
+${quote}
+</selected>` });
+    const ad = th.flatMap((m) => (m.adds || []).filter((a) => a.text && !a.sent).map((a) => {
+      a.sent = true;
+      return `[Added inside your reply, about “${a.sel.slice(0, 160)}”${a.q ? `, question: ${a.q}` : `, ${a.label}`}]
+${a.text}`;
+    }));
+    if (ad.length) content.push({ type: "text", text: ad.join("\n\n") });
     if (pendingImg) content.push({ type: "image", source: { type: "base64", media_type: pendingImg.type, data: pendingImg.data } });
-    content.push({ type: "text", text: text2 || cL("Explain this screen.", "Bu ekranı açıkla.") });
-    th.push({ role: "user", content, img: pendingImg && pendingImg.url });
+    content.push({ type: "text", text: text0 });
+    freeze(th);
+    th.push({ role: "user", content, text: text0, quote, img: pendingImg && pendingImg.url, hidden });
     pendingImg = null;
-    busy = true;
-    const ans = { role: "assistant", content: "", pending: true, lg: coachLang() };
-    th.push(ans);
+    quote = null;
+    if (root.querySelector(".ai-quote")) draw();
     draft = "";
     if (inpRef) inpRef.value = "";
+    await turn(th);
+    return true;
+  }
+  function freeze(th) {
+    for (const m of th) for (const t of m.tools || []) {
+      if (!t.res) {
+        t.res = KIT.waiting(t);
+        t.late = true;
+      }
+      t.lock?.();
+    }
+  }
+  function toolReply(th, m, t, text2) {
+    if (!th.includes(m)) return;
+    const last = th.filter((x) => !x.err).at(-1);
+    if (!t.late && !t.res && last === m) t.res = text2;
+    else th.push({ role: "user", content: [{ type: "text", text: text2 }], hidden: true });
+    if (busy) {
+      th.again = true;
+      return;
+    }
+    if (enabled()) turn(th);
+    else {
+      refreshMsgs();
+      saveChat();
+    }
+  }
+  async function turn(th) {
+    const fail = (t, set3) => {
+      if (set3) showSet = true;
+      th.push({ role: "assistant", content: "⚠ " + t, err: true, retry: true });
+      busy = false;
+      draw();
+    };
+    busy = true;
+    th.again = false;
+    for (let i = th.length - 1; i >= 0; i--) if (th[i].err) th.splice(i, 1);
     refreshMsgs(true);
+    const key = await getKey();
+    if (!key) return fail(L("Add your Anthropic API key below and press Save.", "Aşağıya Anthropic API anahtarını ekle ve Kaydet'e bas."), true);
+    if (!store.get("ai.model", "")) {
+      try {
+        await loadModels();
+      } catch (e) {
+        return fail(e.message, true);
+      }
+    }
+    const model2 = store.get("ai.model", "");
+    if (!model2) return fail(L("No model available for this key.", "Bu anahtar için kullanılabilir model yok."), true);
+    const ac = stopper = new AbortController();
+    let ans = null;
+    try {
+      for (let round = 0; round < 6; round++) {
+        ans = { role: "assistant", content: "", raw: [], tools: [], model: model2, pending: true, lg: coachLang() };
+        th.push(ans);
+        refreshMsgs();
+        await request(th, ans, model2, key, ac.signal);
+        const calls = ans.raw.filter((b) => b.type === "tool_use");
+        const c = ctxFn();
+        for (const b of calls) {
+          const t = { id: b.id, name: b.name, input: b.input };
+          if (b.broken) {
+            b.input = {};
+            delete b.broken;
+            Object.assign(t, { input: {}, res: "The input was cut off. Try again, shorter.", err: true });
+          } else {
+            let r2;
+            try {
+              r2 = KIT.run(t, c);
+            } catch (e) {
+              r2 = { res: "The app could not do this: " + e.message, err: true };
+            }
+            t.wait = !!r2.wait;
+            if (r2.res) t.res = r2.res;
+            if (r2.err) t.err = true;
+          }
+          ans.tools.push(t);
+        }
+        const open1 = ans.tools.filter((t) => t.wait);
+        for (const t of open1.slice(1)) Object.assign(t, { wait: false, err: true, res: "Not shown: only one card or one set of buttons at a time." });
+        delete ans.pending;
+        if (!ans.content.trim() && !ans.tools.length) th.splice(th.indexOf(ans), 1);
+        refreshMsgs();
+        if (!calls.length || open1.length) break;
+      }
+    } catch (e) {
+      const i = th.indexOf(ans);
+      if (ans && ans.pending) {
+        ans.raw = ans.content ? [{ type: "text", text: ans.content }] : [];
+        ans.tools = [];
+        delete ans.pending;
+        if (i >= 0 && !ans.content) th.splice(i, 1);
+      }
+      if (!ac.signal.aborted) th.push({ role: "assistant", retry: true, content: "⚠ " + (e.name === "AbortError" ? L("Timed out: no answer within 3 minutes.", "Zaman aşımı: 3 dakika içinde cevap gelmedi.") : /Failed to fetch|NetworkError|Load failed/i.test(e.message) ? L("Connection failed: check your internet connection.", "Bağlantı başarısız: internet bağlantını kontrol et.") : e.message), err: true });
+    }
+    busy = false;
+    stopper = null;
+    if (th.again) return turn(th);
+    refreshMsgs();
+    saveChat();
+  }
+  async function request(th, ans, model2, key, signal, bare) {
     let lastDraw = 0;
     const upd = () => {
       const now = Date.now();
@@ -16314,57 +16419,81 @@ ${ctx3}`;
         refreshMsgs();
       }
     };
-    try {
-      const body = { model: model2, max_tokens: Math.round(DEPTH[store.get("ai.depth", "medium")][0] * (coachLang() === "both" ? 2.2 : coachLang() === "tr" ? 1.4 : 1)), system: systemPrompt(), messages: apiMessages(th), stream: true };
-      const r2 = await call("/messages", { method: "POST", headers: headers(key), body: JSON.stringify(body) }, 18e4);
-      if (!r2.ok) {
-        const j = await r2.json().catch(() => ({}));
-        throw new Error(errMsg(r2.status, j));
-      }
-      const ct = r2.headers && r2.headers.get && r2.headers.get("content-type") || "";
-      if (ct.includes("event-stream") && r2.body && r2.body.getReader) {
-        const rd = r2.body.getReader();
-        const dec = new TextDecoder();
-        let buf = "";
-        for (; ; ) {
-          const { value, done } = await rd.read();
-          if (done) break;
-          buf += dec.decode(value, { stream: true });
-          let i;
-          while ((i = buf.indexOf("\n")) >= 0) {
-            const line2 = buf.slice(0, i).trim();
-            buf = buf.slice(i + 1);
-            if (!line2.startsWith("data:")) continue;
-            let ev;
-            try {
-              ev = JSON.parse(line2.slice(5));
-            } catch {
-              continue;
-            }
-            if (ev.type === "content_block_delta" && ev.delta?.type === "text_delta") {
-              ans.content += ev.delta.text;
+    const c = ctxFn();
+    const depth = DEPTH[store.get("ai.depth", "medium")][0] * (coachLang() === "both" ? 2.2 : coachLang() === "tr" ? 1.4 : 1);
+    const body = { model: model2, max_tokens: Math.round(depth) + 3e3, system: [...KIT ? [{ type: "text", text: KIT.guide(), cache_control: { type: "ephemeral" } }] : [], { type: "text", text: systemPrompt() }], messages: apiMessages(th, model2, bare), stream: true, ...KIT ? { tools: KIT.tools, ...c.exam ? { tool_choice: { type: "none" } } : {} } : {} };
+    const r2 = await call("/messages", { method: "POST", headers: headers(key), body: JSON.stringify(body) }, 18e4, signal);
+    if (!r2.ok) {
+      const j = await r2.json().catch(() => ({}));
+      if (r2.status === 400 && !bare && /thinking|signature/i.test(j.error?.message || "")) return request(th, ans, model2, key, signal, true);
+      throw new Error(errMsg(r2.status, j));
+    }
+    const ct = r2.headers && r2.headers.get && r2.headers.get("content-type") || "";
+    const textOf = () => ans.raw.filter((b) => b && b.type === "text").map((b) => b.text).join("\n");
+    if (ct.includes("event-stream") && r2.body && r2.body.getReader) {
+      const rd = r2.body.getReader();
+      const dec = new TextDecoder();
+      let buf = "";
+      const js = {};
+      const blocks = [];
+      for (; ; ) {
+        const { value, done } = await rd.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let i;
+        while ((i = buf.indexOf("\n")) >= 0) {
+          const line2 = buf.slice(0, i).trim();
+          buf = buf.slice(i + 1);
+          if (!line2.startsWith("data:")) continue;
+          let ev;
+          try {
+            ev = JSON.parse(line2.slice(5));
+          } catch {
+            continue;
+          }
+          const d = ev.delta, k = ev.index ?? 0;
+          if (ev.type === "content_block_start") {
+            blocks[k] = { ...ev.content_block };
+            js[k] = "";
+            if (ev.content_block.type === "tool_use") {
+              ans.doing = ev.content_block.name;
               upd();
-            } else if (ev.type === "error") throw new Error(ev.error?.message || L("The AI service returned an error.", "AI servisi hata döndürdü."));
+            }
+          } else if (ev.type === "content_block_delta") {
+            const b = blocks[k] ??= { type: "text", text: "" };
+            if (d.type === "text_delta") {
+              b.text += d.text;
+              ans.raw = blocks.filter(Boolean);
+              ans.content = textOf();
+              upd();
+            } else if (d.type === "input_json_delta") js[k] += d.partial_json;
+            else if (d.type === "thinking_delta") b.thinking = (b.thinking || "") + d.thinking;
+            else if (d.type === "signature_delta") b.signature = (b.signature || "") + d.signature;
+          } else if (ev.type === "error") throw new Error(ev.error?.message || L("The AI service returned an error.", "AI servisi hata döndürdü."));
+        }
+      }
+      blocks.forEach((b, k) => {
+        if (b?.type === "tool_use") {
+          try {
+            b.input = js[k] ? JSON.parse(js[k]) : b.input || {};
+          } catch {
+            b.input = {};
+            b.broken = true;
           }
         }
-      } else {
-        const j = await r2.json().catch(() => ({}));
-        ans.content = (j.content || []).filter((b) => b.type === "text").map((b) => b.text).join("\n");
-      }
-      if (!ans.content) ans.content = "…";
-      delete ans.pending;
-    } catch (e) {
-      const i = th.indexOf(ans);
-      if (i >= 0 && !ans.content) th.splice(i, 1);
-      else delete ans.pending;
-      th.push({ role: "assistant", content: "⚠ " + (e.name === "AbortError" ? L("Timed out: no answer within 3 minutes.", "Zaman aşımı: 3 dakika içinde cevap gelmedi.") : /Failed to fetch|NetworkError|Load failed/i.test(e.message) ? L("Connection failed: check your internet connection.", "Bağlantı başarısız: internet bağlantını kontrol et.") : e.message), err: true });
+      });
+      ans.raw = blocks.filter(Boolean);
+    } else {
+      const j = await r2.json().catch(() => ({}));
+      ans.raw = j.content || [];
     }
-    busy = false;
-    refreshMsgs();
+    ans.content = textOf();
+    delete ans.doing;
   }
+  var DOING = { ask_question: ["Preparing a question…", "Soru hazırlanıyor…"], show_figure: ["Drawing the chart…", "Grafik çiziliyor…"], price_option: ["Calculating…", "Hesaplanıyor…"], get_progress: ["Looking at your results…", "Sonuçlarına bakılıyor…"] };
   function md(t) {
     const esc = t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    return mathifyAI(esc).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>").replace(/^#+ (.*)$/gm, "<b>$1</b>").replace(/\n/g, "<br>");
+    return mathifyAI(esc).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>").replace(/^#+ (.*)$/gm, "<b>$1</b>").replace(/\n(?![^<]*>)/g, "<br>");
   }
   var root;
   var fab;
@@ -16372,6 +16501,11 @@ ${ctx3}`;
   var msgsRef = null;
   var inpRef = null;
   var optsOpen = false;
+  var setOpts = (v) => {
+    optsOpen = v;
+    if (!isPhone()) store.set("ai.bar", v);
+    draw();
+  };
   var isPhone = () => window.matchMedia("(max-width: 760px)").matches;
   function fitViewport() {
     if (!root) return;
@@ -16381,33 +16515,335 @@ ${ctx3}`;
     root.style.setProperty("--vvt", Math.round(top) + "px");
   }
   var nearBottom = (el) => el.scrollHeight - el.scrollTop - el.clientHeight < 90;
+  var KEEP = ["id", "name", "input", "res", "err", "late", "it", "opts", "st", "pick", "hide"];
+  var plainOf = (m) => m.text ?? (typeof m.content === "string" ? m.content : m.content.filter((x) => x.type === "text").map((x) => x.text).join("\n"));
+  var pack = (c) => ({ id: c.id, mode: c.mode, t: c.t, title: c.title, th: c.th.filter((m) => !m.err && !m.pending).slice(-80).map((m) => ({ role: m.role, content: typeof m.content === "string" ? m.content : m.content.map((b) => b.type === "image" ? { type: "text", text: "[screenshot]" } : b), text: m.text, quote: m.quote, hidden: m.hidden, lg: m.lg, model: m.model, tr: m.tr, adds: m.adds?.filter((a) => a.text), raw: m.raw?.filter((b) => !/thinking/.test(b.type)), tools: m.tools?.map((t) => Object.fromEntries(KEEP.filter((k) => t[k] !== void 0).map((k) => [k, t[k]]))) })) });
+  var chats = () => store.get("ai.chats", []);
+  function saveChat() {
+    const c = conv();
+    const first = c.th.find((m) => m.role === "user" && !m.hidden);
+    if (!first) return;
+    c.title = (first.quote ? "“" + first.quote.slice(0, 40) + "” " : "") + plainOf(first).split("\n")[0].slice(0, 80);
+    c.t = Date.now();
+    let l = [pack(c), ...chats().filter((x) => x.id !== c.id)].slice(0, 40);
+    while (l.length > 1 && JSON.stringify(l).length > 12e5) l = l.slice(0, -1);
+    try {
+      store.set("ai.chats", l);
+    } catch {
+    }
+    const el = root.querySelector(".ai-hist");
+    if (el) el.replaceWith(histBox());
+  }
+  function openChat(x) {
+    saveChat();
+    if (busy) stopper?.abort();
+    mode = x.mode;
+    cur[mode] = { ...x, th: x.th.map((m) => ({ ...m })) };
+    quote = null;
+    if (!sideHist()) histOpen = false;
+    draw();
+  }
+  var sideHist = () => maxed && !isPhone() && innerWidth > 900;
+  var setHid = false;
+  var histOpen = false;
+  var quote = null;
+  function histBox() {
+    const l = chats();
+    return h("div.ai-hist" + (sideHist() ? ".sidebar" : ""), { role: "navigation", "aria-label": L("Chats", "Sohbetler") }, h("div.ai-mh", h("b", L("Chats", "Sohbetler")), h("button.pill", { onclick: newChat }, L("New chat", "Yeni sohbet")), xBtn(() => {
+      if (sideHist()) store.set("ai.histSide", false);
+      histOpen = false;
+      draw();
+    })), l.length ? l.map((x) => h("div.ai-hr" + (x.id === cur[x.mode]?.id && x.mode === mode ? ".on" : ""), h("button.ai-hb", { onclick: () => openChat(x) }, h("span", x.title), h("small", new Date(x.t).toLocaleDateString(window.__loc?.(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + (x.mode === "interview" ? " · " + L("Interview", "Mülakat") : ""))), xBtn(() => {
+      store.set("ai.chats", chats().filter((y) => y.id !== x.id));
+      draw();
+      undo(L("Chat deleted", "Sohbet silindi"), () => {
+        store.set("ai.chats", [...chats(), x].sort((p, q) => q.t - p.t));
+        draw();
+      });
+    }, L("Delete this chat", "Bu sohbeti sil")))) : h("p.note", L("Your chats are kept here, on this device only.", "Sohbetlerin burada, sadece bu cihazda saklanır.")));
+  }
+  function newChat() {
+    saveChat();
+    stopper?.abort();
+    cur[mode] = fresh();
+    quote = null;
+    histOpen = false;
+    draw();
+  }
+  var xBtn = (on, t) => h("button.xbtn", { type: "button", title: t || L("Close", "Kapat"), "aria-label": t || L("Close", "Kapat"), onclick: (e) => {
+    e.stopPropagation();
+    on(e);
+  } }, "✕");
+  var undoT = 0;
+  function undo(t, f) {
+    root.querySelector(".ai-undo")?.remove();
+    clearTimeout(undoT);
+    const end = () => el.remove();
+    const el = h("div.ai-undo", { role: "status" }, h("span", t), h("button.txtb", { onclick: () => {
+      end();
+      f();
+    } }, L("Undo", "Geri al")), xBtn(end));
+    root.append(el);
+    undoT = setTimeout(end, 7e3);
+  }
+  var ADD = {
+    example: [["Numerical example", "Sayısal örnek"], "Give ONE short numerical example of the selected part. Use the numbers already in the answer if there are any, otherwise small round numbers. Show the inputs, each step on its own line, the result with its unit, and one line on what it means."],
+    check: [["Check question", "Kontrol sorusu"], "Write ONE check question on the selected part (a small calculation when possible). Then a line that contains only ===, then the full worked answer: the result, each step, and why."],
+    explain: [["Explain this part", "Bu kısmı açıkla"], "Explain the selected part more clearly: what it means, why it is true, and how it fits the rest of the answer. Plain words first, then the symbols."],
+    simpler: [["Simpler", "Daha basit"], "Explain the selected part again much more simply, as to a smart beginner, with an everyday picture or comparison."],
+    deeper: [["Deeper", "Daha derin"], "Go one level deeper on the selected part: the reasoning behind it, the assumptions, edge cases, where it breaks, and how it connects to the other ideas."]
+  };
+  function parts(t) {
+    const keep = [];
+    const put2 = (x) => `${keep.push(x) - 1}`;
+    return t.replace(/```[\s\S]*?(?:```|$)/g, put2).replace(/\$\$[\s\S]+?\$\$/g, put2).split(/\n\s*\n/).map((x) => x.replace(/\u0001(\d+)\u0001/g, (_, i) => keep[+i]).trim()).filter(Boolean);
+  }
+  async function addInside(m, i, task, sel, q) {
+    if (!enabled() || ctxFn().exam) return;
+    const a = { i, label: q ? L("Your question", "Senin sorun") : LLL(ADD[task][0]), q, sel, text: "", wait: true };
+    (m.adds ??= []).push(a);
+    m.plus = null;
+    bump(m);
+    refreshMsgs();
+    try {
+      a.text = (await aiComplete(`${systemPrompt()}
+
+You write a short addition INSIDE an existing answer. No tools here. Write ONLY the addition: no heading, no preamble, no repetition of the answer. Same language as the answer. Short paragraphs. Formulas in LaTeX ($...$, or $$...$$ on their own line), fractions always as \\frac{…}{…}, never a/b. At most about 150 words.`, `<answer>
+${plainOf(m).slice(0, 12e3)}
+</answer>
+
+<selected>
+${sel.slice(0, 3e3)}
+</selected>
+
+Task: ${q ? "Answer this question about the selected part: " + q : ADD[task][1]}`, 1500)).trim();
+    } catch (e) {
+      a.err = e.message;
+    }
+    a.wait = false;
+    bump(m);
+    refreshMsgs();
+    if (a.text) saveChat();
+  }
+  var LLL = (p) => L(p[0], p[1]);
+  var bump = (m) => {
+    m.v = (m.v || 0) + 1;
+  };
+  function plusMenu(m, i, sel) {
+    const inp2 = h("input.inp", { placeholder: L("Ask about this part…", "Bu kısmı sor…"), "aria-label": L("Ask about this part", "Bu kısmı sor"), onkeydown: (e) => {
+      if (e.key === "Enter" && inp2.value.trim()) {
+        e.preventDefault();
+        e.stopPropagation();
+        addInside(m, i, null, sel, inp2.value.trim());
+      } else if (e.key === "Escape") {
+        e.stopPropagation();
+        shut();
+      }
+    } });
+    const shut = () => {
+      m.plus = null;
+      bump(m);
+      refreshMsgs();
+    };
+    return h("div.ai-plus", h("div.ai-mh", h("b", L("Add here", "Buraya ekle")), xBtn(shut)), h("div.ai-pc", Object.entries(ADD).map(([k, [t]]) => h("button.pill", { onclick: () => addInside(m, i, k, sel) }, LLL(t)))), h("div.ai-pa", inp2, h("button.pbtn.pri2", { onclick: () => inp2.value.trim() && addInside(m, i, null, sel, inp2.value.trim()) }, L("Ask", "Sor"))));
+  }
+  function addBox(m, a) {
+    const [x, y] = a.text.split(/\n\s*={3,}\s*\n/);
+    return h("div.ai-add", h("div.ai-mh", h("b", a.q ? a.q : a.label), a.wait ? null : xBtn(() => {
+      const k = m.adds.indexOf(a);
+      m.adds.splice(k, 1);
+      bump(m);
+      refreshMsgs();
+      saveChat();
+      undo(L("Removed from the answer", "Cevaptan çıkarıldı"), () => {
+        m.adds.splice(k, 0, a);
+        bump(m);
+        refreshMsgs();
+        saveChat();
+      });
+    }, L("Remove", "Kaldır"))), a.wait ? h("p.dimc", L("Writing…", "Yazılıyor…")) : a.err ? h("p.bad", "⚠ " + a.err) : h("div", { html: md(x) }), y ? h("details.adv", h("summary", L("Answer", "Cevap")), h("div", { html: md(y) })) : null);
+  }
+  function bubble(m) {
+    const t = plainOf(m);
+    const key = [t.length, m.show, m.tb, m.te, m.pending, m.v, busy].join("|");
+    if (m.nk === key) return m.nb;
+    m.nk = key;
+    const b = h("div.ai-msg." + m.role + (m.err ? ".err" : ""));
+    b.__m = m;
+    if (m.quote) b.appendChild(h("blockquote.ai-q", m.quote.length > 260 ? m.quote.slice(0, 260) + "…" : m.quote));
+    if (m.img) b.appendChild(h("img", { src: m.img, style: { maxWidth: "100%", marginBottom: "4px" } }));
+    const live = m.role === "assistant" && !m.err && !m.pending;
+    const src = m.show && m.tr ? m.tr : t;
+    if (m.role === "assistant" && !m.err) parts(src).forEach((x, i) => {
+      b.appendChild(h("div.ai-b", { "data-i": i }, h("div", { html: md(x) }), live ? h("button.ai-p", { title: L("Add or ask here", "Buraya ekle ya da sor"), "aria-label": L("Add or ask here", "Buraya ekle ya da sor"), onclick: () => {
+        m.plus = m.plus === i ? null : i;
+        bump(m);
+        refreshMsgs();
+        if (m.plus != null) m.nb.querySelector(".ai-plus input")?.scrollIntoView({ block: "nearest" });
+      } }, "+") : null));
+      if (m.plus === i) b.appendChild(plusMenu(m, i, x));
+      (m.adds || []).filter((a) => a.i === i).forEach((a) => b.appendChild(addBox(m, a)));
+    });
+    else b.appendChild(h("div", { html: md(src) }));
+    if (live) {
+      const row2 = h("div.ai-acts");
+      if (m.lg && m.lg !== "both") {
+        const other = m.show ? m.lg : m.lg === "tr" ? "en" : "tr";
+        row2.appendChild(h("button.ai-tr", { disabled: !!m.tb, onclick: () => translate(m) }, m.tb ? L("Translating…", "Çevriliyor…") : other === "en" ? "English" : "Türkçe"));
+      }
+      row2.append(h("button.ai-act", { onclick: (e) => copyTxt(src, e.target) }, L("Copy", "Kopyala")), h("button.ai-act", { disabled: busy, title: L("Write this reply again", "Bu cevabı yeniden yaz"), onclick: () => again(m) }, L("Regenerate", "Yeniden yaz")));
+      b.appendChild(row2);
+      if (m.te) b.appendChild(h("div.bad", "⚠ " + m.te));
+    }
+    if (m.role === "user" && !m.img) b.appendChild(h("button.ai-act.ai-ed", { disabled: busy, title: L("Edit and ask again", "Düzenle ve yeniden sor"), onclick: () => editMsg(m) }, L("Edit", "Düzenle")));
+    if (m.retry) b.appendChild(h("button.pill", { disabled: busy, onclick: () => {
+      if (!busy) turn(thread());
+    } }, L("Try again", "Tekrar dene")));
+    return m.nb = b;
+  }
+  async function copyTxt(t, el) {
+    try {
+      await navigator.clipboard.writeText(t);
+    } catch {
+      const a = h("textarea");
+      a.value = t;
+      document.body.append(a);
+      a.select();
+      document.execCommand("copy");
+      a.remove();
+    }
+    const o = el.textContent;
+    el.textContent = L("Copied", "Kopyalandı");
+    setTimeout(() => {
+      el.textContent = o;
+    }, 1200);
+  }
+  function again(m) {
+    const th = thread(), i = th.indexOf(m);
+    if (busy || i < 1) return;
+    th.length = i;
+    turn(th);
+  }
+  function editMsg(m) {
+    const th = thread(), i = th.indexOf(m);
+    if (busy || i < 0) return;
+    const cut = th.splice(i);
+    for (const x of cut) if (x.adds) x.adds = [];
+    draft = plainOf(m);
+    quote = m.quote || null;
+    draw();
+    inpRef.focus();
+    inpRef.setSelectionRange(draft.length, draft.length);
+  }
+  var bar = null;
+  var selT = 0;
+  var hideBar = () => {
+    bar?.remove();
+    bar = null;
+  };
+  function selBar() {
+    const s = getSelection();
+    const t = s && !s.isCollapsed ? s.toString().replace(/\s+/g, " ").trim() : "";
+    if (t.length < 3 || !enabled() || ctxFn().exam) return hideBar();
+    const n2 = s.anchorNode, el = n2?.nodeType === 1 ? n2 : n2?.parentElement;
+    if (!el || el.closest("input,textarea,.ai-in,.ai-head,.side,.sm-top,.sel-bar,button")) return hideBar();
+    if (bar?.__t === t) return;
+    hideBar();
+    const inAns = el.closest(".ai-msg.assistant .ai-b"), m = inAns?.closest(".ai-msg").__m;
+    const r2 = s.getRangeAt(0).getBoundingClientRect();
+    const end = () => {
+      hideBar();
+      s.removeAllRanges();
+    };
+    const ask = (q) => () => {
+      end();
+      chatAbout(t, q);
+    };
+    const it = m && !m.pending ? [...Object.entries(ADD).map(([k, [x]]) => [LLL(x), () => {
+      end();
+      addInside(m, +inAns.dataset.i, k, t);
+    }])] : [[L("Explain", "Açıkla"), ask(cL("Explain this.", "Bunu açıkla."))], [L("Simpler", "Daha basit"), ask(cL("Explain this much more simply.", "Bunu çok daha basit anlat."))], [L("Example", "Örnek"), ask(cL("Give a numerical example of this.", "Buna sayısal bir örnek ver."))]];
+    bar = h("div.sel-bar", { role: "toolbar", onpointerdown: (e) => e.preventDefault() }, h("button.on", { onclick: ask(null) }, L("Chat about this", "Bunun hakkında sohbet")), it.map(([x, f]) => h("button", { onclick: f }, x)), xBtn(end));
+    bar.__t = t;
+    document.body.append(bar);
+    const w = bar.offsetWidth, hh = bar.offsetHeight;
+    bar.style.left = Math.max(8, Math.min(innerWidth - w - 8, r2.left + r2.width / 2 - w / 2)) + "px";
+    const touch2 = matchMedia("(pointer: coarse)").matches;
+    const below = r2.bottom + (touch2 ? 34 : 10);
+    bar.style.top = Math.max(8, below + hh > innerHeight - 8 ? r2.top - hh - 10 : below) + "px";
+  }
+  document.addEventListener("selectionchange", () => {
+    clearTimeout(selT);
+    selT = setTimeout(selBar, 260);
+  });
+  addEventListener("hashchange", hideBar);
+  addEventListener("scroll", () => {
+    if (bar) hideBar();
+  }, { passive: true, capture: true });
+  var chatAbout = (t, q) => startChat(t.slice(0, 4e3), q);
+  function startChat(t, q) {
+    saveChat();
+    stopper?.abort();
+    mode = "coach";
+    cur.coach = fresh("coach");
+    quote = t;
+    open2 = true;
+    histOpen = false;
+    const go2 = () => busy ? setTimeout(go2, 30) : q ? send(q) : inpRef?.focus();
+    draw();
+    go2();
+  }
+  function cardOf(th, m, t) {
+    if (t.el === void 0) {
+      t.el = null;
+      try {
+        t.el = KIT.card(t, { reply: (x) => toolReply(th, m, t, x), say: (x) => {
+          if (busy) return false;
+          send(x);
+          return true;
+        }, done: saveChat, leave: () => {
+          if (isPhone()) open2 = false;
+          maxed = false;
+          draw();
+        } });
+      } catch (e) {
+        console.error(e);
+      }
+    }
+    return t.el;
+  }
   function renderMsgs(el, th, force) {
     const stick = force || nearBottom(el);
-    const keep = el.scrollTop;
-    clear(el);
-    if (!th.length) el.appendChild(h("div.note", { style: { padding: "8px" } }, mode === "coach" ? L("Ask about the open topic, paste (Ctrl+V) or attach a screenshot, or use a quick action. Context is sent only when you send a message.", "Açık konuyu sor, ekran görüntüsü yapıştır (Ctrl+V) ya da ekle, veya hızlı bir eylem seç. Bağlam sadece mesaj gönderdiğinde iletilir.") : L('Pick a type and level, then Start interview. Answer in the box; "end" for the report.', 'Tür ve seviye seç, sonra Mülakatı başlat. Kutuya cevap yaz; rapor için "bitir".')));
-    for (const m of th) {
-      if (m.pending && !m.content) continue;
-      const b = h("div.ai-msg." + m.role + (m.err ? ".err" : ""));
-      if (m.img) b.appendChild(h("img", { src: m.img, style: { maxWidth: "100%", marginBottom: "4px" } }));
-      const t = typeof m.content === "string" ? m.content : m.content.filter((x) => x.type === "text").map((x) => x.text).join("\n");
-      b.appendChild(h("div", { html: md(m.show && m.tr ? m.tr : t) }));
-      if (m.role === "assistant" && !m.err && !m.pending && m.lg && m.lg !== "both") {
-        const other = m.show ? m.lg : m.lg === "tr" ? "en" : "tr";
-        b.appendChild(h("button.ai-tr", { disabled: !!m.tb, onclick: () => translate(m) }, m.tb ? L("Translating…", "Çevriliyor…") : other === "en" ? "English" : "Türkçe"));
-        if (m.te) b.appendChild(h("div.bad", "⚠ " + m.te));
-      }
-      el.appendChild(b);
+    const want = [];
+    if (!th.length) {
+      const c = ctxFn();
+      want.push(h("div.note", { style: { padding: "8px" } }, mode === "coach" ? L("Ask anything, or tap a start below. Tap + beside any part of an answer to work inside it. Select text on any page to chat about it. The screen you are on is sent only when you send a message.", "İstediğini sor ya da aşağıdan bir başlangıç seç. Cevabın herhangi bir yerindeki + ile o kısmın içinde çalış. Herhangi bir sayfada metin seçip onun hakkında sohbet et. Açık ekran sadece mesaj gönderdiğinde iletilir.") : L('Pick a type and level, then Start interview. Answer in the box; "end" for the report.', 'Tür ve seviye seç, sonra Mülakatı başlat. Kutuya cevap yaz; rapor için "bitir".')));
+      const st2 = KIT ? KIT.starters(c, mode) : [];
+      if (st2.length) want.push(h("div.cc-ch.cc-st", st2.map(([en, tr2]) => h("button.pill", { onclick: () => send(cL(en, tr2)) }, L(en, tr2)))));
     }
-    if (busy && !th.some((m) => m.pending && m.content)) el.appendChild(h("div.ai-msg.assistant.dimc", L("Thinking…", "Düşünüyor…")));
+    for (const m of th) {
+      if (m.hidden) continue;
+      if (!(m.pending && !m.content) && (m.role === "user" || m.err || typeof m.content === "string" && m.content.trim())) want.push(bubble(m));
+      for (const t of m.tools || []) {
+        const e = cardOf(th, m, t);
+        if (e) want.push(e);
+      }
+    }
+    const p = th.find((m) => m.pending);
+    if (busy && (!p || !p.content || p.doing)) want.push(h("div.ai-msg.assistant.dimc", p?.doing ? L(...DOING[p.doing] || ["One moment…", "Bir saniye…"]) : L("Thinking…", "Düşünüyor…")));
+    want.forEach((x, i) => {
+      if (el.childNodes[i] !== x) el.insertBefore(x, el.childNodes[i] || null);
+    });
+    while (el.childNodes.length > want.length) el.lastChild.remove();
     if (stick) el.scrollTop = el.scrollHeight;
-    else el.scrollTop = keep;
   }
+  var sendBtn = (go2) => h("button.btn.pri.ai-send", busy ? { title: L("Stop", "Durdur"), "aria-label": L("Stop", "Durdur"), onclick: () => stopper?.abort() } : { title: L("Send", "Gönder"), "aria-label": L("Send", "Gönder"), onclick: go2 }, busy ? "■" : "➤");
+  var goRef = null;
   function refreshMsgs(force) {
     if (!open2 || !msgsRef || !msgsRef.isConnected) return draw();
     renderMsgs(msgsRef, thread(), force);
     const sb = root.querySelector(".ai-send");
-    if (sb) sb.disabled = busy;
+    if (sb && sb.textContent === "■" !== busy) sb.replaceWith(sendBtn(goRef));
   }
   function mountAi() {
     fab = h("button.ai-fab", { title: "AI", onclick: () => {
@@ -16433,6 +16869,7 @@ ${ctx3}`;
         e.preventDefault();
       }
     });
+    optsOpen = !isPhone() && store.get("ai.bar", true);
     draw();
   }
   var aiOpen = () => !!open2;
@@ -16446,10 +16883,7 @@ ${ctx3}`;
     draw();
   }
   function askAi(text2) {
-    mode = "coach";
-    open2 = true;
-    draw();
-    send(text2);
+    startChat(null, text2);
   }
   function readImg(file) {
     const fr2 = new FileReader();
@@ -16505,10 +16939,12 @@ ${ctx3}`;
         draw();
       }),
       h("span.sp"),
-      h("button.tbtn.ai-opt-t", { title: L("Quick actions & options", "Hızlı eylemler & seçenekler"), onclick: () => {
-        optsOpen = !optsOpen;
+      h("button.tbtn.ai-hist-b", { title: L("Chats", "Sohbetler"), "aria-label": L("Chats", "Sohbetler"), onclick: () => {
+        if (sideHist()) store.set("ai.histSide", !store.get("ai.histSide", true));
+        else histOpen = !histOpen;
         draw();
-      } }, optsOpen ? "▴" : "⚡"),
+      } }, "☰"),
+      h("button.tbtn.ai-opt-t", { title: L("Quick actions & options", "Hızlı eylemler & seçenekler"), "aria-expanded": String(optsOpen), onclick: () => setOpts(!optsOpen) }, "⚡"),
       h("button.tbtn.ai-wide", { title: L("Dock left/right", "Sola/sağa yerleştir"), onclick: () => {
         store.set("ai.dock", store.get("ai.dock", "right") === "left" ? "right" : "left");
         draw();
@@ -16521,25 +16957,31 @@ ${ctx3}`;
         showSet = !showSet;
         draw();
       } }, "⚙"),
-      h("button.tbtn", { title: L("New conversation", "Yeni sohbet"), onclick: () => {
-        th.length = 0;
-        draw();
-      } }, "⟲"),
+      h("button.tbtn", { title: L("New conversation", "Yeni sohbet"), onclick: newChat }, "⟲"),
       h("button.tbtn.ai-close", { title: L("Close", "Kapat"), "aria-label": L("Close", "Kapat"), onclick: () => {
         open2 = false;
         draw();
-      } }, isPhone() ? "✕" : "—")
+      } }, "✕")
     ));
-    root.appendChild(h("div.note.ai-ctx", { style: { padding: "3px 10px", borderBottom: "1px solid var(--bd)" } }, (c.game ? c.game + " · " : L("General · ", "Genel · ")) + (mode === "coach" ? L("separate conversation per topic", "her konu için ayrı sohbet") : L("simulated interview", "simüle mülakat")) + (c.page === "playing" && store.get("ai.strict", true) ? " · " + L("strict mode: no live answers", "sıkı mod: canlı cevap yok") : "")));
+    root.appendChild(h("div.note.ai-ctx", { style: { padding: "3px 10px", borderBottom: "1px solid var(--bd)" } }, (c.game ? c.game + " · " : L("General · ", "Genel · ")) + (mode === "coach" ? L("the coach sees this screen", "koç bu ekranı görüyor") : L("simulated interview", "simüle mülakat")) + (c.page === "playing" && store.get("ai.strict", true) ? " · " + L("strict mode: no live answers", "sıkı mod: canlı cevap yok") : "")));
     root.appendChild(h("div.ai-lang", h("span", L("Coach language", "Koçun dili")), langSeg()));
-    if (showSet || !enabled()) root.appendChild(settingsBox());
+    root.classList.toggle("max", maxed);
+    if (showSet || !enabled() && !setHid) root.appendChild(h("div.ai-setw", h("div.ai-mh", h("b", L("AI settings", "AI ayarları")), xBtn(() => {
+      showSet = false;
+      setHid = true;
+      draw();
+    })), settingsBox()));
+    if (histOpen || sideHist() && store.get("ai.histSide", true)) root.appendChild(histBox());
+    root.classList.toggle("hs", sideHist() && store.get("ai.histSide", true));
+    const barX = () => xBtn(() => setOpts(false));
     if (mode === "interview") root.appendChild(h(
       "div.ai-bar" + (optsOpen ? ".open" : ""),
       { style: { padding: "6px 8px", display: "flex", gap: "6px", flexWrap: "wrap", borderBottom: "1px solid var(--bd)" } },
       h("select.inp", { onchange: (e) => store.set("ai.itype", e.target.value) }, ITYPES.map(([v, en, tr2]) => h("option", { value: v, selected: store.get("ai.itype", "mixed") === v }, L(en, tr2)))),
       h("select.inp", { onchange: (e) => store.set("ai.ilevel", e.target.value) }, ILEVELS.map(([v, en, tr2]) => h("option", { value: v, selected: store.get("ai.ilevel", "junior") === v }, L(en, tr2)))),
       btn(L("Start interview", "Mülakatı başlat"), () => send(cL("Start the interview.", "Mülakatı başlat.")), "sm pri"),
-      btn(L("End & report", "Bitir & rapor"), () => send(cL("end", "bitir")), "sm")
+      btn(L("End & report", "Bitir & rapor"), () => send(cL("end", "bitir")), "sm"),
+      barX()
     ));
     else root.appendChild(h(
       "div.ai-bar" + (optsOpen ? ".open" : ""),
@@ -16549,7 +16991,8 @@ ${ctx3}`;
       ...QUICK.map(([en, tr2]) => h("button.chip", { style: { cursor: "pointer" }, onclick: () => {
         if (isPhone()) optsOpen = false;
         send(cL(en, tr2));
-      } }, L(en, tr2)))
+      } }, L(en, tr2))),
+      barX()
     ));
     const msgsEl = h("div.ai-msgs");
     msgsRef = msgsEl;
@@ -16587,11 +17030,15 @@ ${ctx3}`;
     };
     root.appendChild(h(
       "div.ai-in",
+      quote ? h("div.ai-quote", h("blockquote.ai-q", quote.length > 200 ? quote.slice(0, 200) + "…" : quote), xBtn(() => {
+        quote = null;
+        draw();
+      }, L("Remove the passage", "Seçimi kaldır"))) : null,
       pendingImg ? h("div.row", h("img", { src: pendingImg.url, style: { height: "40px" } }), btn("✕", () => {
         pendingImg = null;
         draw();
       }, "sm")) : null,
-      h("div.row", { style: { flexWrap: "nowrap" } }, file, h("button.tbtn", { title: L("Attach screenshot", "Ekran görüntüsü ekle"), onclick: () => file.click() }, "📎"), inp2, h("button.btn.pri.ai-send", { title: L("Send", "Gönder"), "aria-label": L("Send", "Gönder"), disabled: busy, onclick: go2 }, "➤"))
+      h("div.row", { style: { flexWrap: "nowrap" } }, file, h("button.tbtn", { title: L("Attach screenshot", "Ekran görüntüsü ekle"), onclick: () => file.click() }, "📎"), inp2, sendBtn(goRef = go2))
     ));
     inpRef = inp2;
     inp2.value = draft;
@@ -17275,12 +17722,12 @@ ${ctx3}`;
     const c = { ...c0, f10: false };
     const seenN = LVL(c, 0, 0, 3);
     const { d, h: h2, rest } = draw2(c, seenN + 1);
-    const cur2 = h2.at(-1);
+    const cur3 = h2.at(-1);
     const side = c.R.pick(["hi", "lo", "eq"]);
     const mode2 = c.d === 1 ? "gone" : c.R.pick(["gone", "gone", "back", "noteq"]);
-    const pool = mode2 === "back" ? without(d, h2.slice(0, -1)) : mode2 === "noteq" ? rest.filter((x) => x.v !== cur2.v) : rest;
-    const f = (x) => side === "hi" ? x.v > cur2.v : side === "lo" ? x.v < cur2.v : x.v === cur2.v;
-    return { d, h: h2, rest, cur: cur2, side, mode: mode2, pool, f };
+    const pool = mode2 === "back" ? without(d, h2.slice(0, -1)) : mode2 === "noteq" ? rest.filter((x) => x.v !== cur3.v) : rest;
+    const f = (x) => side === "hi" ? x.v > cur3.v : side === "lo" ? x.v < cur3.v : x.v === cur3.v;
+    return { d, h: h2, rest, cur: cur3, side, mode: mode2, pool, f };
   };
   var SD = { hi: P("higher", "daha büyük"), lo: P("lower", "daha küçük"), eq: P("equal", "eşit") };
   sk(
@@ -17298,11 +17745,11 @@ ${ctx3}`;
       do
         q = hilo(c);
       while (!q.pool.length || q.mode === "noteq" && q.side === "eq");
-      const { h: h2, cur: cur2, side, mode: mode2, pool, f } = q;
+      const { h: h2, cur: cur3, side, mode: mode2, pool, f } = q;
       const k = count(pool, f), N = pool.length;
       const ranks = new Set(deck({ ace: c.ace }).filter(f).map((x) => x.v)).size;
       const md2 = { gone: P("The card stays out.", "Kart desteye dönmüyor."), back: P("The last card is put back and the deck is shuffled.", "Son kart geri konup deste karıştırıldı."), noteq: P("You are told the next card is not the same rank.", "Sıradaki kartın aynı rütbeden olmadığı biliniyor.") }[mode2];
-      return { q: P(`${h2.length > 1 ? "Seen so far: " + names(h2.slice(0, -1)) + ". " : ""}Now open: ${names([cur2])}. ${md2[0]} Probability that the next card is ${SD[side][0]}?`, `${h2.length > 1 ? "Daha önce görülen: " + names(h2.slice(0, -1)) + ". " : ""}Şimdi açık: ${names([cur2])}. ${md2[1]} Sıradaki kartın ${SD[side][1]} olma olasılığı nedir?`), ctx: aceTx(c), ...pf(k, N), hideN: true, viz: { t: "deck", on: pool.filter(f).map((x) => x.r + x.s), gone: deck({ ace: c.ace }).filter((x) => !pool.some((y) => y.r === x.r && y.s === x.s)).map((x) => x.r + x.s), cur: [cur2.r, cur2.s], late: 1 }, s: [[P("Cards that fit", "Uygun kart"), String(k), k], [P("Cards that can come", "Gelebilecek kart"), String(N), N], [T2.prob, `${k}/${N} = ${fr(k, N)}`, k / N]], e: [[ranks / 13, P("You divided ranks by 13. Is every rank still equally likely with this card gone?", "Rütbeleri 13'e böldün. Bu kart çıkmışken her rütbe hâlâ eşit olasılıklı mı?")], [k / 52, P("The denominator is not 52: count the cards that can still come.", "Payda 52 değil: hâlâ gelebilecek kartları say.")], [k / 51, P("Right favourable count, wrong denominator.", "Uygun sayı doğru, payda yanlış.")], [1 - k / N, W.comp]] };
+      return { q: P(`${h2.length > 1 ? "Seen so far: " + names(h2.slice(0, -1)) + ". " : ""}Now open: ${names([cur3])}. ${md2[0]} Probability that the next card is ${SD[side][0]}?`, `${h2.length > 1 ? "Daha önce görülen: " + names(h2.slice(0, -1)) + ". " : ""}Şimdi açık: ${names([cur3])}. ${md2[1]} Sıradaki kartın ${SD[side][1]} olma olasılığı nedir?`), ctx: aceTx(c), ...pf(k, N), hideN: true, viz: { t: "deck", on: pool.filter(f).map((x) => x.r + x.s), gone: deck({ ace: c.ace }).filter((x) => !pool.some((y) => y.r === x.r && y.s === x.s)).map((x) => x.r + x.s), cur: [cur3.r, cur3.s], late: 1 }, s: [[P("Cards that fit", "Uygun kart"), String(k), k], [P("Cards that can come", "Gelebilecek kart"), String(N), N], [T2.prob, `${k}/${N} = ${fr(k, N)}`, k / N]], e: [[ranks / 13, P("You divided ranks by 13. Is every rank still equally likely with this card gone?", "Rütbeleri 13'e böldün. Bu kart çıkmışken her rütbe hâlâ eşit olasılıklı mı?")], [k / 52, P("The denominator is not 52: count the cards that can still come.", "Payda 52 değil: hâlâ gelebilecek kartları say.")], [k / 51, P("Right favourable count, wrong denominator.", "Uygun sayı doğru, payda yanlış.")], [1 - k / N, W.comp]] };
     }
   );
   sk(
@@ -17337,9 +17784,9 @@ ${ctx3}`;
     (c0) => {
       const c = { ...c0, f10: false };
       const { h: h2, rest } = draw2(c, 1);
-      const cur2 = h2[0], hi = count(rest, (x) => x.v > cur2.v), lo = count(rest, (x) => x.v < cur2.v), side = c.R.pick(["hi", "lo"]), ref = c.R.chance(0.5);
+      const cur3 = h2[0], hi = count(rest, (x) => x.v > cur3.v), lo = count(rest, (x) => x.v < cur3.v), side = c.R.pick(["hi", "lo"]), ref = c.R.chance(0.5);
       const w = side === "hi" ? hi : lo, l = (side === "hi" ? lo : hi) + (ref ? 0 : 3);
-      return { q: P(`${names([cur2])} is open and stays out. You bet ${SD[side][0]}: win +1, lose −1, tie ${ref ? "is refunded (0)" : "loses"}. Expected net result?`, `${names([cur2])} açık ve desteye dönmüyor. ${SD[side][1]} dedin: kazanırsan +1, kaybedersen −1, eşitlikte ${ref ? "iade (0)" : "kaybedersin"}. Beklenen net sonuç kaç?`), ctx: aceTx(c), a: (w - l) / 51, tol: 11e-4, s: [[P("Winning cards", "Kazandıran kart"), String(w), w], [P("Losing cards", "Kaybettiren kart"), String(l), l], [T2.ev, `(${w} − ${l}) / 51`, (w - l) / 51]], e: [[(w - (ref ? l + 3 : l - 3)) / 51, P("Check the tie rule in the question.", "Sorudaki eşitlik kuralına bak.")], [w / 51, P("This is the win probability, not the expected result.", "Bu kazanma olasılığı, beklenen sonuç değil.")]] };
+      return { q: P(`${names([cur3])} is open and stays out. You bet ${SD[side][0]}: win +1, lose −1, tie ${ref ? "is refunded (0)" : "loses"}. Expected net result?`, `${names([cur3])} açık ve desteye dönmüyor. ${SD[side][1]} dedin: kazanırsan +1, kaybedersen −1, eşitlikte ${ref ? "iade (0)" : "kaybedersin"}. Beklenen net sonuç kaç?`), ctx: aceTx(c), a: (w - l) / 51, tol: 11e-4, s: [[P("Winning cards", "Kazandıran kart"), String(w), w], [P("Losing cards", "Kaybettiren kart"), String(l), l], [T2.ev, `(${w} − ${l}) / 51`, (w - l) / 51]], e: [[(w - (ref ? l + 3 : l - 3)) / 51, P("Check the tie rule in the question.", "Sorudaki eşitlik kuralına bak.")], [w / 51, P("This is the win probability, not the expected result.", "Bu kazanma olasılığı, beklenen sonuç değil.")]] };
     }
   );
   var WHAT = [[P("ace", "as"), 4], [P("heart", "kupa"), 13], [P("face card", "resimli kart"), 12], [P("red card", "kırmızı kart"), 26]];
@@ -17785,8 +18232,8 @@ ${ctx3}`;
     const { d, h: h2 } = draw2(c, k);
     const T0 = sum2(V(d)), s = sum2(V(h2)), f = s + hid * (T0 - s) / (52 - k);
     const m = c.R.pick([-1.6, 0, 1.6]) * (c.d === 3 ? 0.7 : 1), b = Math.round(f + m - 1), a = b + 2;
-    const act = f > a ? 0 : f < b ? 1 : 2;
-    return { q: P(`${hid} more card${hid > 1 ? "s" : ""} hidden. The contract pays the final total. Market ${b} / ${a}. Best action?`, `${hid} kart daha kapalı. Kontrat son toplamı ödüyor. Piyasa ${b} / ${a}. En iyi hamle?`), ctx: aceTx(c), viz: cv(h2, { hidden: hid }), opt: [P("Buy", "Al"), P("Sell", "Sat"), P("Pass", "Pas")], keys: "BSK", a: act, s: [[P("Fair value", "Adil değer"), `${s} + ${hid} × ${n((T0 - s) / (52 - k))}`, f]] };
+    const act2 = f > a ? 0 : f < b ? 1 : 2;
+    return { q: P(`${hid} more card${hid > 1 ? "s" : ""} hidden. The contract pays the final total. Market ${b} / ${a}. Best action?`, `${hid} kart daha kapalı. Kontrat son toplamı ödüyor. Piyasa ${b} / ${a}. En iyi hamle?`), ctx: aceTx(c), viz: cv(h2, { hidden: hid }), opt: [P("Buy", "Al"), P("Sell", "Sat"), P("Pass", "Pas")], keys: "BSK", a: act2, s: [[P("Fair value", "Adil değer"), `${s} + ${hid} × ${n((T0 - s) / (52 - k))}`, f]] };
   });
   sk("e-bep", X, 2, P("Break-even probability", "Başa baş olasılığı"), P("Weigh what you can lose against the whole swing.", "Kaybedebileceğini toplam salınımla tart."), "p^*=\\frac{L}{W+L}", P("Risk 2 to win 8: 2/10 = 20%.", "8 kazanmak için 2 riske et: 2/10 = %20."), P("A high hit rate can still lose money.", "Yüksek isabet oranı yine de para kaybettirebilir."), (c) => {
     const W0 = c.R.int(1, LVL(c, 9, 20, 60)), L0 = c.R.int(1, LVL(c, 9, 20, 60));
@@ -18031,9 +18478,9 @@ ${ctx3}`;
     return mk([[t, K2, p, q]], { q: P("Breakeven?", "Başa baş kaç?"), a }, [[P("Breakeven", "Başa baş"), `${K2} ${t === "C" ? "+" : "−"} ${n(p)}`, a]], { e: [[t === "C" ? K2 - p : K2 + p, P("Calls add the premium, puts subtract it.", "Call primi ekler, put çıkarır.")], [K2, P("That is the strike. The premium is missing.", "Bu kullanım fiyatı. Prim eksik.")]] });
   });
   sk("be-ver", Z, 2, P("Vertical spreads", "Dikey spreadler"), P("The width is split between the two sides: one gets the net premium, the other the rest.", "Genişlik iki taraf arasında bölünür: biri net primi, diğeri kalanı alır."), "\\text{credit}+\\text{max loss}=\\text{width}", P("Calls: lower strike + net premium. Puts: upper strike − net premium.", "Call: alt kullanım + net prim. Put: üst kullanım − net prim."), P("Credit received is not the same as the money you can lose.", "Alınan kredi, kaybedebileceğin para değildir."), (c) => {
-    const t = ty(c), K2 = c.R.int(10, 30) * 5, w = c.R.pick(LVL(c, [10], [5, 10], [5, 10, 15, 20])), far = c.R.int(1, 5) / (c.d === 3 ? 2 : 1), net = c.R.int(1, w - 1) * (c.d === 3 ? 1 : 1), near3 = far + net, sd = c.R.pick([1, -1]);
+    const t = ty(c), K2 = c.R.int(10, 30) * 5, w = c.R.pick(LVL(c, [10], [5, 10], [5, 10, 15, 20])), far = c.R.int(1, 5) / (c.d === 3 ? 2 : 1), net = c.R.int(1, w - 1) * (c.d === 3 ? 1 : 1), near4 = far + net, sd = c.R.pick([1, -1]);
     const lo = K2, hi = K2 + w;
-    const legs = t === "C" ? [["C", lo, near3, sd], ["C", hi, far, -sd]] : [["P", hi, near3, sd], ["P", lo, far, -sd]];
+    const legs = t === "C" ? [["C", lo, near4, sd], ["C", hi, far, -sd]] : [["P", hi, near4, sd], ["P", lo, far, -sd]];
     const k = askOf(c, legs, ["be", "win", "loss", ...c.d > 1 ? ["x"] : []].filter((x) => x !== "x"));
     const cr = -sd * net;
     const S4 = { be: [P("Breakeven", "Başa baş"), t === "C" ? `${lo} + ${n(net)}` : `${hi} − ${n(net)}`, k.a], win: [P("Maximum profit", "En yüksek kâr"), sd > 0 ? `${w} − ${n(net)}` : n(net), k.a], loss: [P("Maximum loss", "En büyük zarar"), sd > 0 ? n(net) : `${w} − ${n(net)}`, k.a] }[k.w];
@@ -18102,8 +18549,8 @@ ${ctx3}`;
       legs[1][2] = legs[0][0] === "C" ? b : hi;
     }
     const x = K2 + c.R.int(-15, 25), po = payoff(legs), v = po.fn(x);
-    const act = legs.map(([t, k, , q]) => q * Math.max(0, t === "C" ? x - k : k - x));
-    return { q: P(`${say(legs)[0]}. Expiry at ${x}. P&L?`, `${say(legs)[1]}. Vade sonu ${x}. K/Z kaç?`), ctx: BC, a: v, viz: pw(legs, x), s: [credS(legs, po.credit), [P("Legs in the money", "Kârdaki bacaklar"), act.map((y) => sg(y)).join(" "), sum3(act)], [P("P&L", "K/Z"), `${pn(po.credit)} ${sg(sum3(act))}`, v]], e: [[sum3(act), P("The premium is missing.", "Prim eksik.")], [-v, W.sign]] };
+    const act2 = legs.map(([t, k, , q]) => q * Math.max(0, t === "C" ? x - k : k - x));
+    return { q: P(`${say(legs)[0]}. Expiry at ${x}. P&L?`, `${say(legs)[1]}. Vade sonu ${x}. K/Z kaç?`), ctx: BC, a: v, viz: pw(legs, x), s: [credS(legs, po.credit), [P("Legs in the money", "Kârdaki bacaklar"), act2.map((y) => sg(y)).join(" "), sum3(act2)], [P("P&L", "K/Z"), `${pn(po.credit)} ${sg(sum3(act2))}`, v]], e: [[sum3(act2), P("The premium is missing.", "Prim eksik.")], [-v, W.sign]] };
   });
   sk("be-fee", Z, 3, P("Contracts, multiplier and fees", "Kontrat, çarpan ve ücret"), P("Turn every cost into points per unit before you touch the strike.", "Kullanıma dokunmadan önce her maliyeti birim başına puana çevir."), "BE=K\\pm\\left(p+\\frac{\\text{fee}}{q\\,m}\\right)", P("Fee ÷ (contracts × multiplier) is usually a few cents.", "Ücret ÷ (kontrat × çarpan) genellikle birkaç kuruştur."), P("For a seller the fee reduces the credit.", "Satan için ücret, krediyi azaltır."), (c) => {
     const t = ty(c), K2 = c.R.int(10, 40) * 5, p = c.R.int(2, 9), q = c.R.pick([2, 4, 5, 10]), fee = c.R.pick([20, 40, 50, 100]), s = c.d === 1 ? 1 : c.R.pick([1, -1]), u = fee / q / 100, e = p + s * u, a = t === "C" ? K2 + e : K2 - e;
@@ -18782,8 +19229,8 @@ ${ctx3}`;
     P("Implied day = IV/16 % of the price. Square both moves, subtract, × Γ/2.", "Örtük gün = fiyatın %IV/16'sı. İki hareketin karesini al, çıkar, × Γ/2."),
     P("Subtract the squares, not the moves.", "Hareketleri değil, karelerini çıkar."),
     (c) => {
-      const S4 = c.R.pick([50, 100, 200, 400]), iv = c.R.pick([16, 32, 48, 24]), G10 = c.R.pick([10, 20, 40, 50, 100]), hp = c.R.pick([0.5, 1, 1.5, 2, 2.5, 3]), sd = c.d === 1 ? 1 : c.R.pick([1, -1]), h2 = S4 * hp / 100, b = S4 * iv / 1600, a = 0.5 * sd * G10 * (h2 * h2 - b * b);
-      return { q: P(`S = ${S4}, IV ${iv}%. Delta neutral, position gamma ${pn(sd * G10)}. The price moves ${hp}% today. Gamma plus theta P&L for the day (rule of 16)?`, `S = ${S4}, IV %${iv}. Delta nötr, pozisyon gamması ${pn(sd * G10)}. Fiyat bugün %${hp} oynadı. Günün gamma artı theta K/Z'si (16 kuralı)?`), ctx: z0, a, tol: Math.max(near2(a), G10 * 3e-3 * S4 / 50), s: [[P("Actual move in points", "Gerçek hareket, puan"), `${S4} × ${hp}%`, h2], [P("Implied daily move in points", "Örtük günlük hareket, puan"), `${S4} × ${n(iv / 16)}%`, b], [P("Gamma income", "Gamma geliri"), `½ × ${pn(sd * G10)} × ${n(h2)}²`, 0.5 * sd * G10 * h2 * h2], [P("Theta bill", "Theta faturası"), `−½ × ${pn(sd * G10)} × ${n(b)}²`, -0.5 * sd * G10 * b * b], [T2.net, `${pn(0.5 * sd * G10 * h2 * h2)} ${sg(-0.5 * sd * G10 * b * b)}`, a]], e: [[0.5 * sd * G10 * h2 * h2, P("Theta is missing.", "Theta eksik.")], [0.5 * sd * G10 * (h2 - b) ** 2, P("Square each move first, then subtract.", "Önce karelerini al, sonra çıkar.")], [2 * a, P("The ½ is missing.", "½ eksik.")]] };
+      const S4 = c.R.pick([50, 100, 200, 400]), iv = c.R.pick([16, 32, 48, 24]), G11 = c.R.pick([10, 20, 40, 50, 100]), hp = c.R.pick([0.5, 1, 1.5, 2, 2.5, 3]), sd = c.d === 1 ? 1 : c.R.pick([1, -1]), h2 = S4 * hp / 100, b = S4 * iv / 1600, a = 0.5 * sd * G11 * (h2 * h2 - b * b);
+      return { q: P(`S = ${S4}, IV ${iv}%. Delta neutral, position gamma ${pn(sd * G11)}. The price moves ${hp}% today. Gamma plus theta P&L for the day (rule of 16)?`, `S = ${S4}, IV %${iv}. Delta nötr, pozisyon gamması ${pn(sd * G11)}. Fiyat bugün %${hp} oynadı. Günün gamma artı theta K/Z'si (16 kuralı)?`), ctx: z0, a, tol: Math.max(near2(a), G11 * 3e-3 * S4 / 50), s: [[P("Actual move in points", "Gerçek hareket, puan"), `${S4} × ${hp}%`, h2], [P("Implied daily move in points", "Örtük günlük hareket, puan"), `${S4} × ${n(iv / 16)}%`, b], [P("Gamma income", "Gamma geliri"), `½ × ${pn(sd * G11)} × ${n(h2)}²`, 0.5 * sd * G11 * h2 * h2], [P("Theta bill", "Theta faturası"), `−½ × ${pn(sd * G11)} × ${n(b)}²`, -0.5 * sd * G11 * b * b], [T2.net, `${pn(0.5 * sd * G11 * h2 * h2)} ${sg(-0.5 * sd * G11 * b * b)}`, a]], e: [[0.5 * sd * G11 * h2 * h2, P("Theta is missing.", "Theta eksik.")], [0.5 * sd * G11 * (h2 - b) ** 2, P("Square each move first, then subtract.", "Önce karelerini al, sonra çıkar.")], [2 * a, P("The ½ is missing.", "½ eksik.")]] };
     },
     { uses: ["s-16", "h-dg", "h-thm"] }
   );
@@ -18842,8 +19289,8 @@ ${ctx3}`;
     P("Number of hedge options first, then add their theta.", "Önce hedge opsiyonu adedi, sonra theta'larını ekle."),
     P("Short gamma usually came with positive theta; buying it back spends that.", "Kısa gamma genelde pozitif theta ile gelir; geri almak onu harcar."),
     (c) => {
-      const gh = c.R.pick([2, 4, 5, 8]), k = c.R.int(3, 20), G10 = -gh * k, th = c.R.int(5, 40) * 5, tt = -c.R.int(2, 24), a = th + k * tt;
-      return { q: P(`Book: gamma ${n(G10)}, theta +${th} per day. Hedge option per contract: gamma ${gh}, theta ${n(tt)}. After making gamma zero, theta per day?`, `Defter: gamma ${n(G10)}, theta günde +${th}. Hedge opsiyonu kontrat başına: gamma ${gh}, theta ${n(tt)}. Gamma sıfırlanınca günlük theta?`), a, s: [[P("Contracts to buy", "Alınacak kontrat"), `${-G10} / ${gh}`, k], [P("Theta of the hedge", "Hedge'in theta'sı"), `${k} × ${pn(tt)}`, k * tt], [P("New theta", "Yeni theta"), `${th} ${sg(k * tt)}`, a]], e: [[th - k * tt, W.sign], [k * tt, P("Add the theta the book already had.", "Defterin mevcut theta'sını ekle.")]] };
+      const gh = c.R.pick([2, 4, 5, 8]), k = c.R.int(3, 20), G11 = -gh * k, th = c.R.int(5, 40) * 5, tt = -c.R.int(2, 24), a = th + k * tt;
+      return { q: P(`Book: gamma ${n(G11)}, theta +${th} per day. Hedge option per contract: gamma ${gh}, theta ${n(tt)}. After making gamma zero, theta per day?`, `Defter: gamma ${n(G11)}, theta günde +${th}. Hedge opsiyonu kontrat başına: gamma ${gh}, theta ${n(tt)}. Gamma sıfırlanınca günlük theta?`), a, s: [[P("Contracts to buy", "Alınacak kontrat"), `${-G11} / ${gh}`, k], [P("Theta of the hedge", "Hedge'in theta'sı"), `${k} × ${pn(tt)}`, k * tt], [P("New theta", "Yeni theta"), `${th} ${sg(k * tt)}`, a]], e: [[th - k * tt, W.sign], [k * tt, P("Add the theta the book already had.", "Defterin mevcut theta'sını ekle.")]] };
     },
     { uses: ["h-two", "h-net"] }
   );
@@ -19159,8 +19606,8 @@ ${ctx3}`;
     P("Averages: face card 12, A to 10 5.5, even 6 (2 to 10), odd rank 7 (A = 1).", "Ortalamalar: resimli 12, A-10 5.5, çift (2-10) 6, tek rütbe 7 (A = 1)."),
     P("Remove a visible card only if it belongs to the possible group.", "Açık kartı, yalnız olası gruba aitse düş."),
     (c) => {
-      const d = deck({ ace: 1 }), h2 = c.R.sample(d, LVL(c, 1, 2, 3)), rest = without(d, h2), G10 = c.R.pick([[P("a face card (J, Q, K)", "resimli (J, Q, K)"), (x) => x.r > 10], [P("10 or lower (A = 1)", "10 veya altı (A = 1)"), (x) => x.r <= 10], [P("red", "kırmızı"), (x) => "♥♦".includes(x.s)], [P("higher than 7", "7'den büyük"), (x) => x.v > 7]]), pool = rest.filter(G10[1]), t = sum5(pool.map((x) => x.v)), mu = t / pool.length, s0 = sum5(h2.map((x) => x.v)), a = s0 + mu;
-      return { q: P(`Visible ${nm2(h2)}, one card hidden. You learn that it is ${G10[0][0]}. Fair value of the total?`, `Açık ${nm2(h2)}, bir kart kapalı. Kapalı kartın ${G10[0][1]} olduğunu öğrendin. Toplamın adil değeri?`), ctx: P("A = 1, J = 11, Q = 12, K = 13"), a, tol: 0.011, s: [[P("Possible cards", "Olası kart"), String(pool.length), pool.length], [P("Their total", "Toplamları"), String(t), t], [P("Average given the information", "Bilgiyle ortalama"), `${t} / ${pool.length}`, mu], [P("Fair value", "Adil değer"), `${s0} + ${n(mu)}`, a]], e: [[s0 + (364 - s0) / rest.length, P("The information is not used.", "Bilgi kullanılmamış.")], [mu, P("Add the visible total.", "Açık toplamı ekle.")]] };
+      const d = deck({ ace: 1 }), h2 = c.R.sample(d, LVL(c, 1, 2, 3)), rest = without(d, h2), G11 = c.R.pick([[P("a face card (J, Q, K)", "resimli (J, Q, K)"), (x) => x.r > 10], [P("10 or lower (A = 1)", "10 veya altı (A = 1)"), (x) => x.r <= 10], [P("red", "kırmızı"), (x) => "♥♦".includes(x.s)], [P("higher than 7", "7'den büyük"), (x) => x.v > 7]]), pool = rest.filter(G11[1]), t = sum5(pool.map((x) => x.v)), mu = t / pool.length, s0 = sum5(h2.map((x) => x.v)), a = s0 + mu;
+      return { q: P(`Visible ${nm2(h2)}, one card hidden. You learn that it is ${G11[0][0]}. Fair value of the total?`, `Açık ${nm2(h2)}, bir kart kapalı. Kapalı kartın ${G11[0][1]} olduğunu öğrendin. Toplamın adil değeri?`), ctx: P("A = 1, J = 11, Q = 12, K = 13"), a, tol: 0.011, s: [[P("Possible cards", "Olası kart"), String(pool.length), pool.length], [P("Their total", "Toplamları"), String(t), t], [P("Average given the information", "Bilgiyle ortalama"), `${t} / ${pool.length}`, mu], [P("Fair value", "Adil değer"), `${s0} + ${n(mu)}`, a]], e: [[s0 + (364 - s0) / rest.length, P("The information is not used.", "Bilgi kullanılmamış.")], [mu, P("Add the visible total.", "Açık toplamı ekle.")]] };
     },
     { uses: ["c-fair", "p-ce"] }
   );
@@ -19433,11 +19880,11 @@ ${ctx3}`;
     ].map((o) => ({ ...o, ctx: b }));
   }
   function spread(R) {
-    const K2 = R.pick([100, 150, 200]), w = R.pick([5, 10]), near3 = R.int(6, 10), net = R.int(1, w === 5 ? 3 : 5), far = near3 - net, N = R.int(1, 10) * 10, d1 = R.int(52, 62) / 100, d2 = d1 - R.int(12, 20) / 100, g1 = 0.03, g2 = 0.035, ex = K2 + R.pick([-3, 0, 2, w, w + 5]);
+    const K2 = R.pick([100, 150, 200]), w = R.pick([5, 10]), near4 = R.int(6, 10), net = R.int(1, w === 5 ? 3 : 5), far = near4 - net, N = R.int(1, 10) * 10, d1 = R.int(52, 62) / 100, d2 = d1 - R.int(12, 20) / 100, g1 = 0.03, g2 = 0.035, ex = K2 + R.pick([-3, 0, 2, w, w + 5]);
     const pay2 = Math.min(w, Math.max(0, ex - K2));
-    const b = P(`A client buys ${N} call spreads ${K2}/${K2 + w} from you, multiplier 100. Calls trade at ${near3} and ${far}.`, `Müşteri senden ${N} adet ${K2}/${K2 + w} call spread alıyor, çarpan 100. Call'lar ${near3} ve ${far}.`);
+    const b = P(`A client buys ${N} call spreads ${K2}/${K2 + w} from you, multiplier 100. Calls trade at ${near4} and ${far}.`, `Müşteri senden ${N} adet ${K2}/${K2 + w} call spread alıyor, çarpan 100. Call'lar ${near4} ve ${far}.`);
     return [
-      Q("be-ver", P("Net price per unit the client pays?", "Müşterinin ödediği birim net fiyat?"), net, [[P("Net", "Net"), `${near3} − ${far}`, net]], { tol: 5e-3 }),
+      Q("be-ver", P("Net price per unit the client pays?", "Müşterinin ödediği birim net fiyat?"), net, [[P("Net", "Net"), `${near4} − ${far}`, net]], { tol: 5e-3 }),
       Q("be-ver", P("Client's breakeven at expiry?", "Müşterinin vade sonu başa başı?"), K2 + net, [[P("Breakeven", "Başa baş"), `${K2} + ${net}`, K2 + net]], { tol: 5e-3 }),
       Q("be-ver", P("Client's maximum profit per unit?", "Müşterinin birim en yüksek kârı?"), w - net, [[P("Max profit", "En yüksek kâr"), `${w} − ${net}`, w - net]], { tol: 5e-3, e: [[w, P("Take off what was paid.", "Ödeneni düş.")]] }),
       Q("s-dig", P("Rough implied chance of finishing above, price over width? (zero rates)", "Üstünde bitmenin kabaca ima edilen olasılığı, fiyat bölü genişlik? (faiz sıfır)"), net / w, [[P("Ratio", "Oran"), `${net} / ${w}`, net / w]], { prob: true, tol: 6e-3 }),
@@ -20361,18 +20808,18 @@ a-ame|An American option may be used early. That makes sense only when what you 
     if (late) return { et: "time" };
     if (q.opt) return { et: "pick" };
     if (!Number.isFinite(y)) return { et: "oth" };
-    const near3 = (a, b) => Math.abs(a - b) <= Math.min(Math.max(q.tol, Math.abs(b) * 4e-3), Math.max(Math.abs(b) * 0.025, 1e-9));
-    const hit = (q.e || []).find(([v]) => near3(y, v));
+    const near4 = (a, b) => Math.abs(a - b) <= Math.min(Math.max(q.tol, Math.abs(b) * 4e-3), Math.max(Math.abs(b) * 0.025, 1e-9));
+    const hit = (q.e || []).find(([v]) => near4(y, v));
     if (hit) {
       const w = hit[1][0];
       return { et: /sign|reversed/i.test(w) ? "sign" : /denominator|divide by|divided by|÷|over/i.test(w) && q.prob ? "den" : /per 100|per point|percent|unit|multiplier/i.test(w) ? "unit" : "con", why: hit[1] };
     }
-    if (q.a && near3(-y, q.a)) return { et: "sign", why: ["The size is right, the sign is reversed.", "Büyüklük doğru, işaret ters."] };
+    if (q.a && near4(-y, q.a)) return { et: "sign", why: ["The size is right, the sign is reversed.", "Büyüklük doğru, işaret ters."] };
     if (q.a) {
-      for (const k of [10, 100, 1e3, 0.1, 0.01, 1e-3]) if (near3(y, q.a * k)) return { et: k === 100 || k === 0.01 ? "unit" : "dec", why: ["The digits are right, the decimal place is off by a factor of " + (k > 1 ? k : Math.round(1 / k)) + ".", "Rakamlar doğru, ondalık yeri " + (k > 1 ? k : Math.round(1 / k)) + " kat kaymış."] };
+      for (const k of [10, 100, 1e3, 0.1, 0.01, 1e-3]) if (near4(y, q.a * k)) return { et: k === 100 || k === 0.01 ? "unit" : "dec", why: ["The digits are right, the decimal place is off by a factor of " + (k > 1 ? k : Math.round(1 / k)) + ".", "Rakamlar doğru, ondalık yeri " + (k > 1 ? k : Math.round(1 / k)) + " kat kaymış."] };
     }
-    if (q.prob && near3(y, 1 - q.a)) return { et: "con", why: ["This is the probability of the opposite event.", "Bu, tersinin olasılığı."] };
-    const st2 = (q.s || []).slice(0, -1).find(([, , v]) => Math.abs(v) > 1e-9 && near3(y, v));
+    if (q.prob && near4(y, 1 - q.a)) return { et: "con", why: ["This is the probability of the opposite event.", "Bu, tersinin olasılığı."] };
+    const st2 = (q.s || []).slice(0, -1).find(([, , v]) => Math.abs(v) > 1e-9 && near4(y, v));
     if (st2) return { et: "con", why: [`You stopped at an intermediate step: ${st2[0][0]}.`, `Ara adımda kaldın: ${st2[0][1]}.`] };
     if (q.a && Math.abs(y / q.a - 1) < 0.12) return { et: "calc", why: ["The method looks right; an arithmetic step slipped.", "Yöntem doğru görünüyor; bir aritmetik adımı kaymış."] };
     return { et: "oth" };
@@ -20402,11 +20849,11 @@ a-ame|An American option may be used early. That makes sense only when what you 
     }
     update(s, id, { ok, hl, ms, lv, fm, guide });
     a[id] = s;
-    const want = levelOf(id, a), run = s.r.slice(-3);
-    if (want > s.lv && s.n >= 3 && run.every((x) => x[0] === 1)) {
+    const want = levelOf(id, a), run2 = s.r.slice(-3);
+    if (want > s.lv && s.n >= 3 && run2.every((x) => x[0] === 1)) {
       s.lv++;
       s.up = now;
-    } else if (want < s.lv && run.length >= 2 && run.slice(-2).some((x) => !x[0]) && chance(id, s.lv, a) < 0.45) {
+    } else if (want < s.lv && run2.length >= 2 && run2.slice(-2).some((x) => !x[0]) && chance(id, s.lv, a) < 0.45) {
       s.lv--;
       s.dn = now;
     }
@@ -20448,10 +20895,10 @@ a-ame|An American option may be used early. That makes sense only when what you 
     const sh = (x) => x.map((v) => [R(), v]).sort((p, q) => p[0] - q[0]).map((v) => v[1]);
     const due2 = sh(pool.filter((s) => isDue(s.id, a))), weak = pool.filter((s) => isWeak(a[s.id])).sort((p, q) => acc(a[p.id], 10) - acc(a[q.id], 10)), known = sh(pool.filter((s) => a[s.id] && !due2.includes(s) && !weak.includes(s)));
     const byAc = f.map((id) => pool.filter((s) => s.ac === id && !a[s.id]).sort((p, q) => p.lv - q.lv));
-    const fresh = [];
-    for (let i = 0; byAc.some((x) => x[i]); i++) for (const x of byAc) if (x[i]) fresh.push(x[i]);
-    fresh.sort((p, q) => p.lv - q.lv);
-    const want = [[due2, 0.4], [weak, 0.35], [fresh.slice(0, Math.max(3, Math.ceil(n2 * 0.3))), 0.25], [known, 0.1]].filter((x) => x[0].length);
+    const fresh2 = [];
+    for (let i = 0; byAc.some((x) => x[i]); i++) for (const x of byAc) if (x[i]) fresh2.push(x[i]);
+    fresh2.sort((p, q) => p.lv - q.lv);
+    const want = [[due2, 0.4], [weak, 0.35], [fresh2.slice(0, Math.max(3, Math.ceil(n2 * 0.3))), 0.25], [known, 0.1]].filter((x) => x[0].length);
     if (!want.length) return [];
     const tw = want.reduce((p, x) => p + x[1], 0);
     const out = [];
@@ -20508,6 +20955,18 @@ a-ame|An American option may be used early. That makes sense only when what you 
   var openMis = () => mis().filter((x) => !x.done);
   var log = () => store.get("lab.log", []);
   var addLog = (r2) => store.set("lab.log", [...log(), r2].slice(-300));
+  function totals() {
+    const l = log();
+    const today = dayKey();
+    const days = new Set(l.map((x) => dayKey(x.t)));
+    let streak = 0;
+    for (let t = Date.now(); ; t -= DAY) {
+      if (days.has(dayKey(t))) streak++;
+      else if (streak || dayKey(t) !== today) break;
+      if (streak > 3e3) break;
+    }
+    return { today: l.filter((x) => dayKey(x.t) === today).reduce((p, x) => p + x.n, 0), week: l.filter((x) => Date.now() - x.t < 7 * DAY).reduce((p, x) => p + x.n, 0), all: l.reduce((p, x) => p + x.n, 0), streak, due: SK.filter((s) => isDue(s.id)).length };
+  }
   var qOpts = () => {
     const s = set();
     return { real: s.preset === "real", ...s.ace ? { ace: s.ace } : {}, ...s.f10 ? { f10: true } : {} };
@@ -20605,7 +21064,7 @@ a-ame|An American option may be used early. That makes sense only when what you 
     const same = pop && pop.el === el;
     close2();
     if (same) return;
-    pop = h("div.tm-pop", { role: "status" }, h("b", el.textContent), h("p", LL(t.d)));
+    pop = h("div.tm-pop", { role: "status" }, h("button.tm-x", { "aria-label": L("Close", "Kapat"), onclick: close2 }, "✕"), h("b", el.textContent), h("p", LL(t.d)));
     pop.el = el;
     document.body.append(pop);
     const r2 = el.getBoundingClientRect(), w = Math.min(320, innerWidth - 24);
@@ -20653,11 +21112,11 @@ a-ame|An American option may be used early. That makes sense only when what you 
   var MODES = { free: ["Unlimited", "Sınırsız"], guided: ["Guided", "Adım adım"], timed: ["Timed", "Süreli"], speed: ["Speed: 3 minutes", "Hız: 3 dakika"], accuracy: ["Accuracy: 3 lives", "İsabet: 3 can"], mental: ["Mental estimate ±5%", "Zihinden tahmin ±%5"], exact: ["Exact model value", "Tam model değeri"], reverse: ["Reverse", "Ters hesap"], formula: ["Formula recognition", "Formül tanıma"], adaptive: ["Adaptive", "Uyarlamalı"], mixed: ["Mixed", "Karışık"], challenge: ["Challenge", "Meydan okuma"], interview: ["Interview", "Mülakat"], review: ["Mistake review", "Hata tekrarı"], learn: ["Practice", "Alıştırma"], exam: ["Chapter test", "Bölüm sınavı"], ref: ["Reference questions", "Referans sorular"], variety: ["Different formats", "Farklı biçimler"], fast: ["Fast pick", "Hızlı seçim"], spot: ["Spot the error", "Hatayı bul"], duel: ["Which is larger?", "Hangisi büyük?"] };
   var FMODE = { variety: ["near", "gap", "bad", "trap", "cmp"], fast: ["near"], spot: ["bad", "trap", "gap"], duel: ["cmp"] };
   var seed = () => Math.random() * 2 ** 31 | 0;
-  var cur = null;
+  var cur2 = null;
   function formulaQ(id, sd) {
     const R = rng(sd), s = byId[id];
-    const near3 = SK.filter((x) => x.f && x.id !== id && x.f !== s.f);
-    const o = R.shuffle([s, ...R.sample(near3.filter((x) => x.ac === s.ac), 2), ...R.sample(near3.filter((x) => x.ac !== s.ac), 1)]);
+    const near4 = SK.filter((x) => x.f && x.id !== id && x.f !== s.f);
+    const o = R.shuffle([s, ...R.sample(near4.filter((x) => x.ac === s.ac), 2), ...R.sample(near4.filter((x) => x.ac !== s.ac), 1)]);
     const rev = R.chance(0.5);
     return { id, seed: sd, d: 1, q: rev ? ["Which topic does this formula belong to?", "Bu formül hangi konunun?"] : [`Which formula belongs to: ${s.n[0]}?`, `Hangi formül şuna ait: ${s.n[1]}?`], tx: rev ? ftex(s, S.lang === "tr") : null, opt: o.map((x) => rev ? x.n : { tex: x.f }), a: o.indexOf(s), s: [], tol: 0, e: [], why: s.i };
   }
@@ -20686,7 +21145,7 @@ a-ame|An American option may be used early. That makes sense only when what you 
       if (FMODE[s.mode]) s.ids = s.ids.filter((x) => can(x).some((f) => FMODE[s.mode].includes(f)));
       if (!s.ids.length) return toast(L("No suitable topic for this mode here.", "Burada bu moda uygun konu yok."));
     } else s.n = s.items.length;
-    cur = s;
+    cur2 = s;
     next(s);
     persist();
     if (location.hash === "#/lab/run") G4.render();
@@ -20722,15 +21181,15 @@ a-ame|An American option may be used early. That makes sense only when what you 
     return (d.length ? d : c)[Math.floor(Math.random() * (d.length || c.length))];
   };
   var persist = (k = 0) => {
-    if (cur && !cur.done) store.set("lab.run", { ...cur, i: cur.i + k, seen: Date.now() });
+    if (cur2 && !cur2.done) store.set("lab.run", { ...cur2, i: cur2.i + k, seen: Date.now() });
   };
   var saved = () => {
     const r2 = store.get("lab.run", null);
     return r2 && !r2.done && r2.res.length && (!r2.n || r2.i < r2.n) ? r2 : null;
   };
   var resume = () => {
-    cur = store.get("lab.run", null);
-    if (cur) G4.go("#/lab/run");
+    cur2 = store.get("lab.run", null);
+    if (cur2) G4.go("#/lab/run");
   };
   var discard = () => store.set("lab.run", null);
   function target2(q, mode2) {
@@ -20819,11 +21278,11 @@ a-ame|An American option may be used early. That makes sense only when what you 
     return h("div.lb-deep", fold2(L("Why is it so?", "Neden böyle?"), row2(null, k.i, k.f ? tex(ftex(k, S.lang === "tr"), true) : null), row2(L("In your head", "Zihinden"), k.m)), D7 ? fold2(L("Another way, and a check", "Başka yol ve sağlama"), row2(L("Another way", "Başka yol"), D7.o), row2(L("Check your answer", "Cevabını sına"), D7.c)) : null, tr2.length ? fold2(L("Traps in this question", "Bu sorudaki tuzaklar"), h("div.rows", { "data-nomath": "1" }, tr2.map(([v, t]) => h("div.rw" + (st2.y != null && Math.abs(st2.y - v) <= Math.max(q.tol, Math.abs(v) * 4e-3) ? ".hit" : ""), h("span", LL(t)), h("b", show2(q, v).split("  ")[0])))), h("p.sm3", LL(k.x))) : null, D7?.r.length ? fold2(L("Rules to know", "Bilinecek kurallar"), ruleList(D7.r)) : null);
   }
   function runner() {
-    const s = cur || store.get("lab.run", null);
+    const s = cur2 || store.get("lab.run", null);
     if (!s || !s.items) {
       return h("div.sw", h("p.st-empty", L("No open session.", "Açık oturum yok.")), h("a.pill", { href: "#/lab" }, L("Back to the lab", "Laboratuvara dön")));
     }
-    cur = s;
+    cur2 = s;
     const root2 = h("div.sw.lb-run");
     const set3 = set();
     const exam2 = s.mode === "interview" || s.mode === "exam";
@@ -20889,25 +21348,25 @@ a-ame|An American option may be used early. That makes sense only when what you 
     function draw3() {
       clear(root2);
       const it = s.items[s.i], k0 = byId[q.id];
-      const card = h("section.pc.lb-q");
-      put(root2, top(), h("div.lb-body", card));
-      put(card, chipL());
-      if (it.intro && k0 && !st2.done && !exam2) put(card, introBox(k0));
-      if (q.ctx) put(card, h("p.lb-ctx", qL(q.ctx)));
-      if (q.sub) put(card, h("p.lb-ex", qL(q.sub)));
-      if (q.lines) put(card, linesBox(q, st2.done));
-      if (q.ab) put(card, h("div.lb-ab", q.ab.map((x, i) => h("div", h("b", "AB"[i]), x.ctx ? h("p.lb-ctx", qL(x.ctx)) : null, h("p.lb-ex", qL(x.q)), viz(x, false)))));
-      put(card, h("h2.lb-qt", { "aria-live": "polite" }, qL(q.q)));
-      if (q.tx) put(card, tex(q.tx, true));
+      const card2 = h("section.pc.lb-q");
+      put(root2, top(), h("div.lb-body", card2));
+      put(card2, chipL());
+      if (it.intro && k0 && !st2.done && !exam2) put(card2, introBox(k0));
+      if (q.ctx) put(card2, h("p.lb-ctx", qL(q.ctx)));
+      if (q.sub) put(card2, h("p.lb-ex", qL(q.sub)));
+      if (q.lines) put(card2, linesBox(q, st2.done));
+      if (q.ab) put(card2, h("div.lb-ab", q.ab.map((x, i) => h("div", h("b", "AB"[i]), x.ctx ? h("p.lb-ctx", qL(x.ctx)) : null, h("p.lb-ex", qL(x.q)), viz(x, false)))));
+      put(card2, h("h2.lb-qt", { "aria-live": "polite" }, qL(q.q)));
+      if (q.tx) put(card2, tex(q.tx, true));
       const v = viz(q, st2.done && !exam2);
-      if (v) put(card, v);
-      if (st2.g != null && !st2.done) return guided(card);
-      if (q.opt) options(card);
-      else entry(card);
-      if (st2.done && !exam2) feedback(card);
-      else if (!st2.done) help(card);
+      if (v) put(card2, v);
+      if (st2.g != null && !st2.done) return guided(card2);
+      if (q.opt) options(card2);
+      else entry(card2);
+      if (st2.done && !exam2) feedback(card2);
+      else if (!st2.done) help(card2);
     }
-    function help(card) {
+    function help(card2) {
       const row2 = h("div.lb-help");
       const hs = exam2 || s.items[s.i].form ? [] : hints(q);
       if (hs.length) put(row2, h("button.txtb", { onclick: hint, disabled: st2.hint >= hs.length }, st2.hint ? st2.hint >= hs.length ? L("No more hints", "İpucu bitti") : L(`Next hint (${st2.hint}/${hs.length})`, `Sonraki ipucu (${st2.hint}/${hs.length})`) : L("Hint", "İpucu")));
@@ -20925,8 +21384,8 @@ a-ame|An American option may be used early. That makes sense only when what you 
       put(row2, h("button.txtb", { onclick: skip, title: "Esc" }, L("Skip", "Geç")));
       const box = h("div.lb-hints");
       hs.slice(0, st2.hint).forEach(([t, x]) => put(box, h("p", h("b", LL(t) + " "), LL(x))));
-      if (box.children.length) put(card, box);
-      put(card, row2);
+      if (box.children.length) put(card2, box);
+      put(card2, row2);
     }
     const hint = () => {
       st2.hint = Math.min(hints(q).length, st2.hint + 1);
@@ -20943,7 +21402,7 @@ a-ame|An American option may be used early. That makes sense only when what you 
       const rel2 = T3 ? t / Math.abs(T3) : 0;
       return t < 1e-6 || Number.isInteger(T3) && t < 0.01 ? L("Exact", "Tam değer") : rel2 > 3e-3 && Math.abs(T3) > 1e-9 ? L(`Within ${n(rel2 * 100, 1)}%`, `%${n(rel2 * 100, 1)} pay`) : `±${n(t, 4)}`;
     };
-    function entry(card) {
+    function entry(card2) {
       const touch2 = matchMedia("(pointer: coarse)").matches;
       inp2 = h("input.lb-in", { type: "text", autocomplete: "off", spellcheck: false, "aria-label": L("Your answer", "Cevabın"), placeholder: q.prob ? "0.00" : "0", disabled: !!st2.done });
       inp2.setAttribute("inputmode", touch2 ? "none" : "decimal");
@@ -20955,9 +21414,9 @@ a-ame|An American option may be used early. That makes sense only when what you 
         arm();
       });
       const unit2 = q.u === "%" ? "%" : q.u === "pt" ? L("points", "puan") : q.u || "";
-      put(card, h("div.lb-ans" + (st2.done && !exam2 ? st2.ok ? ".good" : ".bad" : ""), inp2, unit2 ? h("span.lb-u", unit2) : null, h("button.pbtn.pri2.lb-go", { onclick: () => st2.done ? advance() : submit() }, st2.done ? L("Next", "Sonraki") : L("Submit", "Gönder"))));
-      put(card, err, h("div.lb-tol", tolTxt()));
-      if (!st2.done) put(card, pad2());
+      put(card2, h("div.lb-ans" + (st2.done && !exam2 ? st2.ok ? ".good" : ".bad" : ""), inp2, unit2 ? h("span.lb-u", unit2) : null, h("button.pbtn.pri2.lb-go", { onclick: () => st2.done ? advance() : submit() }, st2.done ? L("Next", "Sonraki") : L("Submit", "Gönder"))));
+      put(card2, err, h("div.lb-tol", tolTxt()));
+      if (!st2.done) put(card2, pad2());
       if (!st2.done && !aiOpen()) setTimeout(() => inp2.isConnected && inp2.focus({ preventScroll: true }), 0);
     }
     function pad2() {
@@ -20994,13 +21453,13 @@ a-ame|An American option may be used early. That makes sense only when what you 
         if (alive() && !st2.done && inp2.value.trim() === t) submit();
       }, +w * 1e3);
     }
-    function options(card) {
+    function options(card2) {
       inp2 = null;
       const ks = q.keys ? [...q.keys] : null;
       const box = h("div.lb-opt" + (q.opt.length > 3 || q.opt.some((o) => o.tex) ? ".v" : ""), { role: "radiogroup" }, q.opt.map((o, i) => h("button" + (st2.sel === i ? ".sel" : "") + (st2.done && !exam2 ? i === q.a ? ".good" : i === st2.y ? ".bad" : "" : ""), { role: "radio", "aria-checked": String(st2.sel === i), disabled: !!st2.done, onclick: () => choose2(i) }, h("kbd", ks ? ks[i] : String(i + 1)), o.tex ? tex(o.tex) : h("span", qL(o)))));
-      put(card, box);
-      if (!set().autoOpt && !st2.done) put(card, h("button.pbtn.pri2", { onclick: () => submit() }, L("Submit", "Gönder")));
-      if (st2.done) put(card, h("button.pbtn.pri2.lb-go", { onclick: advance }, L("Next", "Sonraki")));
+      put(card2, box);
+      if (!set().autoOpt && !st2.done) put(card2, h("button.pbtn.pri2", { onclick: () => submit() }, L("Submit", "Gönder")));
+      if (st2.done) put(card2, h("button.pbtn.pri2.lb-go", { onclick: advance }, L("Next", "Sonraki")));
     }
     function choose2(i) {
       if (st2.done) return;
@@ -21083,18 +21542,18 @@ a-ame|An American option may be used early. That makes sense only when what you 
       ask();
     }
     function quit() {
-      s.res.length ? finish() : (discard(), cur = null, G4.go(s.back));
+      s.res.length ? finish() : (discard(), cur2 = null, G4.go(s.back));
     }
-    function guided(card) {
+    function guided(card2) {
       const k = st2.g;
-      put(card, steps(q, k));
+      put(card2, steps(q, k));
       if (k >= q.s.length) {
         st2.g = "x";
         settle(!st2.gw, q.a);
         return;
       }
       const [l, x, v] = q.s[k];
-      put(card, h("div.lb-gs", h("span", L(`Step ${k + 1} of ${q.s.length}`, `Adım ${k + 1} / ${q.s.length}`)), h("b", LL(l) + "?")));
+      put(card2, h("div.lb-gs", h("span", L(`Step ${k + 1} of ${q.s.length}`, `Adım ${k + 1} / ${q.s.length}`)), h("b", LL(l) + "?")));
       inp2 = h("input.lb-in", { type: "text", autocomplete: "off", "aria-label": LL(l) });
       inp2.setAttribute("inputmode", matchMedia("(pointer: coarse)").matches ? "none" : "decimal");
       const err = h("div.lb-err");
@@ -21122,7 +21581,7 @@ a-ame|An American option may be used early. That makes sense only when what you 
         }
       };
       st2.go = go2;
-      put(card, h("div.lb-ans", inp2, h("button.pbtn.pri2.lb-go", { onclick: go2 }, L("Check", "Kontrol et"))), err, pad22(go2));
+      put(card2, h("div.lb-ans", inp2, h("button.pbtn.pri2.lb-go", { onclick: go2 }, L("Check", "Kontrol et"))), err, pad22(go2));
       setTimeout(() => inp2.isConnected && inp2.focus({ preventScroll: true }), 0);
     }
     function pad22(go2) {
@@ -21136,7 +21595,7 @@ a-ame|An American option may be used early. That makes sense only when what you 
       b.replaceWith(c);
       return p;
     }
-    function feedback(card) {
+    function feedback(card2) {
       const T3 = target2(q, s.mode), k = byId[q.id];
       const fb = h("div.lb-fb");
       put(fb, h("div.lb-v" + (st2.ok ? ".good" : ".bad"), h("b", st2.ok ? L("Correct", "Doğru") : st2.y == null ? L("Time is up", "Süre doldu") : L("Not yet", "Henüz değil")), h("span", q.opt ? q.opt[q.a].tex ? tex(q.opt[q.a].tex) : L("Answer: ", "Cevap: ") + LL(q.opt[q.a]) : L("Answer: ", "Cevap: ") + show2(q, T3) + (q.fr ? ` = ${gcd(+q.fr[0], +q.fr[1]) > 1 ? q.fr[0] + "/" + q.fr[1] + " = " : ""}${+q.fr[0] / gcd(+q.fr[0], +q.fr[1])}/${+q.fr[1] / gcd(+q.fr[0], +q.fr[1])}` : "")), h("span.lb-m", n(s.res.at(-1).ms / 1e3, 1) + L(" s", " sn"))));
@@ -21155,7 +21614,7 @@ a-ame|An American option may be used early. That makes sense only when what you 
       const wy = s.smart && WHY[s.items[s.i].why];
       if (wy) put(fb, h("p.lb-k", L("Why this question: ", "Bu soru neden geldi: ") + LL(wy)));
       const it = s.items[s.i];
-      const again2 = (o) => () => start({ mode: "free", items: [o], back: s.back, name: s.name, ret: s.i + 1 < (s.n || Infinity) ? 1 : 0 });
+      const again3 = (o) => () => start({ mode: "free", items: [o], back: s.back, name: s.name, ret: s.i + 1 < (s.n || Infinity) ? 1 : 0 });
       const add2 = (o) => () => {
         s.items.splice(s.i + 1, 0, o);
         if (s.n) s.n++;
@@ -21185,7 +21644,7 @@ a-ame|An American option may be used early. That makes sense only when what you 
       if (more.length) put(acts, h("details.lb-more", h("summary", L("More", "Diğer")), h("div", more)));
       put(fb, acts, h("p.lb-k", L("Enter: next question", "Enter: sonraki soru")));
       gloss(fb);
-      put(card, fb);
+      put(card2, fb);
     }
     function finish() {
       stopT();
@@ -21309,9 +21768,9 @@ ${aiText(q, st2)}`);
       h("h1.rs-t", k ? a >= 0.9 ? L("Very accurate.", "Çok isabetli.") : a >= 0.7 ? L("Solid. A few points to fix.", "Sağlam. Birkaç nokta düzelecek.") : L("Good material to work on.", "Çalışacak iyi malzeme çıktı.") : L("Nothing answered.", "Cevaplanan soru yok.")),
       h("div.rs-c", { "data-nomath": "1" }, [[`${ok}/${k}`, L("Correct", "Doğru")], [k ? Math.round(a * 100) + "%" : "–", L("Accuracy", "İsabet")], [med2 != null ? n(med2, 1) + L(" s", " sn") : "–", L("Median time", "Medyan süre")]].map(([v, l]) => h("div", h("b", v), h("span", l)))),
       h("div.res-actions", h("button.txtb", { onclick: () => {
-        cur = null;
+        cur2 = null;
         G4.go(s.back && s.back !== "#/lab/run" ? s.back : "#/lab");
-      } }, L("Done", "Tamam")), wrong.length ? h("button.pill", { onclick: () => start({ mode: "review", items: wrong.map((y) => ({ ...y.it, mis: 1 })), back: s.back, name: L("Missed questions", "Kaçan sorular") }) }, L(`Repeat ${wrong.length} missed`, `Kaçan ${wrong.length} soruyu tekrarla`)) : null, nextBtn(s, a), h("button." + (s.topic || s.exam ? "pill" : "pbtn.pri2") + ".again", { onclick: () => again(s) }, L("Again", "Tekrar")))
+      } }, L("Done", "Tamam")), wrong.length ? h("button.pill", { onclick: () => start({ mode: "review", items: wrong.map((y) => ({ ...y.it, mis: 1 })), back: s.back, name: L("Missed questions", "Kaçan sorular") }) }, L(`Repeat ${wrong.length} missed`, `Kaçan ${wrong.length} soruyu tekrarla`)) : null, nextBtn(s, a), h("button." + (s.topic || s.exam ? "pill" : "pbtn.pri2") + ".again", { onclick: () => again2(s) }, L("Again", "Tekrar")))
     );
     if (Object.keys(by).length) put(w, h("section.pc", h("h2", L("By topic", "Konuya göre")), h("div.rows", Object.entries(by).filter(([id]) => byId[id]).map(([id, b]) => h("a.rw", { href: "#/lab/s/" + id }, h("span", LL(byId[id].n)), h("b", `${b.ok}/${b.n}`))))), Object.keys(et).length ? h("section.pc", h("h2", L("Kinds of error", "Hata türleri")), h("div.rows", Object.entries(et).sort((p, q) => q[1] - p[1]).map(([e, c]) => h("div.rw", h("span", LL(ET[e])), h("b", String(c)))))) : null);
     if (r2.length) put(w, h("section.pc", h("h2", L("Questions", "Sorular")), r2.map((x, i) => {
@@ -21334,7 +21793,7 @@ ${aiText(q, st2)}`);
     const t = nextAfter(s.topic);
     return a < 0.6 ? h("a.pbtn.pri2", { href: "#/lab/s/" + s.topic + "?step=2" }, L("See the example again", "Örneğe tekrar bak")) : t ? h("a.pbtn.pri2", { href: "#/lab/s/" + t }, L("Next topic: ", "Sıradaki konu: ") + LL(byId[t].n)) : h("a.pbtn.pri2", { href: "#/lab" }, L("Back to the path", "Yola dön"));
   }
-  function again(s) {
+  function again2(s) {
     const base3 = { mode: s.mode, name: s.name, back: s.back, lv: s.lv, per: s.per, total: s.total };
     if (s.topic) return start({ ...base3, topic: s.topic, ids: [s.topic], items: s.items.filter((x) => !x.again).slice(0, 6).map((x) => item(x.id, x.d, { ...x.guide ? { guide: 1 } : {}, ...x.fm ? { fm: x.fm } : {} })) });
     if (s.exam) return start({ ...base3, exam: s.exam, fixed: 1, ids: s.ids, items: s.items.map((x) => item(x.id, x.d)) });
@@ -21526,7 +21985,7 @@ ${aiText(q, st2)}`);
       const u = l.t === "S" || l.t === "F" ? S0 - l.K : legVal(l, S0, p, days, dv2).price - l.p;
       return s + l.n * m * u;
     }, 0);
-    const near3 = opt2.length ? Math.min(...opt2.map((l) => l.d)) : 0;
+    const near4 = opt2.length ? Math.min(...opt2.map((l) => l.d)) : 0;
     const multi = new Set(opt2.map((l) => l.d)).size > 1;
     const G0 = p.legs.reduce((s, l) => {
       const g2 = legVal(l, p.S, p);
@@ -21540,7 +21999,7 @@ ${aiText(q, st2)}`);
       const e = payoff(legs.map((l) => l[0] === "S" ? [l[0], l[1], l[2], l[3] * m] : l), m);
       ex = { roots: e.roots, max: e.max, min: e.min, fn: e.fn, flats: e.flats };
     } else {
-      const fn = (s) => val(Math.max(1e-6, s), near3);
+      const fn = (s) => val(Math.max(1e-6, s), near4);
       const lo = p.S * 0.2, hi = p.S * 3, roots = [];
       let mx2 = -Infinity, mn = Infinity;
       let a = lo, fa = fn(a);
@@ -21561,7 +22020,7 @@ ${aiText(q, st2)}`);
       }
       ex = { roots, max: mx2, min: mn, fn, est: true };
     }
-    return { val, near: near3, multi, G: G0, credit, ex };
+    return { val, near: near4, multi, G: G0, credit, ex };
   }
   var mkLeg = ([t, k, q, d], p) => {
     const l = { t, K: k * p.S / 100, n: q, d, v: 20, p: 0 };
@@ -21570,13 +22029,13 @@ ${aiText(q, st2)}`);
   };
   function position(qs = {}) {
     let p = store.get("lab.pos", null);
-    const fresh = (i) => {
+    const fresh2 = (i) => {
       const q = { S: 100, r: 0, q: 0, m: 100, legs: [], sc: { h: 0, u: 0, d: 0 } };
       q.legs = STRAT[i][2].map((x) => mkLeg(x, q));
       q.st = i;
       return q;
     };
-    if (!p || !p.legs) p = fresh(9);
+    if (!p || !p.legs) p = fresh2(9);
     p.sc = p.sc || { h: 0, u: 0, d: 0 };
     const w = h("div.sw");
     const L0 = h("section.pc"), R = h("div.rcol");
@@ -21616,9 +22075,9 @@ ${aiText(q, st2)}`);
       const inf = (v) => Number.isFinite(v) ? n(v, 2) : L("Unlimited", "Sınırsız");
       put(R, h("section.pc", ch, h("div.rows", { "data-nomath": "1" }, h("div.rw", h("span", c.credit >= 0 ? L("Net credit", "Net kredi") : L("Net debit", "Net maliyet")), h("b", n(Math.abs(c.credit), 2))), h("div.rw", h("span", c.multi ? L("Breakeven at near expiry (estimate)", "Yakın vadede başa baş (tahmin)") : L("Breakeven at expiry", "Vade sonu başa baş")), h("b", e.roots.length ? e.roots.map((x) => n(x, 3)).join(" · ") : L("none", "yok"))), h("div.rw", h("span", L("Maximum profit", "En yüksek kâr") + (e.est ? " ~" : "")), h("b", inf(e.max))), h("div.rw", h("span", L("Maximum loss", "En büyük zarar") + (e.est ? " ~" : "")), h("b", e.min === -Infinity ? L("Unlimited", "Sınırsız") : n(-e.min, 2)))), c.multi ? h("p.sm3", L("A calendar has no fixed breakeven: this one depends on the IV of the later leg staying the same.", "Calendar'ın sabit başa başı yoktur: bu değer, uzak bacağın IV'sinin aynı kalmasına bağlıdır.")) : null));
       put(R, h("section.pc", h("h2", L("Net Greeks", "Net Greek'ler")), h("div.cells.l4", { "data-nomath": "1" }, [["Delta", c.G.delta, 1], ["Gamma", c.G.gamma, 2], [L("Vega / pt", "Vega / puan"), c.G.vega, 1], [L("Theta / day", "Theta / gün"), c.G.theta, 1], ["Rho / 1%", c.G.rho, 1]].map(([t, v, k]) => h("div", h("span", t), h("b", n(v, k))))), h("p.sm3", L(`Hedge to delta neutral: ${c.G.delta > 0 ? "sell" : "buy"} ${n(Math.abs(c.G.delta), 0)} units.`, `Delta nötr için: ${n(Math.abs(c.G.delta), 0)} birim ${c.G.delta > 0 ? "sat" : "al"}.`))));
-      const parts = [c.G.delta * sc.h, 0.5 * c.G.gamma * sc.h ** 2, c.G.vega * sc.u, c.G.theta * sc.d];
+      const parts2 = [c.G.delta * sc.h, 0.5 * c.G.gamma * sc.h ** 2, c.G.vega * sc.u, c.G.theta * sc.d];
       const full = c.val(S1, sc.d, sc.u) - c.val(p.S);
-      const sm = parts.reduce((a, b) => a + b, 0);
+      const sm = parts2.reduce((a, b) => a + b, 0);
       const sl = (k, t, a, b, s, u) => {
         const v = h("b.mono", n(sc[k]) + u);
         const r2 = h("input.rng", { type: "range", min: a, max: b, step: s, "aria-label": t, oninput: (ev) => {
@@ -21630,7 +22089,7 @@ ${aiText(q, st2)}`);
         return h("div.fld", h("div.fl2.sbt", h("span", t), v), r2);
       };
       const lim = Math.max(1, +(p.S * 0.15).toPrecision(2));
-      put(R, h("section.pc", h("h2", L("Scenario", "Senaryo")), h("div.lb-sl", sl("h", L("Price change", "Fiyat değişimi"), -lim, lim, lim / 60, ""), sl("u", L("IV change", "IV değişimi"), -20, 20, 0.5, L(" pt", " puan")), sl("d", L("Days passed", "Geçen gün"), 0, Math.max(1, c.near || 1), 1, "")), h("div.rows", { "data-nomath": "1" }, [["Delta", parts[0]], ["Gamma", parts[1]], ["Vega", parts[2]], ["Theta", parts[3]], [L("Greek estimate", "Greek tahmini"), sm], [L("Full repricing", "Tam yeniden fiyatlama"), full], [L("Residual", "Kalan"), full - sm]].map(([t, v]) => h("div.rw", h("span", t), h("b" + (v > 5e-3 ? ".pos" : v < -5e-3 ? ".neg" : ""), n(v, 2)))))));
+      put(R, h("section.pc", h("h2", L("Scenario", "Senaryo")), h("div.lb-sl", sl("h", L("Price change", "Fiyat değişimi"), -lim, lim, lim / 60, ""), sl("u", L("IV change", "IV değişimi"), -20, 20, 0.5, L(" pt", " puan")), sl("d", L("Days passed", "Geçen gün"), 0, Math.max(1, c.near || 1), 1, "")), h("div.rows", { "data-nomath": "1" }, [["Delta", parts2[0]], ["Gamma", parts2[1]], ["Vega", parts2[2]], ["Theta", parts2[3]], [L("Greek estimate", "Greek tahmini"), sm], [L("Full repricing", "Tam yeniden fiyatlama"), full], [L("Residual", "Kalan"), full - sm]].map(([t, v]) => h("div.rw", h("span", t), h("b" + (v > 5e-3 ? ".pos" : v < -5e-3 ? ".neg" : ""), n(v, 2)))))));
       put(R, h("section.pc", h("h2", L("Questions from this position", "Bu pozisyondan sorular")), h("p.sm3", L("Breakeven, limits, net Greeks, hedge and scenario P&L with your numbers.", "Kendi sayılarınla başa baş, sınırlar, net Greek'ler, hedge ve senaryo K/Z'si.")), h("div.lb-acts", h("button.pbtn.pri2", { onclick: () => {
         const q = posQuestions(p, c);
         q.length ? start({ mode: "free", fixed: 1, items: q.map((x) => ({ q: x, id: x.id })), name: L("My position", "Pozisyonum"), back: "#/lab/position" }) : toast(L("Add a leg first.", "Önce bir bacak ekle."));
@@ -21649,7 +22108,7 @@ ${aiText(q, st2)}`);
       put(L0, h("label.lb-nf", h("span", L("Strategy", "Strateji")), h("select.inp", { onchange: (e) => {
         if (e.target.value === "") return;
         const keep = { S: p.S, r: p.r, q: p.q, m: p.m };
-        p = { ...fresh(+e.target.value), ...keep };
+        p = { ...fresh2(+e.target.value), ...keep };
         p.legs = STRAT[+e.target.value][2].map((x) => mkLeg(x, p));
         draw3();
       } }, h("option", { value: "" }, L("Choose…", "Seç…")), STRAT.map(([a, b], i) => h("option", { value: i, selected: i === p.st }, L(a, b))))), h("div.lb-g2", num3(p, "S", "Spot", on, { min: 0 }), num3(p, "m", L("Multiplier", "Çarpan"), on), num3(p, "r", L("Interest %", "Faiz %"), on), num3(p, "q", L("Dividend %", "Temettü %"), on)));
@@ -21733,11 +22192,11 @@ ${aiText(q, st2)}`);
       }
       return p;
     };
-    const run = (p, every) => hedgeRun({ S: o.S, K: o.S, T: o.d / 252, iv: o.iv / 100, n: o.n, side: o.side, every, costBp: o.cost, path: p, dt });
+    const run2 = (p, every) => hedgeRun({ S: o.S, K: o.S, T: o.d / 252, iv: o.iv / 100, n: o.n, side: o.side, every, costBp: o.cost, path: p, dt });
     const FR = [[1, ["4× a day", "Günde 4 kez"]], [4, ["Daily", "Günlük"]], [8, ["Every 2 days", "2 günde bir"]], [20, ["Weekly", "Haftalık"]], [1e9, ["Once at the start", "Yalnız başta"]]];
     const cmp = () => {
       const p = path2();
-      const rs = FR.map(([k, t]) => [t, run(p, k)]);
+      const rs = FR.map(([k, t]) => [t, run2(p, k)]);
       const gam = bsm(o.S, o.S, o.d / 252, o.iv / 100);
       const day = p.filter((_, i) => i % PER === 0);
       put(out, h("section.pc", h("h2", L("One path, five hedging habits", "Tek yol, beş hedge alışkanlığı")), curves([{ pts: day.map((s, i) => [i, s]) }], { zero: false, h: 170, cap: L("Price by trading day", "İş gününe göre fiyat") }), tbl([L("Rebalance", "Dengeleme"), L("Trades", "İşlem"), L("Costs", "Maliyet"), L("P&L", "K/Z")], rs.map(([t, r2]) => [LL(t), String(r2.trades), n(r2.costs, 1), h("b" + (r2.pnl >= 0 ? ".pos" : ".neg"), n(r2.pnl, 1))])), curves([{ pts: rs[1][1].rows.filter((_, i) => i % PER === 0).map((r2, i) => [i, r2.pnl]) }], { h: 170, cap: L("Running P&L, daily hedge", "Birikimli K/Z, günlük hedge") }), h("div.rows", { "data-nomath": "1" }, h("div.rw", h("span", L("Realised volatility on this path (daily closes)", "Bu yolda gerçekleşen oynaklık (günlük kapanış)")), h("b", n(100 * realized(day, 252), 1) + "%")), h("div.rw", h("span", L("Implied when opened", "Açılıştaki örtük")), h("b", o.iv + "%")), h("div.rw", h("span", L("Daily move that pays one day of theta at the start", "Başlangıçta bir günlük thetayı karşılayan hareket")), h("b", n(Math.sqrt(-2 * gam.thetaY / 252 / gam.gamma), 2) + L(" points", " puan"))), h("div.rw", h("span", L("First-order expectation: vega × (realised − implied)", "Birinci derece beklenti: vega × (gerçekleşen − örtük)")), h("b", n(o.side * o.n * gam.vega * (100 * realized(day, 252) - o.iv), 1)))), h("p.sm3", L("More trades track the option more closely but pay more costs. The P&L also depends on where the price was when it moved: gamma is largest near the strike.", "Sık işlem opsiyonu daha yakından izler ama daha çok maliyet öder. K/Z, fiyatın hareket ederken nerede olduğuna da bağlıdır: gamma kullanım yakınında en büyüktür."))));
@@ -21752,11 +22211,11 @@ ${aiText(q, st2)}`);
       });
       const nm3 = [L("The path", "Yolun kendisi"), L("Straight line", "Düz çizgi"), L("Same ending, wilder", "Aynı son, daha dalgalı")];
       const ps = [a, b, wob];
-      put(out, h("section.pc", h("h2", L("Same start, same end", "Aynı başlangıç, aynı son")), curves(ps.map((p, i) => ({ pts: p.filter((_, j) => j % PER === 0).map((s, j) => [j, s]), cls: ["pl", "nw", "n3"][i] })), { zero: false, cap: L("All three end at ", "Üçü de şurada biter: ") + n(a[N], 2) }), tbl(["", L("Realised", "Gerçekleşen"), L("Unhedged P&L", "Hedge'siz K/Z"), L("Daily hedge P&L", "Günlük hedge K/Z")], ps.map((p, i) => [nm3[i], n(100 * realized(p.filter((_, j) => j % PER === 0), 252), 1) + "%", n(o.side * o.n * (Math.abs(0) + Math.max(0, p[N] - o.S) - bsm(o.S, o.S, o.d / 252, o.iv / 100).price), 1), n(run(p, PER).pnl, 1)])), h("p.sm3", L("The unhedged result only sees the end. The hedged one is paid for every bend on the way.", "Hedge'siz sonuç yalnız sonu görür. Hedge'li olan, yoldaki her kıvrım için para alır."))));
+      put(out, h("section.pc", h("h2", L("Same start, same end", "Aynı başlangıç, aynı son")), curves(ps.map((p, i) => ({ pts: p.filter((_, j) => j % PER === 0).map((s, j) => [j, s]), cls: ["pl", "nw", "n3"][i] })), { zero: false, cap: L("All three end at ", "Üçü de şurada biter: ") + n(a[N], 2) }), tbl(["", L("Realised", "Gerçekleşen"), L("Unhedged P&L", "Hedge'siz K/Z"), L("Daily hedge P&L", "Günlük hedge K/Z")], ps.map((p, i) => [nm3[i], n(100 * realized(p.filter((_, j) => j % PER === 0), 252), 1) + "%", n(o.side * o.n * (Math.abs(0) + Math.max(0, p[N] - o.S) - bsm(o.S, o.S, o.d / 252, o.iv / 100).price), 1), n(run2(p, PER).pnl, 1)])), h("p.sm3", L("The unhedged result only sees the end. The hedged one is paid for every bend on the way.", "Hedge'siz sonuç yalnız sonu görür. Hedge'li olan, yoldaki her kıvrım için para alır."))));
     };
     const many = () => {
       const res = [];
-      for (let i = 0; i < 300; i++) res.push(run(path2(o, o.seed * 1e3 + i), PER).pnl);
+      for (let i = 0; i < 300; i++) res.push(run2(path2(o, o.seed * 1e3 + i), PER).pnl);
       const m = mean(res), sd = Math.sqrt(varP(res));
       const lo = Math.min(...res), hi = Math.max(...res), B2 = 24, c = Array(B2).fill(0);
       for (const x of res) c[Math.min(B2 - 1, Math.floor((x - lo) / (hi - lo || 1) * B2))]++;
@@ -21867,7 +22326,7 @@ ${aiText(q, st2)}`);
         for (const c of h2) p.splice(p.findIndex((x) => x.r === c.r && x.s === c.s), 1);
         return p;
       })();
-      const cur2 = h2.at(-1), hi = count(pool, (x) => x.v > cur2.v), lo = count(pool, (x) => x.v < cur2.v), eq = pool.length - hi - lo;
+      const cur3 = h2.at(-1), hi = count(pool, (x) => x.v > cur3.v), lo = count(pool, (x) => x.v < cur3.v), eq = pool.length - hi - lo;
       const seen2 = P(`Open: ${h2.map(nm3).join(" ")}.`, `Açık: ${h2.map(nm3).join(" ")}.`);
       const q = (id, a, t, st2, x = {}) => out.push({ id, seed: i, d: 2, ctx: rule, q: P(`${seen2[0]} ${t[0]}`, `${seen2[1]} ${t[1]}`), a, s: st2, e: [], tol: 0.011, ...x });
       if (k === "sum") q("c-sum", s, P("Total?", "Toplam?"), [[P("Total", "Toplam"), h2.map((x) => n(x.v)).join(" + "), s]]);
@@ -21875,10 +22334,10 @@ ${aiText(q, st2)}`);
       else if (k === "fair") q("c-fair", s + o.hid * mu, P(`${o.hid} more hidden. Fair value of the total?`, `${o.hid} kart daha kapalı. Toplamın adil değeri?`), [[P("Average", "Ortalama"), `${n(L0)} / ${M4}`, mu], [P("Fair value", "Adil değer"), `${n(s)} + ${o.hid} × ${n(mu)}`, s + o.hid * mu]], { tol: 0.021 });
       else if (k === "ev") {
         const l = lo + (o.tie === "lose" ? eq : 0), w = hi + (o.tie === "win" ? eq : 0);
-        q("c-hlev", (w - l) / M4, P(`You bet the next card is higher than ${nm3(cur2)}: ±1, a tie ${{ back: "is refunded", lose: "loses", win: "wins" }[o.tie]}. Expected result?`, `Sıradaki kart ${nm3(cur2)} kartından büyük dedin: ±1, eşitlikte ${{ back: "iade", lose: "kaybedersin", win: "kazanırsın" }[o.tie]}. Beklenen sonuç?`), [[P("Winning cards", "Kazandıran kart"), n(w), w], [P("Losing cards", "Kaybettiren kart"), n(l), l], [P("Expected value", "Beklenen değer"), `(${w} − ${l}) / ${M4}`, (w - l) / M4]], { tol: 11e-4 });
+        q("c-hlev", (w - l) / M4, P(`You bet the next card is higher than ${nm3(cur3)}: ±1, a tie ${{ back: "is refunded", lose: "loses", win: "wins" }[o.tie]}. Expected result?`, `Sıradaki kart ${nm3(cur3)} kartından büyük dedin: ±1, eşitlikte ${{ back: "iade", lose: "kaybedersin", win: "kazanırsın" }[o.tie]}. Beklenen sonuç?`), [[P("Winning cards", "Kazandıran kart"), n(w), w], [P("Losing cards", "Kaybettiren kart"), n(l), l], [P("Expected value", "Beklenen değer"), `(${w} − ${l}) / ${M4}`, (w - l) / M4]], { tol: 11e-4 });
       } else {
         const c = k === "hi" ? hi : lo;
-        q("c-hilo", c / M4, P(`Probability that the next card is ${k === "hi" ? "higher" : "lower"} than ${nm3(cur2)}?`, `Sıradaki kartın ${nm3(cur2)} kartından ${k === "hi" ? "büyük" : "küçük"} olma olasılığı?`), [[P("Cards that fit", "Uygun kart"), n(c), c], [P("Cards that can come", "Gelebilecek kart"), n(M4), M4], [P("Probability", "Olasılık"), `${c}/${M4}`, c / M4]], { prob: true, tol: 6e-4, fr: [c, M4] });
+        q("c-hilo", c / M4, P(`Probability that the next card is ${k === "hi" ? "higher" : "lower"} than ${nm3(cur3)}?`, `Sıradaki kartın ${nm3(cur3)} kartından ${k === "hi" ? "büyük" : "küçük"} olma olasılığı?`), [[P("Cards that fit", "Uygun kart"), n(c), c], [P("Cards that can come", "Gelebilecek kart"), n(M4), M4], [P("Probability", "Olasılık"), `${c}/${M4}`, c / M4]], { prob: true, tol: 6e-4, fr: [c, M4] });
       }
     }
     return out;
@@ -21960,7 +22419,7 @@ ${aiText(q, st2)}`);
       const o = [...d.slice(0, 20), ...nw];
       return o.length ? o : p.slice().sort(() => Math.random() - 0.5).slice(0, 15);
     };
-    const run = (mode2, p) => () => {
+    const run2 = (mode2, p) => () => {
       clear(w);
       drill(w, deck2(p()), mode2);
     };
@@ -21979,8 +22438,8 @@ ${aiText(q, st2)}`);
         dr();
       } }, LL(t))));
       clear(acts);
-      if (tab === "rules") put(acts, h("button.pbtn.pri2", { onclick: run("test", pool) }, L("Test me", "Beni sına")), h("button.pbtn", { onclick: run("card", pool) }, L("Cards", "Kartlar")), hb);
-      else if (tab === "form") put(acts, h("button.pbtn.pri2", { onclick: run("card", forms) }, L("Formula cards", "Formül kartları")), h("a.txtb", { href: "#/lab/position?s=1" }, L("Strategies", "Stratejiler")));
+      if (tab === "rules") put(acts, h("button.pbtn.pri2", { onclick: run2("test", pool) }, L("Test me", "Beni sına")), h("button.pbtn", { onclick: run2("card", pool) }, L("Cards", "Kartlar")), hb);
+      else if (tab === "form") put(acts, h("button.pbtn.pri2", { onclick: run2("card", forms) }, L("Formula cards", "Formül kartları")), h("a.txtb", { href: "#/lab/position?s=1" }, L("Strategies", "Stratejiler")));
     };
     const dc = () => {
       clear(chips);
@@ -22014,7 +22473,7 @@ ${aiText(q, st2)}`);
     dt();
     dc();
     dr();
-    G6.setLobby({ start: run("test", pool), practice: null });
+    G6.setLobby({ start: run2("test", pool), practice: null });
     return w;
   }
   var cap = (t) => t[0].toLocaleUpperCase(S.lang) + t.slice(1);
@@ -22027,9 +22486,9 @@ ${aiText(q, st2)}`);
     const mk4 = () => {
       const x = deck2[i];
       const same = RULES.filter((y) => y.k !== x.k && LL(y.b) !== LL(x.b));
-      const near3 = same.filter((y) => y.ac === x.ac);
+      const near4 = same.filter((y) => y.ac === x.ac);
       const kind = (t) => (/\d/.test(t) ? 1 : 0) + (/[=×√²+]/.test(t) ? 2 : 0);
-      const src = [...near3.filter((y) => kind(LL(y.b)) === kind(LL(x.b))).sort(() => Math.random() - 0.5), ...near3.sort(() => Math.random() - 0.5), ...same.sort(() => Math.random() - 0.5)];
+      const src = [...near4.filter((y) => kind(LL(y.b)) === kind(LL(x.b))).sort(() => Math.random() - 0.5), ...near4.sort(() => Math.random() - 0.5), ...same.sort(() => Math.random() - 0.5)];
       const o = [LL(x.b)];
       for (const y of src) {
         if (o.length >= 4) break;
@@ -22052,18 +22511,18 @@ ${aiText(q, st2)}`);
       }
       const x = deck2[i];
       const top = h("div.lb-top", h("button.txtb", { onclick: () => G6.render() }, "✕ " + L("Finish", "Bitir")), h("div.lb-prog", h("i", { style: { width: 100 * i / deck2.length + "%" } })), h("span.lb-m", `${i + 1} / ${deck2.length}`));
-      const card = h("section.pc.lb-q", h("div.lb-tag", h("span", LL(byId[x.id].n))), h("h2.lb-qt", LL(x.f)));
+      const card2 = h("section.pc.lb-q", h("div.lb-tag", h("span", LL(byId[x.id].n))), h("h2.lb-qt", LL(x.f)));
       if (mode2 === "test") {
         const right = LL(x.b);
-        put(card, h("div.lb-opt.v", opts.map((t, j) => h("button" + (pick3 >= 0 ? t === right ? ".good" : j === pick3 ? ".bad" : "" : ""), { disabled: pick3 >= 0, onclick: () => choose2(j) }, h("kbd", String(j + 1)), h("span", t)))));
-        if (pick3 >= 0) put(card, h("p.lb-w", LL(byId[x.id].m)), h("div.lb-acts", h("button.pbtn.pri2.lb-go", { onclick: next2 }, L("Next", "Sonraki")), h("a.txtb", { href: "#/lab/s/" + x.id }, L("Lesson", "Ders"))));
+        put(card2, h("div.lb-opt.v", opts.map((t, j) => h("button" + (pick3 >= 0 ? t === right ? ".good" : j === pick3 ? ".bad" : "" : ""), { disabled: pick3 >= 0, onclick: () => choose2(j) }, h("kbd", String(j + 1)), h("span", t)))));
+        if (pick3 >= 0) put(card2, h("p.lb-w", LL(byId[x.id].m)), h("div.lb-acts", h("button.pbtn.pri2.lb-go", { onclick: next2 }, L("Next", "Sonraki")), h("a.txtb", { href: "#/lab/s/" + x.id }, L("Lesson", "Ders"))));
       } else {
-        put(card, back2 ? [x.tex ? tex(ftex(byId[x.id], S.lang === "tr"), true) : h("p.lb-rb", LL(x.b)), h("p.dimc", LL(byId[x.id].m)), h("div.lb-acts.eq", [[L("Again", "Tekrar"), 0], [L("Hard", "Zor"), 1], [L("Good", "İyi"), 2], [L("Easy", "Kolay"), 3]].map(([t, g2]) => h("button.pbtn", { onclick: () => mark(g2) }, `${g2 + 1} ${t}`)))] : h("button.pbtn.pri2", { onclick: () => {
+        put(card2, back2 ? [x.tex ? tex(ftex(byId[x.id], S.lang === "tr"), true) : h("p.lb-rb", LL(x.b)), h("p.dimc", LL(byId[x.id].m)), h("div.lb-acts.eq", [[L("Again", "Tekrar"), 0], [L("Hard", "Zor"), 1], [L("Good", "İyi"), 2], [L("Easy", "Kolay"), 3]].map(([t, g2]) => h("button.pbtn", { onclick: () => mark(g2) }, `${g2 + 1} ${t}`)))] : h("button.pbtn.pri2", { onclick: () => {
           back2 = true;
           dr();
         } }, L("Turn", "Çevir")));
       }
-      put(box, top, card);
+      put(box, top, card2);
     };
     const mark = (g2) => {
       rate2(deck2[i].k, g2);
@@ -22123,7 +22582,7 @@ ${aiText(q, st2)}`);
     dr();
     return el;
   };
-  var bar = (v) => h("span.lb-bar", { title: pc(v) }, h("i", { style: { width: Math.round(v * 100) + "%" } }));
+  var bar2 = (v) => h("span.lb-bar", { title: pc(v) }, h("i", { style: { width: Math.round(v * 100) + "%" } }));
   var minToN = (m) => Math.max(6, Math.round(m * 60 / 34));
   var LV = [["auto", ["Auto", "Otomatik"]], ["1", ["Easy", "Kolay"]], ["2", ["Medium", "Orta"]], ["3", ["Hard", "Zor"]]];
   function startPlan(min, acs) {
@@ -22236,7 +22695,7 @@ ${aiText(q, st2)}`);
       return w;
     }
     const ins = insight(CHAP.map((c) => [c.id, c.n, idsOf(c)]));
-    if (ins.g.length) put(w, h("section.pc", h("h2", L("Adjusted to you", "Sana göre ayar")), h("p.dimc", L("Expected share of right answers on a medium question, from your own answers. The daily plan aims at about 78% and moves with your last seven answers.", "Orta zorlukta bir soruda beklenen doğru oranı, kendi cevaplarından. Günlük plan yaklaşık %78'i hedefler ve son yedi cevabına göre oynar.")), h("div.rows", { "data-nomath": "1" }, ins.g.map((x) => h("a.rw", { href: "#/lab/c/" + x.id }, h("span", LL(x.nm)), bar(x.p), h("b", pc(x.p))))), ins.err ? h("p.lb-p", L(`Your most frequent slip: ${LL(ET[ins.err.k]).toLowerCase()} (${pc(ins.err.share)} of classified errors).`, `En sık kaymanın türü: ${LL(ET[ins.err.k]).toLowerCase()} (sınıflanan hataların ${pc(ins.err.share)}'i).`)) : null, ins.hints != null && ins.hints > 0.35 ? h("p.lb-p", L("You solve many questions with hints. The plan keeps those topics easier for now.", "Birçok soruyu ipucuyla çözüyorsun. Plan bu konuları şimdilik daha kolay tutar.")) : null));
+    if (ins.g.length) put(w, h("section.pc", h("h2", L("Adjusted to you", "Sana göre ayar")), h("p.dimc", L("Expected share of right answers on a medium question, from your own answers. The daily plan aims at about 78% and moves with your last seven answers.", "Orta zorlukta bir soruda beklenen doğru oranı, kendi cevaplarından. Günlük plan yaklaşık %78'i hedefler ve son yedi cevabına göre oynar.")), h("div.rows", { "data-nomath": "1" }, ins.g.map((x) => h("a.rw", { href: "#/lab/c/" + x.id }, h("span", LL(x.nm)), bar2(x.p), h("b", pc(x.p))))), ins.err ? h("p.lb-p", L(`Your most frequent slip: ${LL(ET[ins.err.k]).toLowerCase()} (${pc(ins.err.share)} of classified errors).`, `En sık kaymanın türü: ${LL(ET[ins.err.k]).toLowerCase()} (sınıflanan hataların ${pc(ins.err.share)}'i).`)) : null, ins.hints != null && ins.hints > 0.35 ? h("p.lb-p", L("You solve many questions with hints. The plan keeps those topics easier for now.", "Birçok soruyu ipucuyla çözüyorsun. Plan bu konuları şimdilik daha kolay tutar.")) : null));
     const days = {};
     for (const x of l) {
       const k = dayKey(x.t);
@@ -22713,9 +23172,9 @@ ${aiText(q, st2)}`);
   var pnl = (m) => () => frame({ h: 3, u: 0, d: 0 }, [["h", P("Price change", "Fiyat değişimi"), -12, 12, 0.5], ["u", P("IV change, points", "IV değişimi, puan"), -8, 8, 1], ["d", P("Days passed", "Geçen gün"), 0, 20, 1]], (o) => {
     const f = (s, v, d) => bsm(s, 100, (60 - d) / 365, v / 100), g2 = f(100, 20, 0), hd3 = m === "hedge" ? 1 : 0;
     const pt2 = (s) => f(s, 20 + o.u, o.d).price - g2.price - hd3 * g2.delta * (s - 100);
-    const parts = [hd3 ? 0 : g2.delta * o.h, 0.5 * g2.gamma * o.h ** 2, g2.vega * o.u, g2.theta * o.d];
+    const parts2 = [hd3 ? 0 : g2.delta * o.h, 0.5 * g2.gamma * o.h ** 2, g2.vega * o.u, g2.theta * o.d];
     const tot = pt2(100 + o.h);
-    return [curves([{ pts: Array.from({ length: 97 }, (_, i) => [88 + i / 4, pt2(88 + i / 4)]) }], { mark: 100 + o.h, h: 200, cap: hd3 ? L("Result of one ATM call hedged with stock, by price.", "Hisseyle hedge edilmiş bir ATM call'un fiyata göre sonucu.") : L("Result of one ATM call, by price.", "Bir ATM call'un fiyata göre sonucu.") }), h("div.lb-big.fg-f.fg-4", [["Delta", parts[0]], ["Gamma", parts[1]], ["Vega", parts[2]], ["Theta", parts[3]]].map(([t, v]) => h("div", h("span", t), h("b" + (v > 4e-3 ? ".pos" : v < -4e-3 ? ".neg" : ""), sg(v, 2))))), h("p.sm3", L(`Sum of the four: ${sg(parts.reduce((a, b) => a + b, 0), 2)}. Full repricing: ${sg(tot, 2)}.`, `Dördünün toplamı: ${sg(parts.reduce((a, b) => a + b, 0), 2)}. Tam yeniden fiyatlama: ${sg(tot, 2)}.`))];
+    return [curves([{ pts: Array.from({ length: 97 }, (_, i) => [88 + i / 4, pt2(88 + i / 4)]) }], { mark: 100 + o.h, h: 200, cap: hd3 ? L("Result of one ATM call hedged with stock, by price.", "Hisseyle hedge edilmiş bir ATM call'un fiyata göre sonucu.") : L("Result of one ATM call, by price.", "Bir ATM call'un fiyata göre sonucu.") }), h("div.lb-big.fg-f.fg-4", [["Delta", parts2[0]], ["Gamma", parts2[1]], ["Vega", parts2[2]], ["Theta", parts2[3]]].map(([t, v]) => h("div", h("span", t), h("b" + (v > 4e-3 ? ".pos" : v < -4e-3 ? ".neg" : ""), sg(v, 2))))), h("p.sm3", L(`Sum of the four: ${sg(parts2.reduce((a, b) => a + b, 0), 2)}. Full repricing: ${sg(tot, 2)}.`, `Dördünün toplamı: ${sg(parts2.reduce((a, b) => a + b, 0), 2)}. Tam yeniden fiyatlama: ${sg(tot, 2)}.`))];
   });
   var fwd = (fx4) => () => frame(fx4 ? { S: 40, r: 40, q: 5, T: 1 } : { S: 100, r: 10, q: 2, T: 1 }, [["r", fx4 ? P("Domestic interest (TRY)", "Yerli faiz (TRY)") : P("Interest", "Faiz"), 0, 60, 1, "%"], ["q", fx4 ? P("Foreign interest (USD)", "Yabancı faiz (USD)") : P("Dividend yield", "Temettü verimi"), 0, 15, 0.5, "%"], ["T", P("Years", "Yıl"), 0.1, 2, 0.1]], (o) => {
     const f = (t) => o.S * Math.exp((o.r - o.q) / 100 * t);
@@ -22817,6 +23276,7 @@ ${aiText(q, st2)}`);
   set2(norm2, "p-nor f-nor");
   set2(edge, "e-edge e-dec k-cmm");
   set2(kelly, "e-kel k-dkl");
+  var hasFig = (id) => !!M3[id];
   var fig = (id) => M3[id] ? M3[id]() : null;
 
   // src/lab/learn.js
@@ -22825,7 +23285,7 @@ ${aiText(q, st2)}`);
     G9 = x;
   };
   var pct = (x) => (S.lang === "tr" ? "%" : "") + Math.round(x * 100) + (S.lang === "tr" ? "" : "%");
-  var bar2 = (v) => h("span.lb-bar", h("i", { style: { width: Math.round(v * 100) + "%" } }));
+  var bar3 = (v) => h("span.lb-bar", h("i", { style: { width: Math.round(v * 100) + "%" } }));
   var crumb = (href, t) => h("a.crumb", { href }, "← " + t);
   var hd2 = (t, d, c, r2) => h("header.ph", h("div.ph-l", c, h("h1.st-h1", t), d ? h("p.st-lead", d) : null), r2 ? h("div.ph-r", r2) : null);
   var DOT = { new: ["Not started", "Başlanmadı"], work: ["In progress", "Çalışılıyor"], ok: ["Solid", "Oturdu"] };
@@ -22867,15 +23327,15 @@ ${aiText(q, st2)}`);
     const t = st2 && !st2.exam ? byId[st2.id] : null;
     const l = st2 ? idsOf(st2.c) : [];
     const p = st2 ? chProg(st2.c, a) : null;
-    put(w, h("section.pc.pt-now", st2 ? [h("span.pt-k", `${L("Chapter", "Bölüm")} ${num2(st2.c)} · ${LL(st2.c.n)}`), h("h2", st2.exam ? L("Chapter test", "Bölüm sınavı") : LL(t.n)), h("p.pd", st2.exam ? L("You have finished the topics. Twelve questions show whether they stick.", "Konuları bitirdin. On iki soru, oturup oturmadığını gösterir.") : firstSen(LL(t.i))), h("div.pt-p", bar2(p.p), h("span", L(`${p.ok} of ${p.n} topics solid`, `${p.n} konunun ${p.ok} tanesi oturdu`)))] : [h("h2", L("You have finished the path.", "Yolu bitirdin.")), h("p.pd", L("Daily practice keeps it fresh.", "Günlük çalışma bilgiyi taze tutar."))], h("div.lb-acts", h("button.pbtn.pri2", { id: "lab-start", onclick: goNext(st2) }, !st2 ? L("Daily practice", "Günlük çalışma") : begun ? L("Continue", "Devam et") : L("Start", "Başla")), rs ? h("button.txtb", { onclick: resume }, L(`Unfinished: ${rs.name || LL(MODES[rs.mode])} (${rs.i}${rs.n ? "/" + rs.n : ""})`, `Yarım kalan: ${rs.name || LL(MODES[rs.mode])} (${rs.i}${rs.n ? "/" + rs.n : ""})`)) : null, rs ? h("button.txtb", { onclick: () => {
+    put(w, h("section.pc.pt-now", st2 ? [h("span.pt-k", `${L("Chapter", "Bölüm")} ${num2(st2.c)} · ${LL(st2.c.n)}`), h("h2", st2.exam ? L("Chapter test", "Bölüm sınavı") : LL(t.n)), h("p.pd", st2.exam ? L("You have finished the topics. Twelve questions show whether they stick.", "Konuları bitirdin. On iki soru, oturup oturmadığını gösterir.") : firstSen(LL(t.i))), h("div.pt-p", bar3(p.p), h("span", L(`${p.ok} of ${p.n} topics solid`, `${p.n} konunun ${p.ok} tanesi oturdu`)))] : [h("h2", L("You have finished the path.", "Yolu bitirdin.")), h("p.pd", L("Daily practice keeps it fresh.", "Günlük çalışma bilgiyi taze tutar."))], h("div.lb-acts", h("button.pbtn.pri2", { id: "lab-start", onclick: goNext(st2) }, !st2 ? L("Daily practice", "Günlük çalışma") : begun ? L("Continue", "Devam et") : L("Start", "Başla")), rs ? h("button.txtb", { onclick: resume }, L(`Unfinished: ${rs.name || LL(MODES[rs.mode])} (${rs.i}${rs.n ? "/" + rs.n : ""})`, `Yarım kalan: ${rs.name || LL(MODES[rs.mode])} (${rs.i}${rs.n ? "/" + rs.n : ""})`)) : null, rs ? h("button.txtb", { onclick: () => {
       discard();
       G9.render();
     } }, L("Discard", "Sil")) : null)));
     if (d || m || rc) put(w, h("section.pc.pt-rv", h("div", h("h2", L("Review for today", "Bugünün tekrarı")), h("p.pd", [d ? L(`${d} topics`, `${d} konu`) : null, m ? L(`${m} mistakes`, `${m} hata`) : null, rc ? L(`${rc} rules`, `${rc} kural`) : null].filter(Boolean).join(" · "))), h("div.lb-acts", d || m ? h("button.pbtn", { onclick: review }, L("Review", "Tekrar et")) : null, rc ? h("a.txtb", { href: "#/lab/rules" }, L("Rules", "Kurallar")) : null)));
     put(w, h("section.st-sec", h("h2", L("Chapters", "Bölümler")), h("div.pt-l", CHAP.map((c, i) => {
       const q = chProg(c, a);
-      const cur2 = st2 && st2.c === c;
-      return h("a.pt-c" + (cur2 ? ".cur" : "") + (q.done ? ".done" : ""), { href: "#/lab/c/" + c.id, "aria-current": cur2 ? "step" : null }, h("i", q.done ? "✓" : String(i + 1)), h("span", h("b", LL(c.n)), h("small", LL(c.g))), h("em", q.seen ? pct(q.p) : ""));
+      const cur3 = st2 && st2.c === c;
+      return h("a.pt-c" + (cur3 ? ".cur" : "") + (q.done ? ".done" : ""), { href: "#/lab/c/" + c.id, "aria-current": cur3 ? "step" : null }, h("i", q.done ? "✓" : String(i + 1)), h("span", h("b", LL(c.n)), h("small", LL(c.g))), h("em", q.seen ? pct(q.p) : ""));
     }))));
     G9.setLobby({ start: goNext(st2), practice: null });
     return w;
@@ -22890,7 +23350,7 @@ ${aiText(q, st2)}`);
     const a = all2(), p = chProg(c, a), e = exams()[cid], i = CHAP.indexOf(c);
     const w = h("div.sw.pt");
     const nx = coreOf(c).find((x) => status(x, a) !== "ok");
-    put(w, hd2(`${i + 1}. ${LL(c.n)}`, LL(c.g), HOMEC()), h("div.pt-p", bar2(p.p), h("span", p.done && passed(c) ? L("Passed", "Geçildi") : L(`${p.ok} of ${p.n} topics solid`, `${p.n} konunun ${p.ok} tanesi oturdu`))));
+    put(w, hd2(`${i + 1}. ${LL(c.n)}`, LL(c.g), HOMEC()), h("div.pt-p", bar3(p.p), h("span", p.done && passed(c) ? L("Passed", "Geçildi") : L(`${p.ok} of ${p.n} topics solid`, `${p.n} konunun ${p.ok} tanesi oturdu`))));
     c.s.forEach((s, k) => put(w, h("section.pc.pt-s", h("h2", `${i + 1}.${k + 1}  ${LL(s.n)}`), h("div.pt-t", s.ids.map((id) => {
       const z = status(id, a);
       return h("a" + (id === nx ? ".nx" : ""), { href: "#/lab/s/" + id }, dot(z), h("span", LL(byId[id].n)), isExtra(id) ? h("small", L("extra", "ek")) : null, h("em", id === nx ? L("Next", "Sıradaki") : z === "ok" ? "" : z === "work" ? L("In progress", "Çalışılıyor") : ""));
@@ -22964,7 +23424,7 @@ ${aiText(q, st2)}`);
       put(body, [idea, ex, pr, ru][k - 1]());
       if (k !== 2) gloss(body);
     };
-    put(w, hd2(LL(s.n), null, crumb("#/lab/c/" + c.id, `${num2(c)}. ${LL(c.n)} · ${LL(sc.n)}`), h("span.sm3", L(`Topic ${l.indexOf(id) + 1} of ${l.length}`, `Konu ${l.indexOf(id) + 1} / ${l.length}`))), tabs, body);
+    put(w, hd2(LL(s.n), null, crumb("#/lab/c/" + c.id, `${num2(c)}. ${LL(c.n)} · ${LL(sc.n)}`), h("div.pt-ask", h("span.sm3", L(`Topic ${l.indexOf(id) + 1} of ${l.length}`, `Konu ${l.indexOf(id) + 1} / ${l.length}`)), h("button.pill", { onclick: () => G9.openAi("coach") }, L("Chat about this topic", "Bu konuda sohbet et")))), tabs, body);
     dr();
     G9.setLobby({ start: () => practise(id), practice: null });
     G9.setLabCtx(() => w.isConnected ? { id, page: "lesson", screen: aiText(q, { y: null }) } : null);
@@ -23005,6 +23465,256 @@ ${aiText(q, st2)}`);
   }
   function toolsHub() {
     return h("div.sw.pt", hd2(L("Tools", "Araçlar"), null), h("section.pc", h("div.osl", tile("#/lab/greeks", L("Greek atlas", "Greek Atlası"), L("Each Greek: meaning, exact and quick formula, chart, proof", "Her Greek: anlam, tam ve pratik formül, grafik, sınama")), tile("#/lab/dirty", L("Quick formulas", "Pratik formüller"), L("Every shortcut next to the full model, with your numbers", "Tüm kısa yollar, senin sayılarınla tam modelin yanında")), tile("#/lab/calc", L("Option calculator", "Opsiyon hesaplayıcı"), L("Five models and all Greeks with units", "Beş model ve birimleriyle tüm Greek'ler")), tile("#/lab/position", L("Position builder", "Pozisyon kurucu"), L("Payoff, breakevens and scenarios for any structure", "Her yapı için ödeme, başa baş ve senaryo")), tile("#/lab/hedge", L("Hedge simulator", "Hedge simülatörü"), L("Hedge by hand or by rule and see what it earns", "Elle ya da kuralla hedge et, ne kazandırdığını gör")), tile("#/lab/table", L("Card table", "Kart masası"), L("Free practice with cards", "Kartlarla serbest çalışma")))));
+  }
+
+  // src/lab/coach.js
+  var G10 = {};
+  var initCoach = (x) => {
+    G10 = x;
+  };
+  var str = { type: "string" };
+  var num4 = { type: "number" };
+  var obj = (properties, required = []) => ({ type: "object", properties, required });
+  var topic = { type: "string", description: "Topic id from the TOPICS list, for example g-gam" };
+  var TOOLS = [
+    { name: "ask_question", description: "Put one question card in the chat. The app creates the numbers, the student answers on the card, the app grades it and returns the verdict with the verified solution. Use this for every practice or test question. One card at a time; write nothing after calling it.", input_schema: obj({ topic, level: { type: "integer", enum: [1, 2, 3], description: "1 easy, 2 normal, 3 hard. Leave out to use the student's own level." }, format: { type: "string", enum: ["normal", "near", "gap", "bad", "trap", "cmp"], description: "normal: type a number; near: pick the closest; gap: fill the missing line; bad: find the wrong line; trap: which mistake was made; cmp: which is larger" } }, ["topic"]) },
+    { name: "offer_choices", description: "Show 2 to 4 short buttons the student can tap instead of typing: next steps, or a check question in words with plausible options. Tapping sends that text as the student's message. Write nothing after calling it.", input_schema: obj({ options: { type: "array", items: str, description: "2 to 4 labels, at most 60 characters each, in the coach language" } }, ["options"]) },
+    { name: "show_figure", description: "Put the app's live chart of a topic in the chat; the student moves its sliders. Only for topics marked with * in the TOPICS list. Tell the student what to move and what to watch.", input_schema: obj({ topic }, ["topic"]) },
+    { name: "show_rules", description: "Show the formula and the rules to memorise for a topic.", input_schema: obj({ topic }, ["topic"]) },
+    { name: "price_option", description: "Exact Black-Scholes-Merton price and Greeks of one European option from the app's engine, also shown to the student as a small table. Use it for every option number you state that is not already given.", input_schema: obj({ type: { type: "string", enum: ["call", "put"] }, spot: num4, strike: num4, days: { type: "number", description: "calendar days to expiry, 365 a year" }, vol: { type: "number", description: "volatility in percent, 20 means 20%" }, rate: { type: "number", description: "interest rate in percent, default 0" }, dividend: { type: "number", description: "dividend yield in percent, default 0" } }, ["type", "spot", "strike", "days", "vol"]) },
+    { name: "suggest_activity", description: "Show a button that opens a part of the app: a lesson, six practice questions, a mixed set, a chapter test or the review of the day. The student decides whether to tap it.", input_schema: obj({ kind: { type: "string", enum: ["lesson", "practice", "mixed", "chapter_test", "review"] }, topics: { type: "array", items: str, description: "topic ids: one for lesson and practice, several for mixed" }, chapter: { type: "string", enum: CHAP.map((c) => c.id) } }, ["kind"]) },
+    { name: "get_progress", description: "Read the student's results in the app: chapters, weak topics, due reviews, the next step on the path. Call it before you plan, or when asked about performance.", input_schema: obj({}) }
+  ];
+  var GUIDE = () => `You are an INTERACTIVE coach: you teach by doing, inside the chat, with tools.
+HOW TO WORK
+- Chat style: answer directly and briefly, usually 2 to 6 sentences or one short worked block. No headings, no preamble, no repeating the question, no closing summary. Go longer only when the student asks or the depth setting is long. Leave a blank line between ideas: the student can tap + beside each part.
+- Formulas in LaTeX, fractions always \\frac{…}{…}, never a/b.
+- Answer whatever is asked, also beyond this app, without remarks that it is off topic.
+- Do not lecture. Give one idea in a few sentences, then let the student act: a question card, a chart to move, or buttons.
+- Practice and test questions always come from ask_question. Never invent a numeric exercise yourself when a topic fits. One open card at a time.
+- When a card comes back WRONG: do not dump the solution. Name what went right, point at the exact step that failed, and ask one short guiding question or offer a similar card. Explain in full when the student asks or misses twice in a row.
+- When a card comes back CORRECT: one sentence, then raise the level, change the format or move to a linked topic.
+- If a card is still open, never state its answer or any number of its solution. Give a nudge.
+- Any option price or Greek you state comes from the question data or from price_option.
+- When you ask the student something in words, use offer_choices if the answer can be tapped. Close most explanations with offer_choices for the next step. Never put a card and choices in the same reply.
+- The app grades. Never overrule its verdict or its solution.
+- "Quiz me" means: pick topics from get_progress or from the open topic, ask one card after another, and sum up after about five.
+TOPICS (id name; * = has a live chart)
+${CHAP.map((c, i) => `${c.id} Chapter ${i + 1}: ${c.n[0]}
+` + idsOf(c).map((id) => `${id}${hasFig(id) ? "*" : ""} ${byId[id].n[0]}`).join("; ")).join("\n")}`;
+  var bad = (t) => ({ res: t, err: true });
+  var near3 = (x) => {
+    const w = String(x || "").toLowerCase().split(/\W+/).filter((y) => y.length > 2);
+    return SK.filter((s) => w.some((y) => (s.id + " " + s.n[0]).toLowerCase().includes(y))).slice(0, 6).map((s) => `${s.id} ${s.n[0]}`).join("; ") || "use an id from the TOPICS list";
+  };
+  var optOf = (i) => ({ md: "bsm", t: i.type === "put" ? "P" : "C", S: +i.spot, K: +i.strike, d: +i.days, v: +i.vol, r: +i.rate || 0, q: +i.dividend || 0 });
+  function run(t, c = {}) {
+    const i = t.input || {};
+    if (c.exam) return bad("A chapter test or interview case is running. Tools are off until it ends.");
+    if (i.topic != null && !byId[i.topic]) return bad(`Unknown topic "${i.topic}". Close matches: ${near3(i.topic)}`);
+    if (t.name === "ask_question") {
+      const id = i.topic;
+      if (!id) return bad("topic is missing");
+      const d = [1, 2, 3].includes(+i.level) ? +i.level : levelFor(id);
+      const fm = i.format && i.format !== "normal" && can(id).includes(i.format) ? i.format : null;
+      t.it = mkItem(id, d, fm ? { fm } : {});
+      return { wait: true };
+    }
+    if (t.name === "offer_choices") {
+      const o = (Array.isArray(i.options) ? i.options : []).map((x) => String(x).trim()).filter(Boolean).slice(0, 4);
+      if (o.length < 2) return bad("Give 2 to 4 options.");
+      t.opts = o;
+      return { wait: true, res: "The buttons are shown. The next user message is the reply." };
+    }
+    if (t.name === "show_figure") return hasFig(i.topic) ? { res: "The chart is shown above; the student can move the sliders." } : bad("This topic has no chart. Charts exist only for topics marked with *.");
+    if (t.name === "show_rules") {
+      const D7 = DEEP[i.topic];
+      return i.topic ? { res: `Shown. Method: ${byId[i.topic].m[0]} Rules: ${(D7?.r || []).map(([f, b]) => `${f[0]}: ${b[0]}`).join("; ")}` } : bad("topic is missing");
+    }
+    if (t.name === "price_option") {
+      const v = ["spot", "strike", "days", "vol"].map((k) => +i[k]);
+      if (!v.every((x) => Number.isFinite(x) && x > 0)) return bad("spot, strike, days and vol must be positive numbers.");
+      const o = optOf(i);
+      const g2 = price(o);
+      t.o = o;
+      t.g = g2;
+      return { res: JSON.stringify({ price: +g2.price.toPrecision(7), delta: +g2.delta.toPrecision(5), gamma: +g2.gamma.toPrecision(5), vega_per_vol_point: +g2.vega.toPrecision(5), theta_per_calendar_day: +g2.theta.toPrecision(5), forward: +g2.F.toPrecision(7), risk_neutral_prob_ITM: +g2.pITM.toPrecision(4) }) + " (table shown to the student)" };
+    }
+    if (t.name === "suggest_activity") {
+      const ids = (Array.isArray(i.topics) ? i.topics : []).filter((x) => byId[x]);
+      const ch = CHAP.find((x) => x.id === i.chapter);
+      if ((i.kind === "lesson" || i.kind === "practice") && !ids.length) return bad(`${i.kind} needs one valid topic id.`);
+      if (i.kind === "mixed" && !ids.length && !ch) return bad("mixed needs topic ids or a chapter.");
+      if (i.kind === "chapter_test" && !ch) return bad("chapter is missing.");
+      return { res: "The button is shown. The student has not opened it yet." };
+    }
+    if (t.name === "get_progress") return { res: progress2() };
+    return bad("Unknown tool.");
+  }
+  function progress2() {
+    const a = all2(), tried = SK.filter((s) => a[s.id]?.r?.length);
+    if (!tried.length) return "No answers yet: a new student. The path starts at chapter 1; ask what they already know.";
+    const pc3 = (x) => x == null ? "-" : Math.round(x * 100) + "%";
+    const row2 = (s) => {
+      const z = a[s.id];
+      return `${s.id} ${s.n[0]}: last 10 ${pc3(acc(z, 10))}, ${z.n} answers, level ${z.lv || 1}${z.e ? ", errors " + Object.entries(z.e).map(([k, v]) => `${ET[k]?.[0] || k} ${v}`).join(", ") : ""}`;
+    };
+    const weak = tried.filter((s) => isWeak(a[s.id])).sort((p, q) => acc(a[p.id], 10) - acc(a[q.id], 10)).slice(0, 8), due2 = tried.filter((s) => isDue(s.id, a)).slice(0, 10), rec = tried.slice().sort((p, q) => (a[q.id].t || 0) - (a[p.id].t || 0)).slice(0, 6), nx = nextStep(a);
+    const T3 = totals();
+    return `Questions today ${T3.today}, last 7 days ${T3.week}.
+CHAPTERS: ${CHAP.map((c) => {
+      const p = chProg(c, a);
+      return `${c.id} ${p.ok}/${p.n} solid${passed(c) ? ", test passed" : ""}`;
+    }).join("; ")}
+WEAK:
+${weak.map(row2).join("\n") || "-"}
+DUE FOR REVIEW: ${due2.map((s) => s.id).join(", ") || "-"}
+RECENT:
+${rec.map(row2).join("\n")}
+NEXT ON THE PATH: ${nx ? nx.exam ? `test of ${nx.c.id}` : `${nx.id} ${byId[nx.id].n[0]}` : "path finished"}`;
+  }
+  var waiting = (t) => t.name === "ask_question" ? `The student has not answered the card yet and wrote a message instead. The card stays open. Do not reveal the answer.
+${aiText(build2(t.it), null)}` : "No answer.";
+  var head4 = (a, b) => h("div.cc-h", h("b", a), b ? h("span", b) : null);
+  function card(t, api) {
+    const i = t.input || {};
+    if (t.err || t.hide) return null;
+    const head5 = (a, b) => h("div.cc-h", h("b", a), b ? h("span", b) : null, xBtn((e) => {
+      t.hide = true;
+      e.target.closest(".cc").remove();
+      t.el = null;
+      api.done();
+    }));
+    if (t.name === "ask_question") return qCard(t, api);
+    if (t.name === "offer_choices") {
+      const w = h("div.cc-ch", t.opts.map((o) => h("button.pill", { onclick: () => {
+        if (api.say(o)) {
+          t.pick = o;
+          lock(o);
+          api.done();
+        }
+      } }, o)));
+      const lock = (o) => [...w.children].forEach((b) => {
+        b.disabled = true;
+        b.classList.toggle("on", b.textContent === o);
+      });
+      t.lock = () => {
+        t.pick ??= "";
+        lock(t.pick);
+      };
+      if (t.pick != null) lock(t.pick);
+      return w;
+    }
+    if (t.name === "show_figure") return h("div.cc", head5(LL(byId[i.topic].n), L("Move the sliders", "Kaydırıcıları oynat")), fig(i.topic));
+    if (t.name === "show_rules") {
+      const k = byId[i.topic], D7 = DEEP[i.topic];
+      const w = h("div.cc", head5(LL(k.n), L("Know by heart", "Ezberle")), k.f ? tex(ftex(k, S.lang === "tr"), true) : null, D7?.r.length ? ruleList(D7.r) : h("p", LL(k.m)));
+      return w;
+    }
+    if (t.name === "price_option") {
+      const o = t.o || optOf(i), g2 = t.g || price(o);
+      return h("div.cc", head5(`${o.t === "C" ? "Call" : "Put"} ${n(o.K)}`, L(`price ${n(o.S)} · ${n(o.d, 0)} days · vol ${n(o.v, 2)}%`, `fiyat ${n(o.S)} · ${n(o.d, 0)} gün · oynaklık %${n(o.v, 2)}`)), h("div.rows", { "data-nomath": "1" }, [[L("Premium", "Prim"), g2.price], ["Delta", g2.delta], ["Gamma", g2.gamma], [L("Vega, per vol point", "Vega, oynaklık puanı başına"), g2.vega], [L("Theta, per day", "Theta, gün başına"), g2.theta]].map(([a, v]) => h("div.rw", h("span", a), h("b", n(v, Math.abs(v) < 0.1 ? 5 : 4))))));
+    }
+    if (t.name === "suggest_activity") return act(t, api);
+    return null;
+  }
+  function act(t, api) {
+    const ids = (Array.isArray(t.input.topics) ? t.input.topics : []).filter((x) => byId[x]), ch = CHAP.find((x) => x.id === t.input.chapter), k = t.input.kind, id = ids[0];
+    const nm3 = ch ? LL(ch.n) : id ? LL(byId[id].n) : "";
+    const D7 = { lesson: [L("Lesson", "Ders"), nm3, () => G10.go("#/lab/s/" + id)], practice: [L("6 practice questions", "6 alıştırma sorusu"), nm3, () => practise(id)], mixed: [L("10 mixed questions", "10 karışık soru"), ids.length > 1 ? ids.map((x) => LL(byId[x].n)).join(", ") : nm3, () => start({ mode: "mixed", ids: ids.length ? ids : idsOf(ch), n: 10, name: L("Chosen by the coach", "Koçun seçimi"), back: "#/lab" })], chapter_test: [L("Chapter test", "Bölüm sınavı"), nm3, () => exam(ch.id)], review: [L("Review of the day", "Bugünün tekrarı"), "", () => review()] }[k];
+    if (!D7) return null;
+    return h("button.osb.cc-go", { onclick: () => {
+      api.leave();
+      D7[2]();
+    } }, h("span", h("b", D7[0]), D7[1] ? h("small", D7[1]) : null), h("i", "→"));
+  }
+  function qCard(t, api) {
+    const it = t.it, q = build2(it), k = byId[q.id], hs = hints(q), w = h("div.cc.cc-q");
+    let hint = 0, done = false, ok = false, y = null, why = null, t0 = Date.now(), txt = "", gave = false, took = 0;
+    const ms = () => done && took || Date.now() - t0;
+    if (t.st) ({ done, ok, y, gave, hint, why, took } = { why: null, ...t.st });
+    const finish = (g2, v) => {
+      if (done) return;
+      done = true;
+      ok = g2;
+      y = v;
+      const c = ok || gave ? {} : q.optV ? classify({ ...q, opt: null, s: q.base.s, e: q.base.e, tol: q.base.tol }, q.optV[v]) : classify(q, v ?? NaN, false);
+      why = c.why;
+      took = Date.now() - t0;
+      t.st = { done, ok, y, gave, hint, why, took };
+      record(q.id, { ok, ms: ms(), help: hint > 0, et: gave ? "oth" : c.et, lv: q.d || 1, hl: hint, fm: q.fm });
+      if (!ok) addMis({ id: it.id, seed: it.seed, d: it.d, opts: it.opts, ...q.fm ? { fm: q.fm, key: `${q.fm}|${it.id}|${it.seed}|${it.d}` } : {}, y, et: gave ? "oth" : c.et });
+      draw3();
+      api.reply(`CARD RESULT (graded by the app): ${ok ? "CORRECT" : gave ? "GAVE UP" : "WRONG"}. Topic ${q.id}, level ${q.d || 1}${q.fm ? `, format ${q.fm}` : ""}, ${Math.round(ms() / 1e3)} s, hints used ${hint}.${why ? ` Likely error: ${why[0]}` : ""}
+${aiText(q, { y })}`);
+    };
+    const submit = (inp2, err) => {
+      const r2 = readAns(q, inp2.value);
+      if (r2.empty) return;
+      if (r2.bad) {
+        err.textContent = r2.bad;
+        return;
+      }
+      finish(grade(q, r2.v, "free").ok, r2.v);
+    };
+    function draw3() {
+      clear(w);
+      put(w, head4(LL(k.n), `${L("Level", "Seviye")} ${q.d || 1}${q.fm ? " · " + LL(FORMS[q.fm]) : ""}`));
+      if (q.ctx) put(w, h("p.lb-ctx", LL(q.ctx)));
+      if (q.sub) put(w, h("p.lb-ex", LL(q.sub)));
+      if (q.lines) put(w, linesBox(q, done));
+      if (q.ab) put(w, h("div.lb-ab", q.ab.map((x, i) => h("div", h("b", "AB"[i]), x.ctx ? h("p.lb-ctx", LL(x.ctx)) : null, h("p.lb-ex", LL(x.q)), viz(x, false)))));
+      put(w, h("p.cc-t", LL(q.q)));
+      if (q.tx) put(w, tex(q.tx, true));
+      const v = viz(q, done);
+      if (v) put(w, v);
+      if (q.opt) put(w, h("div.cc-o", { role: "radiogroup" }, q.opt.map((o, i) => h("button" + (done ? i === q.a ? ".good" : i === y ? ".bad" : "" : ""), { role: "radio", "aria-checked": String(done && i === y), disabled: done, onclick: () => finish(i === q.a, i) }, o.tex ? tex(o.tex) : LL(o)))));
+      else if (!done) {
+        const err = h("div.lb-err");
+        const inp2 = h("input.inp", { type: "text", autocomplete: "off", enterkeyhint: "done", "aria-label": L("Your answer", "Cevabın"), placeholder: q.prob ? L("0.47, 8/17 or 47%", "0.47, 8/17 ya da 47%") : L("Your answer", "Cevabın"), value: txt, oninput: (e) => {
+          txt = e.target.value;
+          err.textContent = "";
+        }, onkeydown: (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            e.stopPropagation();
+            submit(inp2, err);
+          }
+        } });
+        inp2.setAttribute("inputmode", "decimal");
+        const key = (c) => h("button.cc-k", { type: "button", "aria-label": c === "−" ? L("Minus sign", "Eksi işareti") : c, onpointerdown: (e) => e.preventDefault(), onclick: () => {
+          txt = inp2.value = c === "−" ? /^[-−]/.test(inp2.value) ? inp2.value.slice(1) : "−" + inp2.value : inp2.value + c;
+          inp2.focus({ preventScroll: true });
+        } }, c);
+        put(w, h("div.cc-a", inp2, q.u ? h("span.lb-u", q.u === "pt" ? L("points", "puan") : q.u) : null, key("−"), q.prob ? [key("/"), key("%")] : null, h("button.pbtn.pri2", { onclick: () => submit(inp2, err) }, L("Check", "Kontrol et"))), err);
+      }
+      if (!done) {
+        const hb = h("div.lb-hints", hs.slice(0, hint).map(([a, x]) => h("p", h("b", LL(a) + " "), LL(x))));
+        if (hint) put(w, hb);
+        put(w, h("div.cc-f", hs.length ? h("button.txtb", { disabled: hint >= hs.length, onclick: () => {
+          hint++;
+          draw3();
+        } }, hint ? L(`Next hint (${hint}/${hs.length})`, `Sonraki ipucu (${hint}/${hs.length})`) : L("Hint", "İpucu")) : null, h("button.txtb", { onclick: () => {
+          gave = true;
+          finish(false, null);
+        } }, L("I don't know", "Bilmiyorum"))));
+      } else {
+        const bq = q.ab ? q : q.base || q;
+        put(w, h("div.lb-v" + (ok ? ".good" : ".bad"), h("b", ok ? L("Correct", "Doğru") : gave ? L("Answer", "Cevap") : L("Not yet", "Henüz değil")), h("span", ok || gave ? "" : L("Yours: ", "Senin: ") + show2(q, y).split("  ")[0]), h("span.lb-m", Math.max(1, Math.round(ms() / 1e3)) + L(" s", " sn"))));
+        if (why) put(w, h("p.lb-w", LL(why)));
+        put(w, h("details.adv", h("summary", L("Answer and solution", "Cevap ve çözüm")), h("p", L("Answer: ", "Cevap: "), q.opt && q.opt[q.a].tex ? tex(q.opt[q.a].tex) : h("b", show2(q, q.a))), q.why ? h("p.lb-w", LL(q.why)) : null, bq.s?.length ? steps(bq) : null));
+      }
+      mathify(w);
+    }
+    draw3();
+    return w;
+  }
+  function starters(c, mode2) {
+    const id = byId[c.gameId] ? c.gameId : null;
+    if (mode2 === "interview" || c.exam) return [];
+    if (c.page === "playing") return [["Give me a nudge, not the answer", "Cevabı söyleme, küçük bir ipucu ver"], ["Which idea does this question need?", "Bu soru hangi fikri istiyor?"]];
+    if (id) return [["Teach me this topic step by step", "Bu konuyu bana adım adım öğret"], ["Ask me a question on this topic", "Bu konudan bana soru sor"], ...hasFig(id) ? [["Show it on a chart I can move", "Oynayabileceğim bir grafikte göster"]] : [], ["What do I have to memorise?", "Neyi ezberlemeliyim?"]];
+    return [["Quiz me on my weak topics", "Zayıf konularımdan beni sına"], ["Teach me something new", "Bana yeni bir konu öğret"], ["Where am I, and what is next?", "Neredeyim, sırada ne var?"], ["Play a trader: challenge me", "Trader ol, beni zorla"]];
   }
 
   // src/lab/css.js
@@ -23055,17 +23765,50 @@ ${aiText(q, st2)}`);
 .lb-deep{display:flex;flex-direction:column}.lb-deep details{border-top:1px solid var(--bd);padding:0!important;margin:0!important;border-bottom:0}.lb-deep summary{min-height:44px;display:flex;align-items:center}.lb-deep details[open]{padding-bottom:14px!important}.lb-deep details[open]>*+*{margin-top:12px}.lb-more{position:relative}.lb-more summary{list-style:none;cursor:pointer;font:400 13.5px var(--mono);color:var(--dim);padding:10px 6px;text-decoration:underline}.lb-more summary::-webkit-details-marker{display:none}.lb-more[open]{flex-basis:100%}.lb-more div{display:flex;flex-wrap:wrap;gap:4px 16px}
 .hc[hidden]{display:none}.rl-t{max-width:460px;margin-bottom:14px}.rl-g{margin:0;display:flex;flex-direction:column}.rl-g>div{display:grid;grid-template-columns:200px minmax(0,1fr);gap:4px 18px;padding:11px 0;border-bottom:1px solid var(--bd)}.rl-g dt{font-weight:500}.rl-g small{display:block;font-weight:400;font-size:12.5px;color:var(--mut)}.rl-g dd{margin:0;color:var(--dim);line-height:1.55}.rl-f details{border-bottom:1px solid var(--bd);padding:10px 0}.rl-f summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px 18px;align-items:center;cursor:pointer;list-style:none;min-height:40px;overflow-x:auto;overflow-y:hidden}.rl-f summary::-webkit-details-marker{display:none}.rl-f .katex{background:none}
 @media(max-width:700px){.fg-s{grid-template-columns:1fr 1fr}.fg{padding:14px}.pt-now{padding:20px!important}.pt-c{padding:12px 14px;gap:12px}.pt-lead{font-size:17.5px}.pt-st button{font-size:13px;gap:5px}.rl-g>div,.rl-f summary{grid-template-columns:minmax(0,1fr)}.fg .lb-big b{font-size:16px}}
+
+.cc{align-self:stretch;border:1px solid var(--bd2);background:var(--pn);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0;font-size:14px;line-height:1.5}
+.cc>*{min-width:0}.cc p{margin:0}.cc svg{max-width:100%}
+.cc-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.cc-h b{font-size:14px}.cc-h span{font-size:12px;color:var(--dim);text-align:right}
+.cc-t{font-size:16px;font-weight:600}
+.cc-a{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.cc-a .inp{flex:1 1 90px;min-width:90px;height:44px;font-size:17px;padding:0 12px}.cc-a .pbtn{height:44px}
+.cc-k{width:40px;height:44px;border:1px solid var(--bd2);border-radius:8px;background:var(--pn2);color:var(--tx);font-size:17px;cursor:pointer}
+.cc-f{display:flex;gap:16px;flex-wrap:wrap}
+.cc-o{display:flex;flex-direction:column;gap:6px}.cc-o button{min-height:44px;text-align:left;padding:8px 12px;border:1px solid var(--bd2);border-radius:8px;background:var(--pn2);color:var(--tx);font:inherit;cursor:pointer;overflow-x:auto}.cc-o button:disabled{cursor:default}.cc-o .good{border-color:var(--grn);color:var(--grn);font-weight:600}.cc-o .bad{border-color:var(--red);color:var(--red)}
+.cc-ch{display:flex;flex-wrap:wrap;gap:8px;align-self:stretch}.cc-ch .pill{min-height:40px;text-align:left;white-space:normal}.cc-ch .pill:disabled{opacity:.5;cursor:default}.cc-ch .pill.on{opacity:1;border-color:var(--acc)}
+.cc-st{flex-direction:column;align-items:stretch;padding:0 8px}
+.cc-go{align-self:stretch;border:1px solid var(--bd2);border-radius:12px;padding:12px 14px;background:var(--pn);display:flex;justify-content:space-between;align-items:center;text-align:left}.cc-go span{display:flex;flex-direction:column;gap:2px}.cc-go b{font-size:14px;color:var(--tx)}.cc-go small{font-size:12.5px;color:var(--dim)}
+.ai-msg.err .pill{margin-top:8px}
+.tm-x{all:unset;cursor:pointer;float:right;padding:2px 4px 6px 12px;font-size:14px;opacity:.75}.pt-ask{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+details.adv[open]>summary::after,details.lb-more[open]>summary::after{content:"✕";margin-left:10px;color:var(--dim);font-size:.85em}
+.ai-mh{display:flex;align-items:center;gap:8px}.ai-mh b{flex:1;min-width:0;font-size:13.5px}
+.ai-setw{border-bottom:1px solid var(--bd);max-height:60%;overflow:auto;flex:none}.ai-setw>.ai-mh{padding:6px 8px 0 14px}
+.ai-panel .ai-bar{display:none!important}.ai-panel .ai-bar.open{display:flex!important;align-items:center}.ai-bar .xbtn{margin-left:auto}.ai-panel .ai-opt-t{display:inline-block}
+.ai-panel.phone.typing .ai-bar{display:none!important}
+.ai-msgs{min-height:0}.ai-msg.assistant{max-width:100%}
+.ai-b{position:relative;padding-right:30px;margin:0 0 10px}.ai-b:last-of-type{margin-bottom:2px}.ai-b>div{min-width:0;overflow-x:auto;overflow-y:hidden}
+.ai-p{position:absolute;top:-2px;right:-4px;width:28px;height:28px;border:1px solid var(--bd2);border-radius:50%;background:var(--pn);color:var(--acc);font-size:17px;line-height:1;cursor:pointer;opacity:0;display:grid;place-items:center;padding:0}.ai-b:hover .ai-p,.ai-p:focus-visible{opacity:1}@media(pointer:coarse){.ai-p{opacity:.9;width:34px;height:34px;right:-6px}.ai-b{padding-right:36px;min-height:34px}}
+.ai-plus,.ai-add{border:1px solid var(--bd2);border-left:3px solid var(--acc);border-radius:8px;background:var(--pn);padding:8px 10px;margin:0 0 12px;display:flex;flex-direction:column;gap:8px;min-width:0}.ai-add p{margin:0}.ai-add>div{min-width:0;overflow-x:auto}.ai-pc{display:flex;flex-wrap:wrap;gap:6px}.ai-pc .pill{min-height:34px}.ai-pa{display:flex;gap:6px}.ai-pa .inp{flex:1;min-width:0;height:40px;font-size:15px}.ai-pa .pbtn{height:40px}
+.ai-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.ai-acts .ai-tr{margin-top:0}.ai-act{border:0;background:transparent;color:var(--dim);font:500 12px var(--mono);padding:0 8px;min-height:30px;cursor:pointer;border-radius:6px}.ai-act:hover{color:var(--tx);background:var(--pn)}.ai-act:disabled{opacity:.4}.ai-ed{display:block;margin:4px 0 -4px auto}@media(pointer:coarse){.ai-act{min-height:38px}}
+.ai-q{margin:0 0 6px;padding:4px 10px;border-left:3px solid var(--acc);color:var(--dim);font-size:13px;line-height:1.45;overflow-wrap:anywhere}.ai-quote{display:flex;align-items:flex-start;gap:6px}.ai-quote .ai-q{flex:1;margin:0}
+.ai-undo{position:absolute;left:12px;right:12px;bottom:84px;z-index:6;display:flex;align-items:center;gap:10px;background:var(--tx);color:var(--pn);border-radius:10px;padding:6px 6px 6px 14px;font-size:13.5px}.ai-undo span{flex:1}.ai-undo .txtb,.ai-undo .xbtn{color:inherit}.ai-undo .xbtn:hover{background:transparent}
+.ai-hist{position:absolute;inset:52px 0 0 0;z-index:5;background:var(--pn);overflow:auto;padding:8px 10px}.ai-hist>.ai-mh{padding:2px 0 8px 6px}.ai-hr{display:flex;align-items:center;border-radius:8px}.ai-hr.on{background:var(--pn2)}.ai-hb{flex:1;min-width:0;border:0;background:transparent;color:var(--tx);font:inherit;font-size:14px;text-align:left;cursor:pointer;padding:9px 8px;display:flex;flex-direction:column;gap:2px}.ai-hb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}.ai-hb small{color:var(--dim);font-size:12px}
+.ai-hist.sidebar{right:auto;width:280px;border-right:1px solid var(--bd)}.ai-panel.max.hs>*:not(.ai-hist):not(.ai-head):not(.ai-undo){margin-left:280px}
+.ai-panel.max .ai-msgs,.ai-panel.max .ai-in{padding-left:max(16px,calc(50% - 390px));padding-right:max(16px,calc(50% - 390px))}.ai-panel.max .ai-msg{font-size:15.5px;line-height:1.6}
+.sel-bar{position:fixed;z-index:430;display:flex;flex-wrap:wrap;align-items:center;gap:2px;max-width:calc(100vw - 16px);background:var(--tx);color:var(--pn);border-radius:10px;padding:4px;box-shadow:0 8px 30px #0005}.sel-bar button{border:0;background:transparent;color:inherit;font:500 13px var(--sans);min-height:36px;padding:0 10px;border-radius:7px;cursor:pointer}.sel-bar button:hover{background:#ffffff26}.sel-bar .on{background:var(--acc);color:#fff}.sel-bar .xbtn{padding:0}
+.ai-head .seg{flex-wrap:nowrap;flex:none}.ai-panel:not(.phone) .ai-head{gap:5px}.ai-panel:not(.phone) .ai-head>b{display:none}.ai-panel:not(.phone) .ai-head .tbtn{min-width:32px;padding:0 4px}.ai-panel.phone .ai-head>b{display:none}.ai-panel.phone .ai-head{gap:4px}.ai-panel.phone .ai-head .tbtn{min-width:36px;padding:0}.ai-panel.phone .ai-head .seg-b{padding:0 9px}
+.ai-panel.max{z-index:75}
+.ai-panel.max.hs .ai-msgs,.ai-panel.max.hs .ai-in{padding-left:max(16px,calc(50% - 530px));padding-right:max(16px,calc(50% - 530px))}
 `;
 
   // src/lab/merge.js
   function mergeLab(key, curTxt, newTxt) {
-    const cur2 = curTxt ? JSON.parse(curTxt) : null, nw = JSON.parse(newTxt);
-    if (cur2 == null) return JSON.stringify(nw);
+    const cur3 = curTxt ? JSON.parse(curTxt) : null, nw = JSON.parse(newTxt);
+    if (cur3 == null) return JSON.stringify(nw);
     if (key === "tol.lab.st") {
       for (const [id, b] of Object.entries(nw)) {
-        const a = cur2[id];
+        const a = cur3[id];
         if (!a) {
-          cur2[id] = b;
+          cur3[id] = b;
           continue;
         }
         const k = (x) => x.join("|");
@@ -23073,13 +23816,13 @@ ${aiText(q, st2)}`);
         const r2 = a.r.concat((b.r || []).filter((x) => !seen2.has(k(x)))).map((x, i) => [x, i]).sort((p, q) => p[0][2] - q[0][2] || p[1] - q[1]).map((x) => x[0]).slice(-40);
         const w = (b.t || 0) > (a.t || 0) ? { ...a, ...b } : { ...b, ...a };
         const n2 = Math.max(a.n, b.n, r2.length);
-        cur2[id] = { ...w, r: r2, n: n2, c: Math.min(n2, Math.max(a.c, b.c)) };
+        cur3[id] = { ...w, r: r2, n: n2, c: Math.min(n2, Math.max(a.c, b.c)) };
       }
-      return JSON.stringify(cur2);
+      return JSON.stringify(cur3);
     }
     if (key === "tol.lab.mis") {
       const k = (x) => x.key || `${x.id}|${x.seed}|${x.d}`;
-      const m = new Map(cur2.map((x) => [k(x), x]));
+      const m = new Map(cur3.map((x) => [k(x), x]));
       for (const x of nw) {
         const o = m.get(k(x));
         if (!o || (x.t || 0) > (o.t || 0)) m.set(k(x), x);
@@ -23087,20 +23830,20 @@ ${aiText(q, st2)}`);
       return JSON.stringify([...m.values()].sort((a, b) => a.t - b.t).slice(-400));
     }
     if (key === "tol.lab.log") {
-      const s = new Set(cur2.map((x) => x.t));
-      return JSON.stringify(cur2.concat(nw.filter((x) => !s.has(x.t))).sort((a, b) => a.t - b.t).slice(-300));
+      const s = new Set(cur3.map((x) => x.t));
+      return JSON.stringify(cur3.concat(nw.filter((x) => !s.has(x.t))).sort((a, b) => a.t - b.t).slice(-300));
     }
     if (key === "tol.lab.path") {
-      const e = cur2.ex = cur2.ex || {};
+      const e = cur3.ex = cur3.ex || {};
       for (const [id, b] of Object.entries(nw.ex || {})) {
         const a = e[id];
         e[id] = !a ? b : { ...(b.t || 0) > (a.t || 0) ? b : a, best: Math.max(a.best || 0, b.best || 0) };
       }
-      return JSON.stringify(cur2);
+      return JSON.stringify(cur3);
     }
     if (key === "tol.lab.fc") {
-      for (const [id, b] of Object.entries(nw)) if (!cur2[id] || b.due > cur2[id].due) cur2[id] = b;
-      return JSON.stringify(cur2);
+      for (const [id, b] of Object.entries(nw)) if (!cur3[id] || b.due > cur3[id].due) cur3[id] = b;
+      return JSON.stringify(cur3);
     }
     return curTxt;
   }
@@ -23118,6 +23861,9 @@ ${aiText(q, st2)}`);
     initAtlas(g2);
     initLearn(g2);
     initRules(g2);
+    initCoach(g2);
+    let gd;
+    setAiKit({ tools: TOOLS, guide: () => gd ??= GUIDE(), run, card, waiting, starters });
   }
   function labRoute(path2, q) {
     if (!/^#\/lab(\/|$)/.test(path2)) return null;
@@ -23131,7 +23877,7 @@ ${aiText(q, st2)}`);
   var labItems = (go2) => [["#/lab", ["Learn", "Öğren"]], ["#/lab/work", ["Practise", "Çalış"]], ["#/lab/tools", ["Tools", "Araçlar"]], ["#/lab/terms", ["Glossary", "Terimler"]], ["#/lab/plan", ["Build a session", "Oturum kur"]], ["#/lab/calc", ["Option calculator", "Opsiyon hesaplayıcı"]], ["#/lab/position", ["Position builder", "Pozisyon kurucu"]], ["#/lab/hedge", ["Hedge simulator", "Hedge simülatörü"]], ["#/lab/table", ["Card table", "Kart masası"]], ["#/lab/interview", ["Interview cases", "Mülakat vakaları"]], ["#/lab/mistakes", ["Mistakes", "Hatalar"]], ["#/lab/progress", ["Progress", "İlerleme"]], ["#/lab/library", ["Formulas", "Formüller"]], ["#/lab/greeks", ["Greek atlas", "Greek Atlası"]], ["#/lab/dirty", ["Quick formulas", "Pratik formüller"]], ["#/lab/rules", ["Rules", "Kurallar"]], ["#/lab/ref", ["360 reference questions", "360 referans soru"]], ["#/lab/settings", ["Settings", "Ayarlar"]]].map(([p, t]) => ({ p, t: LL(t), s: L("page", "sayfa"), k: t.join(" ").toLowerCase(), run: () => go2(p) })).concat(SK.map((s) => ({ t: LL(s.n), s: LL(chapOf(s.id).n), k: (s.n.join(" ") + " " + s.id).toLowerCase(), run: () => go2("#/lab/s/" + s.id) })), SK.map((s) => ({ t: L("Drill: ", "Çalış: ") + LL(s.n), s: L("10 questions", "10 soru"), k: ("drill çalış " + s.n.join(" ")).toLowerCase(), run: () => start({ mode: "free", ids: [s.id], n: 10, name: LL(s.n), back: "#/lab/s/" + s.id }) })));
 
   // src/shell.js
-  var VERSION = "1.2.0";
+  var VERSION = "1.3.0";
   var NAME = "Trader Math Options Lab";
   var X3 = {};
   var initShell = (x) => {
@@ -23180,19 +23926,22 @@ ${aiText(q, st2)}`);
   function sidebar() {
     document.body.classList.remove("sd-open");
     document.body.classList.toggle("sc", !!store.get("side.collapsed", false));
-    const cur2 = active(location.hash);
-    const item2 = ([href, icon, t]) => h("a.si" + (href === cur2 ? ".on" : ""), { href, title: LL(t), "aria-current": href === cur2 ? "page" : null, onclick: () => {
+    const cur3 = active(location.hash);
+    const item2 = ([href, icon, t]) => h("a.si" + (href === cur3 ? ".on" : ""), { href, title: LL(t), "aria-current": href === cur3 ? "page" : null, onclick: () => {
       document.body.classList.remove("sd-open");
       if (location.hash === href) X3.render();
     } }, ic(icon), h("span.sl", LL(t)));
     const logo = () => h("a.st-logo", { href: "#/lab" }, h("img", { src: document.querySelector("link[rel=icon]").href, alt: "" }), h("span", "Options Lab"));
     return h(
       "div.sbar",
-      h("header.sm-top", h("button.sm-menu", { "aria-label": L("Menu", "Menü"), "aria-expanded": "false", onclick: () => drawerOpen() ? closeDrawer() : openDrawer() }, h("i"), h("i"), h("i")), logo(), langPick()),
+      h("header.sm-top", h("button.sm-menu", { "aria-label": L("Menu", "Menü"), "aria-expanded": "false", onclick: () => drawerOpen() ? closeDrawer() : openDrawer() }, h("i"), h("i"), h("i")), logo(), langPick(), h("button.sm-chat", { "aria-label": L("Chat with the coach", "Koçla sohbet"), onclick: () => {
+        closeDrawer();
+        openAi("coach");
+      } }, ic("ai"))),
       h(
         "nav.side",
         { "aria-label": L("Main menu", "Ana menü") },
-        h("div.side-h", logo(), h("button.side-c", { "aria-label": L("Collapse or expand the menu", "Menüyü daralt ya da genişlet"), onclick: toggleSide }, ic("side"))),
+        h("div.side-h", logo(), h("button.side-c", { "aria-label": L("Collapse or expand the menu", "Menüyü daralt ya da genişlet"), onclick: toggleSide }, ic("side"), h("span.side-xx", { "aria-hidden": "true" }, "✕"))),
         h("div.side-b", h("div.sg", NAV.map(item2))),
         h("div.side-f", h("button.si", { title: L("Search (Ctrl+K)", "Ara (Ctrl+K)"), onclick: () => {
           closeDrawer();
@@ -23221,7 +23970,7 @@ ${aiText(q, st2)}`);
     const close3 = () => ov.remove();
     const ov = h("div.pal", { onclick: (e) => {
       if (e.target === ov) close3();
-    } }, h("div", inp2, res));
+    } }, h("div", h("div.pal-t", inp2, xBtn(() => close3())), res));
     const go2 = (x) => {
       close3();
       x.run();
@@ -23383,7 +24132,8 @@ ${aiText(q, st2)}`);
     document.body.appendChild(w);
     w.querySelector("button").focus();
   }
-  var SHELL_CSS = `.lgp{display:inline-flex;padding:3px;border-radius:999px;background:var(--pn2);gap:2px}.lgp button{border:0;border-radius:999px;background:transparent;color:var(--dim);font:500 12.5px var(--mono);min-width:42px;height:32px;cursor:pointer}.lgp button.on{background:var(--acc);color:var(--on-acc,#fff)}.sm-top .lgp{margin-left:auto}.sm-top .lgp button{height:38px}.lgp.side-l{margin:8px 0 0 12px}
+  var SHELL_CSS = `.xbtn{flex:none;width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--dim);font-size:15px;line-height:1;cursor:pointer;display:inline-grid;place-items:center;padding:0}.xbtn:hover,.xbtn:focus-visible{background:var(--pn2);color:var(--tx)}@media(pointer:coarse){.xbtn{width:42px;height:42px}}.dlg>div{position:relative}.dlg-x{position:absolute;top:10px;right:10px}.dlg h3:first-of-type{padding-right:44px}.pal-t{display:flex;align-items:center;gap:4px;padding-right:8px}.pal-t input{flex:1;min-width:0}.side-xx{display:none}.sd-open .side-c .ic{display:none}.sd-open .side-c .side-xx{display:inline;font-size:17px}.sm-chat{border:0;background:transparent;color:var(--tx);width:44px;height:44px;display:grid;place-items:center;cursor:pointer}
+.lgp{display:inline-flex;padding:3px;border-radius:999px;background:var(--pn2);gap:2px}.lgp button{border:0;border-radius:999px;background:transparent;color:var(--dim);font:500 12.5px var(--mono);min-width:42px;height:32px;cursor:pointer}.lgp button.on{background:var(--acc);color:var(--on-acc,#fff)}.sm-top .lgp{margin-left:auto}.sm-top .lgp button{height:38px}.lgp.side-l{margin:8px 0 0 12px}
 @media(min-width:901px){.sc .lgp.side-l{flex-direction:column;margin:8px auto 0;display:flex;width:44px;border-radius:14px}.sc .lgp button{min-width:38px}}
 .ai-lang{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 10px;border-bottom:1px solid var(--bd);font-size:13px;color:var(--dim)}.lb-coach .ai-lang{padding:10px 0}.ai-lang .seg-b{min-height:32px;padding:0 12px}@media(pointer:coarse){.ai-lang .seg-b{min-height:40px}}.ai-tr{margin-top:8px;border:1px solid var(--bd2);border-radius:999px;background:transparent;color:var(--dim);font:500 12px var(--mono);padding:0 12px;min-height:30px;cursor:pointer}.ai-tr:hover{border-color:var(--acc);color:var(--tx)}@media(pointer:coarse){.ai-tr{min-height:38px}}
 .lb-acts{flex-wrap:wrap}.pc .sgm .st-lv{white-space:nowrap}@media(min-width:901px){.pc .sgm .st-lv{padding-left:5px;padding-right:5px}}

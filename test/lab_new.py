@@ -1,6 +1,6 @@
 import json,re
 from playwright.sync_api import sync_playwright as P
-U='file:///home/claude/options-lab/dist/index.html'
+U='file:///home/claude/trader-math-options-lab/dist/index.html'
 ok=0
 def T(n,c,i=''):
     global ok
