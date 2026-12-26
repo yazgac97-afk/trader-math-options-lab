@@ -5,5 +5,5 @@ export function mergeLab(key, curTxt, newTxt) { const cur = curTxt ? JSON.parse(
   if (key === 'tol.lab.log') { const s = new Set(cur.map((x) => x.t)); return JSON.stringify(cur.concat(nw.filter((x) => !s.has(x.t))).sort((a, b) => a.t - b.t).slice(-300)); }
   if (key === 'tol.lab.path') { const e = (cur.ex = cur.ex || {}); for (const [id, b] of Object.entries(nw.ex || {})) { const a = e[id]; e[id] = !a ? b : { ...((b.t || 0) > (a.t || 0) ? b : a), best: Math.max(a.best || 0, b.best || 0) }; } return JSON.stringify(cur); }
   if (key === 'tol.lab.fc') { for (const [id, b] of Object.entries(nw)) if (!cur[id] || b.due > cur[id].due) cur[id] = b; return JSON.stringify(cur); }
-  if (key === 'tol.lab.mem') { for (const [id, b] of Object.entries(nw)) if (!cur[id] || (b.t || 0) > (cur[id].t || 0)) cur[id] = b; return JSON.stringify(cur); }
+  if (key === 'tol.lab.mem' || key === 'tol.lab.book') { for (const [id, b] of Object.entries(nw)) if (!cur[id] || (b.t || 0) > (cur[id].t || 0)) cur[id] = b; return JSON.stringify(cur); }
   return curTxt; }

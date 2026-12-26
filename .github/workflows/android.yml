@@ -2,7 +2,7 @@ name: Build Trader Math Options Lab APK
 
 # Every push to main builds the Android app (Capacitor) and replaces the "latest" release with the new APK.
 # With the secrets TOL_KEYSTORE_B64 and TOL_STORE_PASSWORD set, every APK is signed with the same key, so each new
-# version installs over the previous one and keeps all local progress. Without them a debug-signed APK is published. This repository is private; the app is for personal use only.
+# version installs over the previous one and keeps all local progress. Without them a debug-signed APK is published. A signed APK of the same version on the apk branch is published as it is. The app is for personal use only.
 on:
   push:
     branches: [main]
@@ -16,26 +16,36 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - id: ready
+        name: Signed APK of this version, if it is already on the apk branch
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          if git fetch --depth 1 origin apk 2>/dev/null && git cat-file -e "FETCH_HEAD:Trader-Math-Options-Lab-$VER.apk" 2>/dev/null; then git show "FETCH_HEAD:Trader-Math-Options-Lab-$VER.apk" > Trader-Math-Options-Lab.apk; ls -la Trader-Math-Options-Lab.apk; echo "found=1" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-node@v5
+        if: steps.ready.outputs.found != '1'
         with:
           node-version: 22
           cache: npm
       - id: java
+        if: steps.ready.outputs.found != '1'
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
       - id: sdk
+        if: steps.ready.outputs.found != '1'
         name: Android SDK (preinstalled on GitHub runners)
         run: |
           test -d "$ANDROID_HOME" || { echo "::error::No Android SDK on the runner"; exit 1; }
           echo "sdk.dir=$ANDROID_HOME" > android/local.properties
       - id: web
+        if: steps.ready.outputs.found != '1'
         name: Build the web app and copy it into Android
         run: |
           set -o pipefail
           ( npm ci && node build.mjs && cp dist/index.html www/index.html && npx cap sync android ) 2>&1 | tee web.log || { tail -n 25 web.log | sed 's/^/::error::/'; exit 1; }
       - id: sign
+        if: steps.ready.outputs.found != '1'
         name: Signing key (repository secrets)
         env:
           KEYSTORE_B64: ${{ secrets.TOL_KEYSTORE_B64 }}
@@ -43,6 +53,7 @@ jobs:
           if [ -z "$KEYSTORE_B64" ]; then echo "::warning::Secrets TOL_KEYSTORE_B64 / TOL_STORE_PASSWORD are not set: this APK is signed with a temporary debug key. Add the two secrets so every build uses the same key and updates install over the old version."; exit 0; fi
           echo "$KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > android/app/tol-release.keystore
       - id: apk
+        if: steps.ready.outputs.found != '1'
         name: Build APK
         working-directory: android
         env:

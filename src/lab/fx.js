@@ -2,7 +2,7 @@
 import { h } from '../core.js';
 import { texHTML } from '../tex.js';
 const SUB = '₀₁₂₃₄₅₆₇₈₉', SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹'; const GR = { α: '\\alpha', β: '\\beta', Γ: '\\Gamma', γ: '\\gamma', Δ: '\\Delta', δ: '\\delta', Θ: '\\Theta', θ: '\\theta', λ: '\\lambda', μ: '\\mu', ν: '\\nu', π: '\\pi', ρ: '\\rho', Σ: '\\sum', σ: '\\sigma', φ: '\\varphi', Φ: '\\Phi', '∞': '\\infty', '□': '\\square' };
-const HALF = { '½': [1, 2], '¼': [1, 4], '¾': [3, 4] }; const isL = (c) => !!c && /\p{L}/u.test(c) && !GR[c] && !'ⁿᵏᵀ'.includes(c); const FN = new Set(['ln', 'max', 'min', 'exp', 'N', 'φ', 'Φ', 'P', 'C', 'E', 'BD', 'PV']);
+const HALF = { '½': [1, 2], '¼': [1, 4], '¾': [3, 4] }; const isL = (c) => !!c && /\p{L}/u.test(c) && !GR[c] && !'ⁿᵏᵀ'.includes(c); const FN = new Set(['ln', 'max', 'min', 'exp', 'N', 'φ', 'Φ', 'P', 'C', 'E', 'BD', 'PV', 'sin', 'cos', 'max', 'min']);
 function lex(s) { const o = []; let i = 0; const push = (t, v, x = {}) => o.push({ t, v, sp: s[i - 1] === ' ' || i === 0, at: i, ...x });
   while (i < s.length) { const c = s[i]; if (c === ' ') { i++; continue; } let m;
     if ((m = /^(?:%|[$€£₺])?\d[\d,]*(?:\.\d+)?%?|^\.\d+/.exec(s.slice(i)))) { let v = m[0].replace(/,+$/, ''); if (/,/.test(v) && !/^\D?\d{1,3}(,\d{3})+(\.\d+)?%?$/.test(v)) v = v.slice(0, v.indexOf(',')); push('num', v); i += v.length; continue; }
@@ -23,7 +23,7 @@ const esc = (v) => v.replace(/([%$#&_{}])/g, '\\$1').replace(/€/g, '\\text{€
 const bare = (a) => (a.k === 'par' ? a.a : a); const tall = (a) => /"k":"(div|half)"/.test(JSON.stringify(a));
 export function toTex(a, d = 0) { const t = (x, e = d) => toTex(x, e); switch (a.k) {
   case 'num': return esc(a.v); case 'half': return `\\tfrac{${HALF[a.v][0]}}{${HALF[a.v][1]}}`; case 'word': return /^(IV|ATM|BF|RR|OTM|ITM|FX|DV)$/.test(a.v) ? `\\mathrm{${a.v}}` : `\\text{${a.v}}`;
-  case 'id': { const v = GR[a.v] || (a.v.length > 1 ? `\\mathrm{${a.v}}` : a.v); return a.sub ? `${v}_{${a.sub}}` : v + ' '; } case 'fn': { const v = { ln: '\\ln', max: '\\max', min: '\\min', exp: '\\exp' }[a.v] || GR[a.v] || (a.v.length > 1 ? `\\mathrm{${a.v}}` : a.v); return `${v}${a.sub ? `_{${a.sub}}` : ''}${br(a.a, t)}`; }
+  case 'id': { const v = GR[a.v] || (a.v.length > 1 ? `\\mathrm{${a.v}}` : a.v); return a.sub ? `${v}_{${a.sub}}` : v + ' '; } case 'fn': { const v = { ln: '\\ln', max: '\\max', min: '\\min', exp: '\\exp', sin: '\\sin', cos: '\\cos' }[a.v] || GR[a.v] || (a.v.length > 1 ? `\\mathrm{${a.v}}` : a.v); return `${v}${a.sub ? `_{${a.sub}}` : ''}${br(a.a, t)}`; }
   case 'sqrt': return `\\sqrt{${t(a.a)}}`; case 'abs': return `\\left|${t(a.a)}\\right|`; case 'par': return a.c === '[' ? `\\left[${t(a.a)}\\right]` : br(a.a, t); case 'pow': return `${t(a.a)}^{${t(bare(a.b), 2)}}`; case 'fact': return `${t(a.a)}!`; case 'pct': return `${t(a.a)}\\%`;
   case 'un': return `${OP[a.op]}${t(a.a)}`; case 'pre': return `${OP[a.op]}\\,${t(a.a)}`; case 'bin': return `${t(a.a)}${OP[a.op]} ${t(a.b)}`; case 'div': return `${d ? '\\frac' : '\\dfrac'}{${t(bare(a.a), d + 1)}}{${t(bare(a.b), d + 1)}}`;
   case 'imp': return a.a.map((x, i) => (i && (x.k === 'word' || a.a[i - 1].k === 'word' || (x.k === 'num' && a.a[i - 1].k !== 'num')) ? '\\ ' : i ? '\\,' : '') + t(x)).join(''); case 'row': return a.a.map((x) => (x.k === 'rel' ? REL[x.v] + ' ' : t(x))).join(' '); default: return ''; } }
