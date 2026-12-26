@@ -1,6 +1,6 @@
 // Facts to know by heart: fractions as decimals and squares. Data, memory hooks, grading, review plan. Pure functions, no DOM.
 import { P, trEnd } from './dsl.js';
-import { BAS } from './bas.js';
+import { BAS } from './bas2.js';
 const gcd = (a, b) => (b ? gcd(b, a % b) : a);
 const FS = [['f1', P('Halves to fifths', 'Yarım, üçte, dörtte, beşte'), [2, 3, 4, 5]], ['f2', P('Sixths and eighths', 'Altıda ve sekizde'), [6, 8]], ['f3', P('Sevenths and ninths', 'Yedide ve dokuzda'), [7, 9]], ['f4', P('Tenths, elevenths, twelfths', 'Onda, on birde, on ikide'), [10, 11, 12]], ['f5', P('Sixteenths', 'On altıda'), [16]]];
 const ONE = [13, 14, 15, 17, 18, 19, 20, 25, 30, 40, 50];
@@ -12,6 +12,7 @@ for (const [id, name, ds] of FS) { const s = { id, t: 'f', n: name, ids: [] }; S
 { const s = { id: 'f6', t: 'f', n: P('1/13 to 1/50', '1/13 ile 1/50 arası'), ids: [] }; SETS.push(s); for (const d of ONE) frac(s, 1, d); }
 for (const [id, name, x, y] of SQ) { const s = { id, t: 's', n: name, ids: [] }; SETS.push(s); for (let k = x; k <= y; k++) add(s, { id: 's' + k, t: 's', a: k, v: k * k }); }
 for (const b of BAS) { const s = { id: b.id, t: b.t, n: b.n, d: b.d, ids: [] }; SETS.push(s); for (const f of b.f) add(s, f); }
+export const nTx = (f) => { const v = f.v; return Math.abs(v * 1000 - Math.round(v * 1000)) < 1e-7 ? String(+v.toFixed(3)) : Math.abs(v) < 0.1 ? v.toFixed(3) : v.toFixed(2); };
 export const setOf = (id) => SETS.find((s) => s.id === id);
 // ---------- how a value is written ----------
 export const exact = (f) => f.t === 's' || Math.abs(f.v * 1e5 - Math.round(f.v * 1e5)) < 1e-7;
@@ -29,11 +30,11 @@ export const hint = (f) => (f.hook ? hook(f).map((t) => (/:/.test(t) ? t.replace
 const cut = (y, v) => { const s = String(+y.toFixed(6)); const k = (s.split('.')[1] || '').length; if (k < 2 || k > 3) return false; const m = 10 ** k; return Math.abs(y * m - Math.floor(v * m + 1e-9)) < 1e-6 || Math.abs(y * m - Math.round(v * m)) < 1e-6; };
 // ---------- grading. dir '>' : fraction to decimal, number to square; '<' : back ----------
 export function check(f, dir, txt) { const t = String(txt).trim().replace(/\s/g, '').replace(',', '.').replace(/^%(.+)$/, '$1%'); if (!t) return { bad: 1 };
-  if (f.t === 'n') { const m = t.match(/^(\d*\.?\d+|\d+\/\d+)$/); if (!m) return { bad: 1 }; const [a, b] = t.split('/'); const y = b ? a / b : parseFloat(t); const ok = Math.abs(y - f.v) <= (Number.isInteger(f.v * 10) ? 1e-9 : 0.0051); return { ok, y, near: !ok && !b && !Number.isInteger(f.v * 10) && (Math.abs(y - Math.round(f.v * 10) / 10) < 1e-9 || Math.abs(y - Math.floor(f.v * 10) / 10) < 1e-9) }; }
+  if (f.t === 'n') { const m = t.match(/^(\d*\.?\d+|\d+\/\d+)$/); if (!m) return { bad: 1 }; const [a, b] = t.split('/'); const y = b ? a / b : parseFloat(t); const ok = Math.abs(y - f.v) <= (f.tl ?? (Number.isInteger(f.v * 10) ? 1e-9 : 0.0051)); return { ok, y, near: !ok && !b && f.tl == null && !Number.isInteger(f.v * 10) && (Math.abs(y - Math.round(f.v * 10) / 10) < 1e-9 || Math.abs(y - Math.floor(f.v * 10) / 10) < 1e-9) }; }
   if (f.t === 'p' && t.includes('/')) { const m = t.match(/^(\d+)\/(\d+)$/); if (!m || !+m[2]) return { bad: 4 }; return { ok: +m[1] * f.b === +m[2] * f.a, y: t }; }
   if (f.t === 's') { if (!/^\d+$/.test(t)) return { bad: 1 }; return { ok: +t === (dir === '>' ? f.v : f.a), y: +t }; }
   if (dir === '<') { const m = t.match(/^(\d+)\/(\d+)$/); if (!m || !+m[2]) return { bad: 2 }; return { ok: +m[1] * f.b === +m[2] * f.a, y: t }; }
-  const m = t.match(/^(\d*\.?\d+|\d+\.)(%?)$/); if (!m) return { bad: f.t === 'p' ? 4 : 3 }; let y = parseFloat(m[1]); if (m[2] || y >= 1) y /= 100; const d = Math.abs(y - f.v); const ok = d <= (exact(f) ? 1e-6 : f.t === 'p' ? Math.min(0.00051, f.v * 0.0125) : 0.00051); return { ok, y, near: !ok && cut(y, f.v) }; }
+  const m = t.match(/^(\d*\.?\d+|\d+\.)(%?)$/); if (!m) return { bad: f.t === 'p' ? 4 : 3 }; let y = parseFloat(m[1]); if (m[2] || y >= 1) y /= 100; const d = Math.abs(y - f.v); const ok = d <= (exact(f) && f.t !== 'p' ? 1e-6 : f.t === 'p' ? Math.min(0.00051, f.v * 0.0125) : 0.00051); return { ok, y, near: !ok && cut(y, f.v) }; }
 // ---------- review plan: 1, 3, 7, 16, 35 days ----------
 export const GAP = [0, 1, 3, 7, 16, 35]; export const DAY = 864e5; export const SLOW = 8000; export const day0 = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
 export const keyOf = (id, dir) => id + dir; export const split = (k) => ({ id: k.slice(0, -1), dir: k.slice(-1) });
@@ -41,5 +42,5 @@ export function review(x = {}, ok, ms, now) { const b = x.b || 0, due = !x.due |
 export const dueKeys = (m, now) => Object.keys(m).filter((k) => FACT[split(k).id] && m[k].due <= now).sort((a, b) => m[a].due - m[b].due || m[a].b - m[b].b);
 export const known = (m, id, dirs) => dirs.every((d) => (m[id + d]?.b || 0) >= 3); export const seen = (m, id, dirs) => dirs.some((d) => m[id + d]);
 // a learning round: every key has to be right twice in a row; a miss comes back after two others
-export function queue(keys, need = 2) { const q = keys.slice(), hit = {}, miss = {}; return { left: () => q.length, total: keys.length, done: () => keys.filter((k) => !q.includes(k)).length, cur: () => q[0], answer(ok) { const k = q.shift(); if (ok) { hit[k] = (hit[k] || 0) + 1; if (hit[k] < (miss[k] ? 2 : need)) q.splice(Math.min(q.length, 4), 0, k); } else { miss[k] = (miss[k] || 0) + 1; hit[k] = 0; q.splice(Math.min(q.length, 2), 0, k); } }, miss }; }
+export function queue(keys, need = 2) { const q = keys.slice(), hit = {}, miss = {}; const left = {}; return { skip() { const k = q.shift(); left[k] = (left[k] || 0) + 1; if (left[k] < 2 && q.length) q.push(k); }, left: () => q.length, total: keys.length, done: () => keys.filter((k) => !q.includes(k)).length, cur: () => q[0], answer(ok) { const k = q.shift(); if (ok) { hit[k] = (hit[k] || 0) + 1; if (hit[k] < (miss[k] ? 2 : need)) q.splice(Math.min(q.length, 4), 0, k); } else { miss[k] = (miss[k] || 0) + 1; hit[k] = 0; q.splice(Math.min(q.length, 2), 0, k); } }, miss }; }
 

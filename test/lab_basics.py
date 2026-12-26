@@ -24,11 +24,11 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: pg.er.append(str(e))); pg.on('console', lambda m: pg.er.append(m.text) if m.type == 'error' else None)
         pg.goto(U); pg.evaluate(f"localStorage.setItem('tol.lang','{lang}');localStorage.setItem('tol.welcomed','true')"); pg.reload(); return pg
     go = lambda pg, h: (pg.goto(U + '#/lab/terms'), pg.goto(U + h), pg.wait_for_timeout(80)); shot = lambda pg, n, **k: OUT and pg.screenshot(path=f'{OUT}/{n}.png', **k); wide = lambda pg: pg.evaluate("document.documentElement.scrollWidth-innerWidth"); mem = lambda pg: pg.evaluate("JSON.parse(localStorage.getItem('tol.lab.mem')||'{}')")
-    pg = page(); pg.click('.side a:has-text("Zar ve kart")'); pg.wait_for_selector('.mm'); T('eight sets', pg.locator('.mm .osb').count() == 8); T('dice first', 'Tek zar' in pg.inner_text('.pt-now')); shot(pg, 'bs-home', full_page=True)
+    pg = page(); pg.click('.side a:has-text("Zar ve kart")'); pg.wait_for_selector('.mm'); T('all sets', pg.locator('.mm .osb').count() == 19, pg.locator('.mm .osb').count()); T('dice first', 'Tek zar' in pg.inner_text('.pt-now')); shot(pg, 'bs-home', full_page=True)
     for lang in ('tr', 'en'):
         g = page(lang=lang)
-        for s in ['d1', 'd2', 'd3', 'd4', 'c1', 'c2', 'c3', 'c4']:
-            go(g, '#/lab/basics/set?s=' + s); n = g.locator('.mch .hchip').count(); T('events ' + s, n >= 6); T('no two events read the same', len(set(g.locator('.mch .hchip').all_inner_texts())) == n)
+        for s in ['d1', 'd2', 'd3', 'd4', 'c1', 'c2', 'c3', 'c4', 'd5', 'd6', 'c5', 'c6', 'c7', 'y1', 'y2', 'o1', 'o2', 'o3', 'o4']:
+            go(g, '#/lab/basics/set?s=' + s); n = g.locator('.mch .hchip').count(); T('events ' + s, n >= 6); T('no two events read the same ' + s, len(set(g.locator('.mch .hchip').all_inner_texts())) == n)
             for i in range(n): g.locator('.mch .hchip').nth(i).click(); x = g.inner_text('.mm-x'); T(f'{s}.{i} shows result and reason', g.locator('.mm-x .katex').count() >= 1 and g.locator('.mm-h').inner_text() and not re.search('undefined|NaN', x), x)
             T('fits', wide(g) <= 0); x = g.inner_text('.main'); lang == 'en' and T('English only ' + s, not re.search('[ğışİ]', x), re.findall('.{12}[ğışİ].{12}', x)); lang == 'tr' and shot(g, 'bs-' + s, full_page=True)
         T('no errors ' + lang, not g.er, g.er)
@@ -50,7 +50,7 @@ with sync_playwright() as p:
     A.update({'İki zar: ortalama toplam': 7, 'toplam 10 ya da': Fr(1, 6), 'toplam 7 ya da üstü': Fr(21, 36), 'toplam 7 ya da 11': Fr(8, 36), 'toplam çift': Fr(1, 2)})
     for i in range(10): q = pg.inner_text('.mm-n.ask'); g3 = i % 3 != 2; sc += g3; pg.locator('.lb-in').fill(ans(q) if g3 else '1/50'); pg.keyboard.press('Enter')
     x = pg.inner_text('.mm'); T('marked', f'{sc} / 10' in x and pg.locator('.mm-r').count() == 10 - sc, x); shot(pg, 'bs-exam', full_page=True); pg.click('text=/Kaçan 3 taneyi/'); pg.wait_for_selector('.mm-t'); T('practises the missed', '/ 3' in pg.inner_text('.lb-top'))
-    go(pg, '#/lab/basics/table'); T('table', pg.locator('.mm-c').count() == 73, pg.locator('.mm-c').count()); shot(pg, 'bs-table', full_page=True); go(pg, '#/lab/memo/table'); T('other table unchanged', pg.locator('.mm-c').count() == 113); T('no errors', not pg.er, pg.er)
+    go(pg, '#/lab/basics/table'); T('table', pg.locator('.mm-c').count() == 185, pg.locator('.mm-c').count()); shot(pg, 'bs-table', full_page=True); go(pg, '#/lab/memo/table'); T('other table unchanged', pg.locator('.mm-c').count() == 113); T('no errors', not pg.er, pg.er)
     for vw in (360, 840):
         m = page(vw, 780, True)
         for h in ['', '/set?s=d2', '/set?s=c2', '/learn?s=c3', '/exam', '/table']: go(m, '#/lab/basics' + h); T(f'phone {vw} {h}', wide(m) <= 0, wide(m)); h == '/set?s=d2' and T('phone cells', m.evaluate("Math.min(...[...document.querySelectorAll('.lb-mx button')].map(e=>e.getBoundingClientRect().width))") >= 30); vw == 360 and shot(m, 'bs-m' + re.sub(r'\W', '', h))

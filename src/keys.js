@@ -16,6 +16,7 @@ export const ACTIONS = {
   mistakes: ['Ctrl+Shift+E', ['Mistake notebook', 'Hata defteri'], 'global'],
   flashcards: ['Ctrl+Shift+Y', ['Flashcards due', 'Zamanı gelen kartlar'], 'global'],
   ai: ['Ctrl+I', ['Open AI coach', 'AI koçu aç'], 'global'],
+  calc: ['Ctrl+J', ['Calculator', 'Hesap makinesi'], 'global'],
   snip: ['S', ['Select an area for the AI chat', 'AI sohbeti için alan seç'], 'global'],
 };
 const RESERVED = new Set(['Ctrl+C', 'Ctrl+V', 'Ctrl+X', 'Ctrl+A', 'Ctrl+Z', 'Ctrl+Y', 'Ctrl+Shift+Z', 'Alt+F4', 'Ctrl+W', 'Ctrl+N', 'Ctrl+T', 'Ctrl+Shift+I', 'F12', 'F11']);
@@ -79,7 +80,7 @@ export function confirmDlg(title, text, yesLabel, onYes) { return dialog(title, 
 // ---------- reference panel ----------
 export function shortcutPanel(gameKeys) {
   const rows = Object.entries(ACTIONS).map(([id, [, lab, sc]]) => h('tr', h('td', LL(lab)), h('td', h('span.kbd', binding(id) || '—')), h('td.dimc', { style: { fontSize: '11px' } }, { global: L('everywhere', 'her yerde'), game: '', lobby: L('topic pages', 'konu sayfaları') }[sc])));
-  const ans = [['Enter / Numpad Enter', L('submit the answer; continue after feedback', 'cevabı gönder; geri bildirimden sonra devam')], ['Esc', L('skip the question / close a dialog', 'soruyu geç / pencereyi kapat')], ['1–9, A–I', L('choose an option (instant in Instant mode)', 'seçenek seç (Anında modunda hemen gönderir)')], ['Y / N, T / F, B / S', L('yes/no, true/false, buy/sell where a game uses them', 'evet/hayır, doğru/yanlış, al/sat (oyun kullanıyorsa)')], ['↑ ↓ ← →', L('move between options, menu items and table rows', 'seçenekler, menü öğeleri ve tablo satırları arasında gez')], ['Tab / Shift+Tab', L('next / previous control', 'sonraki / önceki kontrol')], ['Space', L('activate the focused control', 'odaktaki kontrolü çalıştır')]];
+  const ans = [['Enter / Numpad Enter', L('submit the answer; continue after feedback', 'cevabı gönder; geri bildirimden sonra devam')], ['Enter ↵ (boş / empty)', L('skip the question when the box is empty', 'kutu boşken soruyu geç')], ['Esc', L('skip the question / close a dialog', 'soruyu geç / pencereyi kapat')], ['1–9, A–I', L('choose an option (instant in Instant mode)', 'seçenek seç (Anında modunda hemen gönderir)')], ['Y / N, T / F, B / S', L('yes/no, true/false, buy/sell where a game uses them', 'evet/hayır, doğru/yanlış, al/sat (oyun kullanıyorsa)')], ['↑ ↓ ← →', L('move between options, menu items and table rows', 'seçenekler, menü öğeleri ve tablo satırları arasında gez')], ['Tab / Shift+Tab', L('next / previous control', 'sonraki / önceki kontrol')], ['Space', L('activate the focused control', 'odaktaki kontrolü çalıştır')]];
   return dialog(L('Keyboard shortcuts', 'Klavye kısayolları'), h('div', h('table.keys', h('tbody', rows)), h('h3', { style: { marginTop: '12px' } }, L('Answering', 'Cevaplama')), h('table.keys', h('tbody', ans.map(([k, v]) => h('tr', h('td', h('span.kbd', k)), h('td', v))))), gameKeys ? h('div', h('h3', { style: { marginTop: '12px' } }, L('This game', 'Bu oyun')), h('div.note', gameKeys)) : null,
     h('div.note', { style: { marginTop: '8px' } }, L('Change any binding in Settings → Keyboard shortcuts.', 'Her kısayolu Ayarlar → Klavye kısayolları bölümünden değiştirebilirsin.'))));
 }

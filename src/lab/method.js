@@ -221,6 +221,22 @@ k-hop|List the numbers of heads that pay. Multiply each payment by its number of
 k-cop2|The open die lowers the strike for the other one. Subtract it from the strike, add what the six faces pay and divide by 6.|Açık zar, diğer zar için kullanımı düşürür. Onu kullanımdan çıkar, altı yüzün ödemelerini topla ve 6'ya böl.
 k-fil|Weigh the good case and the bad case by their chances and subtract. The case without a trade adds nothing.|İyi durumu ve kötü durumu olasılıklarıyla ağırlıkla ve çıkar. İşlemsiz durum bir şey katmaz.
 k-var|Find the one-sigma day of each position with volatility divided by 16. Join them by Pythagoras, with the correlation term, and multiply by 1.645.|Her pozisyonun bir sigmalık gününü oynaklık bölü 16 ile bul. Korelasyon terimiyle birlikte Pisagor ile birleştir, 1.645 ile çarp.
+q-odds|Add both numbers of the odds and put the second one on top. Backwards: bad share divided by good share.|Oranın iki sayısını topla, ikincisini üste koy. Tersi: kötülerin payı bölü iyilerin payı.
+q-fair|Multiply the chance by what comes back in all, which is odds plus 1. Above 1 the bet is good.|Olasılığı geri gelen toplamla, yani oran artı 1 ile çarp. 1'in üstündeyse bahis iyidir.
+q-need|Add your own call to the pot, then see what share of it your call is.|Kendi göreceğin parayı da pota ekle, sonra onun içindeki payına bak.
+q-par|Multiply the decimal odds one after the other. The chances multiply in the same way.|Ondalık oranları sırayla çarp. Olasılıklar da aynı şekilde çarpılır.
+q-3d|Know the climb 1, 3, 6, 10, 15, 21, 25, 27 for the totals 3 to 10. For 11 and above, use 21 minus the total.|3'ten 10'a toplamlar için 1, 3, 6, 10, 15, 21, 25, 27 dizisini bil. 11 ve üstünde 21 eksi toplamı kullan.
+q-bef|Write the ways of both totals and forget all others. The first one over their sum is the answer.|İki toplamın yollarını yaz, diğerlerini unut. İlkinin yolu bölü ikisinin toplamı cevaptır.
+q-alt|Find the chance that both miss. The rest is a round that decides something; the starter takes p out of it.|İkisinin de ıskalama olasılığını bul. Kalanı, sonuç veren turdur; başlayan bunun p kadarını alır.
+q-rou|Hits: numbers covered over 37 or 38. Cost: the pockets above 36 over all pockets, whatever the bet.|İsabet: oynadığın sayı bölü 37 ya da 38. Maliyet: 36'nın üstündeki yuva bölü tüm yuvalar, bahis ne olursa olsun.
+q-mar|All bets up to loss n add up to the next bet minus 1. The chance of that is q multiplied by itself n times.|n. kayba kadar bütün bahisler, sıradaki bahisten bir eksik eder. Olasılığı, q'nun n kez kendisiyle çarpımıdır.
+q-out|Double the outs and add a little: 9 outs give 18, the truth is about 19%.|Out sayısını ikiye katla, biraz ekle: 9 out 18 verir, doğrusu yaklaşık %19.
+q-two|Outs times 4. When you have more than 8 outs, take off the number above 8: 15 outs give 60 minus 7, about 53%.|Out sayısını 4 ile çarp. 8'den fazlaysa 8'in üstünü düş: 15 out, 60 eksi 7, yaklaşık %53.
+q-flop|Every helpful card is worth about 6% on the flop. Two of them: 12%. Six of them: 33%, a little less than 36%.|İşe yarayan her kart flop'ta yaklaşık %6 eder. İki kart: %12. Altı kart: %36'nın biraz altı, %33.
+q-call|Work in 46 parts: outs times the pot, minus the other cards times the call. Divide by 46 at the end.|46 parça üzerinden çalış: out çarpı pot, eksi kalan kartlar çarpı görme. En sonda 46'ya böl.
+q-cnt|Cross out one low card against one ten or ace. What is left over is the count. Then divide by the decks that are left.|Bir küçük kartı bir onluk ya da asla karşılıklı sil. Artan sayımdır. Sonra kalan desteye böl.
+q-ins|Take the tens that are left times 3. More than the cards left: take insurance. Fewer: leave it.|Kalan onlukları 3 ile çarp. Kalan karttan çoksa sigorta al, azsa alma.
+q-bust|21 minus your total is the largest safe card. Ranks above it times 4, minus the ones already open.|21 eksi elin, en büyük güvenli karttır. Üstündeki sıralar çarpı 4, eksi açılmış olanlar.
 `;
 for (const l of D.split('\n')) { const [id, a, b] = l.split('|'); if (b && byId[id]) byId[id].m = [a, b]; }
 export const METHODS = D.split('\n').filter(Boolean).map((l) => l.split('|')[0]);

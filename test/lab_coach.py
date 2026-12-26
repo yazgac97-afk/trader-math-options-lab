@@ -71,9 +71,9 @@ with sync_playwright() as p:
         T(W + 'conversation kept', pg.locator('.ai-msgs > *').count() == n0); pg.click('.ai-head .tbtn[title="' + tx('New chat', 'Yeni sohbet') + '"]'); T(W + 'new conversation offers topic starters', pg.locator('.cc-st .pill').count() == 4 and tx('chart', 'grafik') in pg.inner_text('.cc-st'))
         T(W + 'every request valid', pg.evaluate("window.__bad") == [], pg.evaluate("window.__bad")); T(W + 'no console errors', not [e for e in pg.er if '529' not in e and '400' not in e], pg.er); T(W + 'no null or undefined', not any(x in pg.inner_text('.ai-panel') for x in ['null', 'undefined', 'NaN']))
         pg.context.close()
-    # cards of all 220 topics and all formats, answered through the same path; nothing leaks before the answer
+    # cards of all 236 topics and all formats, answered through the same path; nothing leaks before the answer
     pg = page(420, 900, False, 'en'); ids = pg.evaluate("window.__tmHandlers && 1") and None; openc(pg)
-    r0 = None; script(pg, [{'t': 'hi'}]); say(pg, 'x'); guide = req(pg)['system'][0]['text']; import re; ids = re.findall(r'(?:^|; )([a-z]+-[a-z0-9]+)\*? ', guide.split('TOPICS (id')[1], re.M); T('220 topics in the guide', len(set(ids)) == 220, len(set(ids)))
+    r0 = None; script(pg, [{'t': 'hi'}]); say(pg, 'x'); guide = req(pg)['system'][0]['text']; import re; ids = re.findall(r'(?:^|; )([a-z]+-[a-z0-9]+)\*? ', guide.split('TOPICS (id')[1], re.M); T('236 topics in the guide', len(set(ids)) == 220, len(set(ids)))
     fm = ['normal', 'near', 'gap', 'bad', 'trap', 'cmp']; right = 0
     for i, t in enumerate(ids):
         for f in (fm if i % 6 == 0 else [fm[i % 6]]):

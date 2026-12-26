@@ -375,10 +375,45 @@ def model(q):
     if i in ('s-04', 's-08', 'g-gam', 'g-veg') and 'S = K' in t and 'IV' in t: S = f(r'K = ([\d.,]+?),? ', t); b = bs(S, S, tm(t), f(r'IV ([\d.]+)%', t) / 100, 0, 0, -1 if 'put' in t else 1); return {'s-04': b['p'], 's-08': 2 * b['p'], 'g-gam': b['g'], 'g-veg': b['v']}[i]
     if i == 'g-dst': F, K, x = f(r'F = ([\d.]+)', t), f(r'K = ([\d.]+)', t), f(r'T = ([\d.]+)', t); return bs(F, K, 1, x, 0, 0, 1 if 'Call' in t else -1)['d']
     return None
+def nmb(t): return [float(x) for x in re.findall(r'(?<![\w.])-?\d+(?:\.\d+)?', t)]
+DR2 = collections.Counter(a + b for a in range(1, 7) for b in range(1, 7)); DR3 = collections.Counter(sum(x) for x in itertools.product(range(1, 7), repeat=3))
+def qo(i, t, q):
+    x = nmb(t); D = r'(-?[\d,.]*\d)'
+    if i == 'q-odds': return x[1] / (x[0] + x[1]) if 'Odds of' in t else 100 / x[0] - 1
+    if i == 'q-fair': o, p = x[0], x[2] / 100; return sum(p * o * 100 if w else -(1 - p) * 100 for w in (1, 0))
+    if i == 'q-need': pot, bet = x[0], x[1]; return next(k / 1e6 for k in range(1, 10 ** 6) if k / 1e6 * (pot + bet) - (1 - k / 1e6) * bet >= -1e-3 * bet / 1000)
+    if i == 'q-par': os = [float(y) for y in re.search(r'odds ([\d., ]+?)\.(?: |$)', t).group(1).split(', ')]; m = math.prod(os); return m if 'Combined' in t else 100 * ((g1(r'wins with ' + D, t) / 100) ** len(os) * m - 1)
+    if i == 'q-3d': k = int(re.search(r'total of (\d+)', t).group(1)); return sum(v for s, v in DR3.items() if (s >= k if 'or more' in t else s <= k if 'or less' in t else s == k)) / 216
+    if i == 'q-bef': L = [int(y) for y in re.findall(r'(?:total of|before) (\d+)', t)]; w = sum((1 - sum(DR2[y] for y in L) / 36) ** k * DR2[L[0]] / 36 for k in range(3000)); return w
+    if i == 'q-alt':
+        a, b = [eval(y) for y in re.findall(r'(\d+/\d+)', t)]; w = [0, 0]; live = 1.0
+        for k in range(4000): p = (a, b)[k % 2]; w[k % 2] += live * p; live *= 1 - p
+        return w[1 if 'go second' in t else 0]
+    if i == 'q-rou':
+        N = int(g1(r'\(' + D + ' pockets', t)); k = int(g1(D + ' number', t))
+        if 'one spin' in t: return k / N
+        if 'at least one' in t: return 1 - (1 - k / N) ** int(g1('for ' + D + ' spins', t))
+        B = g1(r'stake ' + D, t); return -(B / k * 36 * k / N - B)
+    if i == 'q-mar':
+        k = int(re.search(r'after (\d+) losses|of (\d+) losses', t).group(1) or re.search(r'of (\d+) losses', t).group(1)); qq = 19 / 37
+        if 'lost in all' in t: return sum(2 ** j for j in range(k))
+        if 'Chance of' in t: return qq ** k
+        return sum(qq ** j * (1 - qq) * (2 ** j - sum(2 ** m for m in range(j))) for j in range(k)) - qq ** k * sum(2 ** j for j in range(k))
+    if i in ('q-out', 'q-two'):
+        o = int(g1(D + ' outs', t)); N = 46 if 'turn. ' in t else 47
+        if i == 'q-out': return o / N
+        return sum(1 for a in range(47) for b in range(47) if a != b and (a < o or b < o)) / (47 * 46)
+    if i == 'q-flop':
+        if 'all three' in t: return 11 / 50 * 10 / 49 * 9 / 48
+        k = 2 if 'of that rank' in t else 6 if 'ace-king' in t else 3 if 'ace-ten' in t else 4 if 'nines' in t else 8; return 1 - math.prod((50 - k - j) / (50 - j) for j in range(3))
+    if i == 'q-call': o, pot, cl = g1(D + ' outs', t), g1(r'pot is ' + D, t), g1(r'call ' + D, t); return (o * pot - (46 - o) * cl) / 46
+    if i == 'q-cnt': c = sum(1 if 2 <= r <= 6 else -1 if r == 1 or r >= 10 else 0 for r, s in vis(q)); return c if 'running' not in t else (float(re.search(r'count was (-?\d+)', t).group(1)) + c) / g1(D + ' decks', t)
+    if i == 'q-ins': d, seen = g1('^' + D, t), g1(D + ' cards? (?:is|are) out', t); m = re.search(r'(\d+) of them', t); tn = 16 * d - (int(m.group(1)) if m else 0); N = 52 * d - seen; return 100 * (2 * tn / N - (N - tn) / N)
+    if i == 'q-bust': h = vis(q); v = lambda c: min(10, c[0]); rest = [c for c in D52 if c not in h]; return sum(v(h[0]) + v(h[1]) + v(c) > 21 for c in rest) / len(rest)
 ok = collections.Counter(); bad = collections.defaultdict(list); sk = collections.Counter(); mo = 0
 for q in Q:
     try:
-        y = fresh(q['id'], q['q'], q.get('c') or '', q) if q['id'][:2] in ('gx', 'o-', 'k-') else oracle(q)
+        y = qo(q['id'], q['q'].replace('−', '-'), q) if q['id'][:2] == 'q-' else fresh(q['id'], q['q'], q.get('c') or '', q) if q['id'][:2] in ('gx', 'o-', 'k-') else oracle(q)
     except Exception as e: bad[q['id']].append(('EXC ' + repr(e), q['q'], q['a'])); continue
     if y is None: sk[q['id']] += 1; continue
     if abs(y - q['a']) > max(2e-6 * abs(y), 1e-6 if q['id'] not in ('e-kel', 'h-att') else 2e-2, q['tol'] * (.6 if q['id'] in ('f-nor', 'g-veg', 'v-evt', 's-otm', 's-dte', 'g-the', 'g-lnk', 'a-tch', 'x-atm', 'o-stg', 'o-csp', 'o-fly', 'o-itm', 'o-spd', 'gx-spd', 'gx-zom', 'gx-van', 'gx-cha', 'gx-col', 'gx-vom', 'gx-del', 'gx-the') else .35)): bad[q['id']].append((y, q['q'], q['a']))

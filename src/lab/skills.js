@@ -1,10 +1,11 @@
-import './s1.js'; import './s2.js'; import './s3.js'; import './s5.js'; import './s4.js';
+import './s1.js'; import './s2.js'; import './s3.js'; import './s5.js'; import './s4.js'; import './s6.js';
 export { SK, byId, make, P, n, pn, sg, LVL, GEN_VERSION } from './dsl.js';
 export const AC = [
   ['cards', ['Cards', 'Kartlar'], ['Totals, remaining decks, higher or lower, five-card hands.', 'Toplamlar, kalan deste, büyük-küçük, beş kartlık eller.']],
   ['dice', ['Dice', 'Zarlar'], ['The 36 cells, information, rerolls and options on dice.', '36 hücre, bilgi, yeniden atma ve zar üzerine opsiyon.']],
   ['coins', ['Coins', 'Yazı tura'], ['Sequences, runs, waiting times, hidden coins, ruin.', 'Diziler, seriler, bekleme süreleri, gizli para, iflas.']],
   ['prob', ['Probability', 'Olasılık'], ['Counting, conditioning, Bayes, normal, choosing a method.', 'Sayma, koşullama, Bayes, normal, yöntem seçme.']],
+  ['odds', ['Odds, casino and poker', 'Oran, casino ve poker'], ['Odds, dice races, roulette, outs, pot odds, blackjack.', 'Oranlar, zar yarışları, rulet, out, pot oranı, blackjack.']],
   ['mm', ['Edge and market making', 'Avantaj ve piyasa yapıcılık'], ['Fair value against a price, sizing, inventory, being filled.', 'Fiyata karşı adil değer, adet, envanter, emrin dolması.']],
   ['mental', ['Mental maths', 'Zihinden matematik'], ['Fast arithmetic, percent, roots, interest, notionals.', 'Hızlı aritmetik, yüzde, kök, faiz, nominal.']],
   ['frac', ['Fractions and tables', 'Kesirler ve tablolar'], ['Numbers worth knowing by heart.', 'Ezbere bilmeye değer sayılar.']],

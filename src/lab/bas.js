@@ -1,10 +1,10 @@
 // Dice and cards: the basic probabilities. Each fact has its picture (faces, 36 cells, 52 cards) and a hook.
 import { P } from './dsl.js';
-export const BAS = []; let cur; const set = (id, t, n, d) => BAS.push((cur = { id, t, n, d, f: [] }));
+export const BAS = []; let cur; export const set = (id, t, n, d) => BAS.push((cur = { id, t, n, d, f: [] }));
 const gcd = (a, b) => (b ? gcd(b, a % b) : a);
 // p: probability r[0]/r[1]; n: a plain number
-const p = (k, q, r, hook, pic) => { const g = gcd(r[0], r[1]); cur.f.push({ id: cur.id + k, t: 'p', q, r, a: r[0] / g, b: r[1] / g, v: r[0] / r[1], hook, pic }); }; const n = (k, q, v, hook, pic, tx) => cur.f.push({ id: cur.id + k, t: 'n', q, v, hook, pic, tx });
-const D1 = (f) => ({ t: 'die', on: [1, 2, 3, 4, 5, 6].filter(f) }); const D2 = (f) => ({ t: 'grid', on: [1, 2, 3, 4, 5, 6].flatMap((a) => [1, 2, 3, 4, 5, 6].filter((b) => f(a, b)).map((b) => a * 10 + b)) }); const S4 = ['♠', '♥', '♦', '♣']; const CD = (f, gone = []) => ({ t: 'deck', on: S4.flatMap((s) => Array.from({ length: 13 }, (_, i) => i + 1).filter((r) => f(r, s) && !gone.includes(r + s)).map((r) => r + s)), gone }); const ST = (...x) => ({ t: 'mul', x });
+export const p = (k, q, r, hook, pic) => { const g = gcd(r[0], r[1]); cur.f.push({ id: cur.id + k, t: 'p', q, r, a: r[0] / g, b: r[1] / g, v: r[0] / r[1], hook, pic }); }; export const n = (k, q, v, hook, pic, tx, tl) => cur.f.push({ id: cur.id + k, t: 'n', q, v, hook, pic, tx, tl });
+export const D1 = (f) => ({ t: 'die', on: [1, 2, 3, 4, 5, 6].filter(f) }); export const D2 = (f) => ({ t: 'grid', on: [1, 2, 3, 4, 5, 6].flatMap((a) => [1, 2, 3, 4, 5, 6].filter((b) => f(a, b)).map((b) => a * 10 + b)) }); const S4 = ['♠', '♥', '♦', '♣']; export const CD = (f, gone = []) => ({ t: 'deck', on: S4.flatMap((s) => Array.from({ length: 13 }, (_, i) => i + 1).filter((r) => f(r, s) && !gone.includes(r + s)).map((r) => r + s)), gone }); export const ST = (...x) => ({ t: 'mul', x });
 const red = (s) => s === '♥' || s === '♦';
 set('d1', 'd', P('One die', 'Tek zar'), P('Six faces, each 1/6. Count the faces that fit.', 'Altı yüz, her biri 1/6. Uygun yüzleri say.'));
 p('a', P('One die: a six?', 'Tek zar: altı gelir mi?'), [1, 6], P('One face of six: 16.67%.', 'Altı yüzden biri: %16.67.'), D1((x) => x === 6));
