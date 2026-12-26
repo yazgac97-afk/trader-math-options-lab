@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Animus</string>
+    <string name="title_activity_main">Animus</string>
+    <string name="package_name">com.eray.animus</string>
+    <string name="custom_url_scheme">com.eray.animus</string>
+</resources>

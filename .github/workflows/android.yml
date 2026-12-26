@@ -6,6 +6,7 @@ name: Build Trader Math Options Lab APK
 on:
   push:
     branches: [main]
+    paths-ignore: ['animus/**', '.github/workflows/animus.yml']
   workflow_dispatch:
 
 permissions:

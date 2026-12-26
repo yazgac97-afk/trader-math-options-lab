@@ -1,0 +1,49 @@
+name: Build Animus APK
+
+# Builds the Android app in the folder animus/ from source and replaces the release "animus". The Options Lab release stays "latest".
+# With the secrets ANIMUS_KEYSTORE_B64 and ANIMUS_STORE_PASSWORD every APK has the same signature and installs over the previous one.
+# Without them the APK carries a temporary debug signature.
+on:
+  push:
+    branches: [main]
+    paths: ['animus/**', '.github/workflows/animus.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - name: Check the questions, build the web app, copy it into Android
+        run: |
+          set -o pipefail
+          ( npm ci && cd animus && sh test/run_engine.sh && mkdir -p www && npm run build && npx cap sync android ) 2>&1 | tee web.log || { tail -n 25 web.log | sed 's/^/::error::/'; exit 1; }
+          echo "sdk.dir=$ANDROID_HOME" > animus/android/local.properties
+      - name: Signing key (repository secrets)
+        env: { KEYSTORE_B64: '${{ secrets.ANIMUS_KEYSTORE_B64 }}' }
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "::warning::No signing secrets: this APK has a temporary debug signature."; exit 0; fi
+          echo "$KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > animus/android/app/animus-release.keystore
+      - name: Build APK
+        working-directory: animus/android
+        env: { ANIMUS_STORE_PASSWORD: '${{ secrets.ANIMUS_STORE_PASSWORD }}', ANIMUS_VERSION_CODE: '${{ github.run_number }}' }
+        run: |
+          chmod +x gradlew
+          if [ -f app/animus-release.keystore ] && [ -n "$ANIMUS_STORE_PASSWORD" ]; then TASK=assembleRelease; OUT=app/build/outputs/apk/release/app-release.apk; else TASK=assembleDebug; OUT=app/build/outputs/apk/debug/app-debug.apk; fi
+          ./gradlew $TASK --no-daemon --console=plain > ../gradle.log 2>&1 || { grep -E "error|Error|FAILURE|What went wrong|> " ../gradle.log | tail -n 30 | sed 's/^/::error::/'; exit 1; }
+          cp "$OUT" ../../Animus.apk; ls -la ../../Animus.apk
+      - name: Publish the release "animus"
+        env: { GH_TOKEN: '${{ github.token }}', REPO: '${{ github.repository }}' }
+        run: |
+          VER=$(node -p "require('./animus/package.json').version"); BUILD=$(date -u +%Y.%m.%d)-${{ github.run_number }}
+          gh release delete animus --repo "$REPO" --yes --cleanup-tag || true
+          cp Animus.apk "Animus-$VER.apk"
+          gh release create animus "Animus-$VER.apk" --repo "$REPO" --target "${{ github.sha }}" --latest=false --title "Animus $VER — Android ($BUILD)" \
+            --notes "Animus $VER, Android APK. Telefonda Animus-$VER.apk dosyasını indirip aç. Bütün veriler telefonda kalır; AI varsayılan kapalı. Kişisel kullanım içindir."

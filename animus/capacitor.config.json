@@ -1,0 +1,1 @@
+{ "appId": "com.eray.animus", "appName": "Animus", "webDir": "www", "android": { "backgroundColor": "#101215", "allowMixedContent": false, "webContentsDebuggingEnabled": false } }

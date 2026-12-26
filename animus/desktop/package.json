@@ -1,0 +1,1 @@
+{ "name": "animus", "productName": "Animus", "version": "1.0.0", "description": "Private trainer for reading people", "main": "main.js", "author": "Eray Yazgaç", "private": true }
