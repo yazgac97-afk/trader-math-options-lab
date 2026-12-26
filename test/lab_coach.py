@@ -73,7 +73,7 @@ with sync_playwright() as p:
         pg.context.close()
     # cards of all 236 topics and all formats, answered through the same path; nothing leaks before the answer
     pg = page(420, 900, False, 'en'); ids = pg.evaluate("window.__tmHandlers && 1") and None; openc(pg)
-    r0 = None; script(pg, [{'t': 'hi'}]); say(pg, 'x'); guide = req(pg)['system'][0]['text']; import re; ids = re.findall(r'(?:^|; )([a-z]+-[a-z0-9]+)\*? ', guide.split('TOPICS (id')[1], re.M); T('236 topics in the guide', len(set(ids)) == 220, len(set(ids)))
+    r0 = None; script(pg, [{'t': 'hi'}]); say(pg, 'x'); guide = req(pg)['system'][0]['text']; import re; ids = re.findall(r'(?:^|; )([a-z]+-[a-z0-9]+)\*? ', guide.split('TOPICS (id')[1], re.M); T('236 topics in the guide', len(set(ids)) == 236, len(set(ids)))
     fm = ['normal', 'near', 'gap', 'bad', 'trap', 'cmp']; right = 0
     for i, t in enumerate(ids):
         for f in (fm if i % 6 == 0 else [fm[i % 6]]):
