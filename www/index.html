@@ -7602,8 +7602,8 @@ body.in-game .gtop .back-link{min-height:40px;display:inline-flex;align-items:ce
         throw new ParseError("Expected \\\\ or \\cr or \\end", parser.nextToken);
       }
     }
-    var row3 = [];
-    var body = [row3];
+    var row4 = [];
+    var body = [row4];
     for (var i = 0; i < parsedRows.length; i++) {
       var rowNodes = parsedRows[i];
       var cell = newCell();
@@ -7611,7 +7611,7 @@ body.in-game .gtop .back-link{min-height:40px;display:inline-flex;align-items:ce
         if (!isStartOfArrow(rowNodes[j])) {
           cell.body.push(rowNodes[j]);
         } else {
-          row3.push(cell);
+          row4.push(cell);
           j += 1;
           var arrowChar = assertSymbolNodeType(rowNodes[j]).text;
           var labels = new Array(2);
@@ -7656,17 +7656,17 @@ body.in-game .gtop .back-link{min-height:40px;display:inline-flex;align-items:ce
             // CD is always displaystyle.
             resetFont: true
           };
-          row3.push(wrappedArrow);
+          row4.push(wrappedArrow);
           cell = newCell();
         }
       }
       if (i % 2 === 0) {
-        row3.push(cell);
+        row4.push(cell);
       } else {
-        row3.shift();
+        row4.shift();
       }
-      row3 = [];
-      body.push(row3);
+      row4 = [];
+      body.push(row4);
     }
     parser.gullet.endGroup();
     parser.gullet.endGroup();
@@ -9295,8 +9295,8 @@ body.in-game .gtop .back-link{min-height:40px;display:inline-flex;align-items:ce
       }
     }
     parser.gullet.beginGroup();
-    var row3 = [];
-    var body = [row3];
+    var row4 = [];
+    var body = [row4];
     var rowGaps = [];
     var hLinesBeforeRow = [];
     var tags = autoTag != null ? [] : void 0;
@@ -9335,10 +9335,10 @@ body.in-game .gtop .back-link{min-height:40px;display:inline-flex;align-items:ce
           body: [cell]
         };
       }
-      row3.push(cell);
+      row4.push(cell);
       var next2 = parser.fetch().text;
       if (next2 === "&") {
-        if (maxNumCols && row3.length === maxNumCols) {
+        if (maxNumCols && row4.length === maxNumCols) {
           if (singleRow || colSeparationType) {
             throw new ParseError("Too many tab characters: &", parser.nextToken);
           } else {
@@ -9348,7 +9348,7 @@ body.in-game .gtop .back-link{min-height:40px;display:inline-flex;align-items:ce
         parser.consume();
       } else if (next2 === "\\end") {
         endRow();
-        if (row3.length === 1 && cell.type === "styling" && cell.body.length === 1 && cell.body[0].type === "ordgroup" && cell.body[0].body.length === 0 && (body.length > 1 || !emptySingleRow)) {
+        if (row4.length === 1 && cell.type === "styling" && cell.body.length === 1 && cell.body[0].type === "ordgroup" && cell.body[0].body.length === 0 && (body.length > 1 || !emptySingleRow)) {
           body.pop();
         }
         if (hLinesBeforeRow.length < body.length + 1) {
@@ -9364,8 +9364,8 @@ body.in-game .gtop .back-link{min-height:40px;display:inline-flex;align-items:ce
         rowGaps.push(size ? size.value : null);
         endRow();
         hLinesBeforeRow.push(getHLines(parser));
-        row3 = [];
-        body.push(row3);
+        row4 = [];
+        body.push(row4);
         beginRow();
       } else {
         throw new ParseError("Expected & or \\\\ or \\cr or \\end", parser.nextToken);
@@ -9560,14 +9560,14 @@ body.in-game .gtop .back-link{min-height:40px;display:inline-flex;align-items:ce
       }
       var colElems = [];
       for (r2 = 0; r2 < nr; ++r2) {
-        var row3 = body[r2];
-        var elem = row3.cells[c];
+        var row4 = body[r2];
+        var elem = row4.cells[c];
         if (!elem) {
           continue;
         }
-        var _shift2 = row3.pos - offset;
-        elem.depth = row3.depth;
-        elem.height = row3.height;
+        var _shift2 = row4.pos - offset;
+        elem.depth = row4.depth;
+        elem.height = row4.height;
         colElems.push({
           type: "elem",
           elem,
@@ -9643,20 +9643,20 @@ body.in-game .gtop .back-link{min-height:40px;display:inline-flex;align-items:ce
     var tag = new MathNode("mtd", [], ["mml-eqn-num"]);
     for (var i = 0; i < group2.body.length; i++) {
       var rw = group2.body[i];
-      var row3 = [];
+      var row4 = [];
       for (var j = 0; j < rw.length; j++) {
-        row3.push(new MathNode("mtd", [buildGroup2(rw[j], options)]));
+        row4.push(new MathNode("mtd", [buildGroup2(rw[j], options)]));
       }
       if (group2.tags && group2.tags[i]) {
-        row3.unshift(glue);
-        row3.push(glue);
+        row4.unshift(glue);
+        row4.push(glue);
         if (group2.leqno) {
-          row3.unshift(tag);
+          row4.unshift(tag);
         } else {
-          row3.push(tag);
+          row4.push(tag);
         }
       }
-      tbl2.push(new MathNode("mtr", row3));
+      tbl2.push(new MathNode("mtr", row4));
     }
     var table3 = new MathNode("mtable", tbl2);
     var gap2 = group2.arraystretch === 0.5 ? 0.1 : 0.16 + group2.arraystretch - 1 + (group2.addJot ? 0.09 : 0);
@@ -9766,19 +9766,19 @@ body.in-game .gtop .back-link{min-height:40px;display:inline-flex;align-items:ce
       numCols = numMaths * 2;
     }
     var isAligned = !numCols;
-    res.body.forEach(function(row3) {
-      for (var _i4 = 1; _i4 < row3.length; _i4 += 2) {
-        var styling = assertNodeType(row3[_i4], "styling");
+    res.body.forEach(function(row4) {
+      for (var _i4 = 1; _i4 < row4.length; _i4 += 2) {
+        var styling = assertNodeType(row4[_i4], "styling");
         var ordgroup = assertNodeType(styling.body[0], "ordgroup");
         ordgroup.body.unshift(emptyGroup);
       }
       if (!isAligned) {
-        var curMaths = row3.length / 2;
+        var curMaths = row4.length / 2;
         if (numMaths < curMaths) {
-          throw new ParseError("Too many math in a row: " + ("expected " + numMaths + ", but got " + curMaths), row3[0]);
+          throw new ParseError("Too many math in a row: " + ("expected " + numMaths + ", but got " + curMaths), row4[0]);
         }
-      } else if (numCols < row3.length) {
-        numCols = row3.length;
+      } else if (numCols < row4.length) {
+        numCols = row4.length;
       }
     });
     for (var _i5 = 0; _i5 < numCols; ++_i5) {
@@ -9884,7 +9884,7 @@ body.in-game .gtop .back-link{min-height:40px;display:inline-flex;align-items:ce
         }
       }
       var res = parseArray(context.parser, payload, dCellStyle(context.envName));
-      var numCols = Math.max(0, ...res.body.map((row3) => row3.length));
+      var numCols = Math.max(0, ...res.body.map((row4) => row4.length));
       res.cols = new Array(numCols).fill({
         type: "align",
         align: colAlign
@@ -15531,10 +15531,6 @@ body.in-game .gtop .back-link{min-height:40px;display:inline-flex;align-items:ce
     }
     return root2;
   }
-  function mathifyAI(html) {
-    return html.replace(/\$\$([\s\S]+?)\$\$/g, (_, m) => texHTML(unesc(m), true)).replace(/\$([^$\n<]+?)\$/g, (all4, m) => /^\d/.test(m) && !/[\\^_={}]/.test(m) && !/^[\d.,]+(?:\s*[-+×=%/()]\s*[\d.,]*)*$/.test(m) ? all4 : texHTML(unesc(m), false)).replace(/\\\[([\s\S]+?)\\\]/g, (_, m) => texHTML(unesc(m), true)).replace(/\\\(([\s\S]+?)\\\)/g, (_, m) => texHTML(unesc(m), false));
-  }
-  var unesc = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/<br>/g, " ");
   var SKIP = ".katex, .numpad, .in-prev, code, pre, textarea, input, select, option, script, style, svg, .kbd, .kcap, .qa-keys, .opt .k, .ibar, .ib, .gtop, .crumbs, .card, .die, .seg, .chip, .tbtn, nav.sb, .top, .statusbar, [data-nomath], [data-live], [contenteditable], .mathd, .mathi, .mtx, .fx-src";
   var isL = (c) => !!c && new RegExp("\\p{L}", "u").test(c);
   var isD = (c) => !!c && c >= "0" && c <= "9";
@@ -16311,6 +16307,518 @@ body.in-game .gtop .back-link{min-height:40px;display:inline-flex;align-items:ce
   }
   var OPT_CSS = `.opg{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}.ops{display:flex;align-items:center;gap:14px;justify-content:space-between;min-height:46px;padding:4px 0;border:0;border-bottom:1px solid var(--bd);background:transparent;color:var(--tx);font:400 15px var(--sans);text-align:left;cursor:pointer}.ops small{display:block;color:var(--dim);font-size:13px}.ops i{flex:none;position:relative;width:42px;height:24px;border-radius:999px;background:var(--bd2,#b9b1aa);transition:background .15s}.ops i::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}.ops[aria-checked=true] i{background:var(--acc)}.ops[aria-checked=true] i::after{transform:translateX(18px)}.ops:hover span{color:var(--acc)}.ops:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}.no-bub .ai-bub{display:none!important}.no-move *,.no-move *::before,.no-move *::after{animation:none!important;transition:none!important}.opp .sgm{max-width:460px;margin-bottom:16px}@media(max-width:560px){.opg{grid-template-columns:minmax(0,1fr)}.ops{min-height:50px}}`;
 
+  // src/lab/fx.js
+  var SUB = "₀₁₂₃₄₅₆₇₈₉";
+  var SUP2 = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+  var GR = { α: "\\alpha", β: "\\beta", Γ: "\\Gamma", γ: "\\gamma", Δ: "\\Delta", δ: "\\delta", Θ: "\\Theta", θ: "\\theta", λ: "\\lambda", μ: "\\mu", ν: "\\nu", π: "\\pi", ρ: "\\rho", Σ: "\\sum", σ: "\\sigma", φ: "\\varphi", Φ: "\\Phi", "∞": "\\infty", "□": "\\square" };
+  var HALF = { "½": [1, 2], "¼": [1, 4], "¾": [3, 4] };
+  var isL2 = (c) => !!c && new RegExp("\\p{L}", "u").test(c) && !GR[c] && !"ⁿᵏᵀ".includes(c);
+  var FN = /* @__PURE__ */ new Set(["ln", "max", "min", "exp", "N", "φ", "Φ", "P", "C", "E", "BD", "PV"]);
+  function lex(s) {
+    const o = [];
+    let i = 0;
+    const push = (t, v, x = {}) => o.push({ t, v, sp: s[i - 1] === " " || i === 0, at: i, ...x });
+    while (i < s.length) {
+      const c = s[i];
+      if (c === " ") {
+        i++;
+        continue;
+      }
+      let m;
+      if (m = /^(?:%|[$€£₺])?\d[\d,]*(?:\.\d+)?%?|^\.\d+/.exec(s.slice(i))) {
+        let v = m[0].replace(/,+$/, "");
+        if (/,/.test(v) && !/^\D?\d{1,3}(,\d{3})+(\.\d+)?%?$/.test(v)) v = v.slice(0, v.indexOf(","));
+        push("num", v);
+        i += v.length;
+        continue;
+      }
+      if (HALF[c]) {
+        push("half", c);
+        i++;
+        continue;
+      }
+      if (GR[c] || isL2(c)) {
+        let j = i + 1, v = c;
+        if (!GR[c]) while (isL2(s[j])) v += s[j++];
+        let sub2 = "";
+        while (s[j] && SUB.includes(s[j])) sub2 += SUB.indexOf(s[j++]);
+        if (s[j] === "_" && (isL2(s[j + 1]) || /\d/.test(s[j + 1] || ""))) {
+          j++;
+          while (s[j] && (isL2(s[j]) || /\d/.test(s[j]))) sub2 += s[j++];
+        }
+        if (s[j] === "'" || s[j] === "’") return null;
+        push("id", v, { sub: sub2, call: s[j] === "(" });
+        i = j;
+        continue;
+      }
+      if (s[i] === "ⁿ" || SUP2.includes(c) || c === "⁻" || "ᵏᵀ".includes(c)) {
+        let v = "";
+        while (i < s.length && (SUP2.includes(s[i]) || "ⁿ⁻ᵏ".includes(s[i]))) {
+          v += s[i] === "ⁿ" ? "n" : s[i] === "ᵏ" ? "k" : s[i] === "⁻" ? "-" : SUP2.indexOf(s[i]);
+          i++;
+        }
+        o.push({ t: "sup", v });
+        continue;
+      }
+      if (c === "%") {
+        push("pct", "%");
+        i++;
+        continue;
+      }
+      if ("+-−±×·÷/^()[]|!=≈<>≤≥≠→,:;√…".includes(c)) {
+        push(c === "-" ? "−" : c, c === "-" ? "−" : c);
+        i++;
+        continue;
+      }
+      return null;
+    }
+    return o;
+  }
+  function parse(s) {
+    const k = lex(s);
+    if (!k || !k.length) return null;
+    let p3 = 0;
+    const is = (...t) => k[p3] && t.includes(k[p3].t);
+    const eat = (t) => k[p3]?.t === t ? k[p3++] : fail();
+    const fail = () => {
+      throw 0;
+    };
+    const rel2 = (end) => {
+      const o = [];
+      for (; ; ) {
+        if (p3 >= k.length || is(...end)) {
+          if (!o.length) fail();
+          break;
+        }
+        if (is("=", "≈", "<", ">", "≤", "≥", "≠", "→", ",", ":", ";", "…")) {
+          o.push({ k: "rel", v: k[p3++].t });
+          continue;
+        }
+        o.push(sum7());
+      }
+      return o.length === 1 && o[0].k !== "rel" ? o[0] : { k: "row", a: o };
+    };
+    const sum7 = () => {
+      let a2 = is("+", "−", "±") ? { k: "un", op: k[p3++].t, a: term2() } : term2();
+      while (is("+", "−", "±")) {
+        const op2 = k[p3++].t;
+        if (p3 >= k.length) fail();
+        a2 = { k: "bin", op: op2, a: a2, b: is("−", "+") ? { k: "un", op: k[p3++].t, a: term2() } : term2() };
+      }
+      return a2;
+    };
+    const term2 = () => {
+      let a2;
+      if (is("×", "÷", "/")) a2 = { k: "pre", op: k[p3++].t, a: run4() };
+      else a2 = run4();
+      while (is("×", "·", "÷", "/")) {
+        const op2 = k[p3++].t;
+        const neg2 = is("−") ? k[p3++] && 1 : 0;
+        let b = run4();
+        if (neg2) b = { k: "un", op: "−", a: b };
+        a2 = op2 === "/" && a2.k === "bin" && a2.b.k === "num" && tall(a2.a) ? { ...a2, b: { k: "div", a: a2.b, b } } : op2 === "/" || op2 === "÷" ? { k: "div", a: a2, b } : { k: "bin", op: op2, a: a2, b };
+      }
+      return a2;
+    };
+    const starts = () => is("num", "half", "id", "(", "√", "|", "[");
+    const run4 = () => {
+      const o = [pow()];
+      while (starts() && !(is("num") && o.at(-1).k === "num")) {
+        if (is("|")) break;
+        o.push(pow());
+      }
+      return o.length === 1 ? o[0] : { k: "imp", a: o };
+    };
+    const pow = () => {
+      let a2 = atom();
+      for (; ; ) {
+        if (is("sup")) a2 = { k: "pow", a: a2, b: { k: "num", v: k[p3++].v } };
+        else if (is("^")) {
+          p3++;
+          if (is("(")) {
+            p3++;
+            const b = rel2([")"]);
+            eat(")");
+            a2 = { k: "pow", a: a2, b };
+          } else {
+            const n3 = is("−") ? (p3++, 1) : 0;
+            const b = atom();
+            a2 = { k: "pow", a: a2, b: n3 ? { k: "un", op: "−", a: b } : b };
+          }
+        } else if (is("!")) {
+          p3++;
+          a2 = { k: "fact", a: a2 };
+        } else if (is("pct")) {
+          p3++;
+          a2 = { k: "pct", a: a2 };
+        } else return a2;
+      }
+    };
+    const atom = () => {
+      if (is("num")) return { k: "num", v: k[p3++].v };
+      if (is("half")) return { k: "half", v: k[p3++].v };
+      if (is("√")) {
+        p3++;
+        if (is("(")) {
+          p3++;
+          const a2 = rel2([")"]);
+          eat(")");
+          return { k: "sqrt", a: a2 };
+        }
+        return { k: "sqrt", a: is("id", "num") ? idn() : fail() };
+      }
+      if (is("(", "[")) {
+        const c = k[p3++].t;
+        const a2 = rel2([")", "]"]);
+        eat(c === "(" ? ")" : "]");
+        return { k: "par", c, a: a2 };
+      }
+      if (is("|")) {
+        p3++;
+        const a2 = rel2(["|"]);
+        eat("|");
+        return { k: "abs", a: a2 };
+      }
+      if (is("id")) return idn();
+      return fail();
+    };
+    const idn = () => {
+      const x = k[p3++];
+      if (x.t === "num") return { k: "num", v: x.v };
+      if (x.call && (FN.has(x.v) || x.v.length === 1 || x.sub) && is("(")) {
+        p3++;
+        const a2 = rel2([")"]);
+        eat(")");
+        return { k: "fn", v: x.v, sub: x.sub, a: a2 };
+      }
+      if (x.v.length > 1 && !x.sub) {
+        const w = [x.v];
+        while (is("id") && k[p3].v.length > 1 && !k[p3].sub && !GR[k[p3].v] && !k[p3].call) w.push(k[p3++].v);
+        if (w.length > 4) fail();
+        return { k: "word", v: w.join(" ") };
+      }
+      return { k: "id", v: x.v, sub: x.sub };
+    };
+    try {
+      const r2 = rel2([]);
+      return p3 === k.length ? r2 : null;
+    } catch (e) {
+      if (e !== 0) throw e;
+      return null;
+    }
+  }
+  var esc = (v) => v.replace(/([%$#&_{}])/g, "\\$1").replace(/€/g, "\\text{€}").replace(/₺/g, "\\text{₺}").replace(/(\d),(?=\d)/g, "$1{,}");
+  var REL = { "=": "=", "≈": "\\approx", "<": "\\lt", ">": "\\gt", "≤": "\\le", "≥": "\\ge", "≠": "\\neq", "→": "\\to", ",": ",\\ ", ":": ":\\ ", ";": ";\\ ", "…": "\\ldots" };
+  var OP = { "+": "+", "−": "-", "±": "\\pm", "×": "\\times", "·": "\\cdot", "÷": "\\div", "/": "\\div" };
+  var bare = (a2) => a2.k === "par" ? a2.a : a2;
+  var tall = (a2) => /"k":"(div|half)"/.test(JSON.stringify(a2));
+  function toTex(a2, d = 0) {
+    const t = (x, e = d) => toTex(x, e);
+    switch (a2.k) {
+      case "num":
+        return esc(a2.v);
+      case "half":
+        return `\\tfrac{${HALF[a2.v][0]}}{${HALF[a2.v][1]}}`;
+      case "word":
+        return /^(IV|ATM|BF|RR|OTM|ITM|FX|DV)$/.test(a2.v) ? `\\mathrm{${a2.v}}` : `\\text{${a2.v}}`;
+      case "id": {
+        const v = GR[a2.v] || (a2.v.length > 1 ? `\\mathrm{${a2.v}}` : a2.v);
+        return a2.sub ? `${v}_{${a2.sub}}` : v + " ";
+      }
+      case "fn": {
+        const v = { ln: "\\ln", max: "\\max", min: "\\min", exp: "\\exp" }[a2.v] || GR[a2.v] || (a2.v.length > 1 ? `\\mathrm{${a2.v}}` : a2.v);
+        return `${v}${a2.sub ? `_{${a2.sub}}` : ""}${br(a2.a, t)}`;
+      }
+      case "sqrt":
+        return `\\sqrt{${t(a2.a)}}`;
+      case "abs":
+        return `\\left|${t(a2.a)}\\right|`;
+      case "par":
+        return a2.c === "[" ? `\\left[${t(a2.a)}\\right]` : br(a2.a, t);
+      case "pow":
+        return `${t(a2.a)}^{${t(bare(a2.b), 2)}}`;
+      case "fact":
+        return `${t(a2.a)}!`;
+      case "pct":
+        return `${t(a2.a)}\\%`;
+      case "un":
+        return `${OP[a2.op]}${t(a2.a)}`;
+      case "pre":
+        return `${OP[a2.op]}\\,${t(a2.a)}`;
+      case "bin":
+        return `${t(a2.a)}${OP[a2.op]} ${t(a2.b)}`;
+      case "div":
+        return `${d ? "\\frac" : "\\dfrac"}{${t(bare(a2.a), d + 1)}}{${t(bare(a2.b), d + 1)}}`;
+      case "imp":
+        return a2.a.map((x, i) => (i && (x.k === "word" || a2.a[i - 1].k === "word" || x.k === "num" && a2.a[i - 1].k !== "num") ? "\\ " : i ? "\\," : "") + t(x)).join("");
+      case "row":
+        return a2.a.map((x) => x.k === "rel" ? REL[x.v] + " " : t(x)).join(" ");
+      default:
+        return "";
+    }
+  }
+  var br = (a2, t) => tall(a2) ? `\\left(${t(a2)}\\right)` : `(${t(a2)})`;
+  function value(a2, env = null) {
+    const v = (x) => value(x, env);
+    switch (a2.k) {
+      case "fn":
+        return env ? env.fn(a2.v, v(a2.a)) : NaN;
+      case "id":
+        return env && !a2.sub ? env.id(a2.v) : NaN;
+      case "pre":
+        return NaN;
+      case "num": {
+        const pc4 = /%/.test(a2.v);
+        const x = parseFloat(a2.v.replace(/[^\d.]/g, ""));
+        return pc4 ? x / 100 : x;
+      }
+      case "half":
+        return HALF[a2.v][0] / HALF[a2.v][1];
+      case "par":
+      case "abs": {
+        const x = v(a2.a);
+        return a2.k === "abs" ? Math.abs(x) : x;
+      }
+      case "sqrt":
+        return Math.sqrt(v(a2.a));
+      case "pow":
+        return v(a2.a) ** v(a2.b);
+      case "pct":
+        return v(a2.a) / 100;
+      case "fact": {
+        let r2 = 1;
+        for (let i = 2; i <= v(a2.a); i++) r2 *= i;
+        return r2;
+      }
+      case "un":
+        return a2.op === "−" ? -v(a2.a) : v(a2.a);
+      case "bin": {
+        const x = v(a2.a), y = v(a2.b);
+        return { "+": x + y, "−": x - y, "×": x * y, "·": x * y }[a2.op] ?? NaN;
+      }
+      case "div":
+        return v(a2.a) / v(a2.b);
+      case "imp":
+        return a2.a.reduce((p3, x) => p3 * v(x), 1);
+      default:
+        return NaN;
+    }
+  }
+  var worth = (s) => /[/÷√^²³⁰¹⁴⁵⁶⁷⁸⁹ⁿ½¼¾₀₁₂σΓΔΘρφν]/.test(s) && !/^\d+$/.test(s) || /[=−+±]/.test(s) && /[A-Z]/.test(s) && !new RegExp("\\p{L}{2,}", "u").test(s.replace(/BD\(/g, ""));
+  var memo = /* @__PURE__ */ new Map();
+  function fxHTML(s) {
+    s = String(s);
+    if (memo.has(s)) return memo.get(s);
+    let r2 = null;
+    if (worth(s)) {
+      const a2 = parse(s.trim().replace(/\.$/, ""));
+      if (a2) {
+        const x = texHTML(toTex(a2));
+        if (!/katex-error/.test(x)) r2 = x;
+      }
+    }
+    memo.set(s, r2);
+    return r2;
+  }
+  var fx = (s) => {
+    const x = fxHTML(s);
+    return x ? h("span.fxm", { "data-nomath": "1", html: x }) : String(s);
+  };
+  var E = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  function richHTML(s) {
+    return String(s).split(/(\\\([\s\S]+?\\\))/).map((p3) => {
+      if (p3.startsWith("\\(")) return `<span data-nomath="1" class="fxm">${texHTML(p3.slice(2, -2))}</span>`;
+      return pieces(p3);
+    }).join("");
+  }
+  var TOK = new RegExp("(?:[(|−-]*)(?:√\\(?|½|¼|¾)?(?:[%$€£₺]?\\d[\\d,]*(?:\\.\\d+)?%?|(?<!\\p{L})(?:[A-Za-z]|[σΓΔΘθρφΦνμλπ]+|IV|ln|max)[₀-₉]*(?!\\p{L}|'))(?:[²³ⁿ⁰¹⁴-⁹!]|\\^\\(?[−-]?[\\w.]+\\)?)*[)|]*", "u");
+  var mixed = (a2) => !!a2 && typeof a2 === "object" && (a2.k === "imp" && a2.a.some((x) => x.k === "word") && a2.a.length > 1 || Object.values(a2).some((x) => Array.isArray(x) ? x.some(mixed) : mixed(x)));
+  function pieces(s) {
+    if (!/[/√²³ⁿ^÷½]/.test(s)) return E(s);
+    return s.split(/((?:[.;:]|,(?!\d))(?:\s|$))/).map((c) => {
+      const t = c.trim();
+      if (t.length > 6 && /\/|√/.test(t) && /[(=]/.test(t) && !/['’]/.test(t)) {
+        const a2 = parse(t);
+        if (a2 && !mixed(a2)) {
+          const x = fxHTML(t);
+          if (x) return c.replace(t, () => `<span data-nomath="1" class="fxm">${x}</span>`);
+        }
+      }
+      return inner2(c);
+    }).join("");
+  }
+  function inner2(s) {
+    if (!/[/√²³ⁿ^÷½]/.test(s)) return E(s);
+    const re = new RegExp(`${TOK.source}(?:\\s*[×÷·+−=≈/]\\s*${TOK.source}|(?:\\s?${TOK.source}(?<=[σΓΔΘρφνT²³)]))){0,14}`, "gu");
+    let o = "", i = 0;
+    for (const m of s.matchAll(re)) {
+      const t = m[0].replace(/[\s,]+$/, "");
+      if (!/[/√²³ⁿ^÷]/.test(t) || (t.match(/\(/g) || []).length !== (t.match(/\)/g) || []).length || /^\d+\/\d+\/\d+$/.test(t)) continue;
+      const x = fxHTML(t);
+      if (!x) continue;
+      o += E(s.slice(i, m.index)) + `<span data-nomath="1" class="fxm">${x}</span>`;
+      i = m.index + t.length;
+    }
+    return o + E(s.slice(i));
+  }
+  var rich = (s) => h("span.rx", { html: richHTML(s) });
+
+  // src/aimd.js
+  var esc2 = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  var big = (s) => s.replace(/\\[td]?frac(?=\s*\{)/g, "\\dfrac");
+  var isMath = (m) => !(/^\d/.test(m) && !/[\\^_={}]/.test(m) && !/^[\d.,]+\s*(?:\\?%|(?:\s*[-+×=%/():]\s*[\d.,]*)*)$/.test(m));
+  var RUN = /(?<![\p{L}\d.,/$:−-])(?:%\s?)?\(?\d[\d.,]*\d*%?\)?(?:\s*[×÷·*/+−=≈]\s*(?:%\s?)?\(?\d[\d.,]*\d*%?\)?)+(?![\p{L}\d/])/gu;
+  function plain2(t) {
+    return esc2(t).replace(RUN, (r2) => {
+      const tail2 = /[.,]$/.test(r2) ? r2.at(-1) : "", s = (tail2 ? r2.slice(0, -1) : r2).trim();
+      if (/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(s) || !/[×÷·*/=≈]/.test(s) || /^\d+\/\d+$/.test(s) && /^(24\/7|50\/50)$/.test(s)) return r2;
+      const a2 = parse(s.replace(/\*/g, "×").replace(/%\s?(\d[\d.,]*)/g, "$1%"));
+      if (!a2) return r2;
+      const x = texHTML(toTex(a2).replace(/(\d[\d.,{}]*)\\%/g, document.documentElement.lang === "en" ? "$1\\%" : "\\%$1"));
+      return /katex-error/.test(x) ? r2 : `<span class="fxm" data-nomath="1">${x}</span>` + tail2;
+    });
+  }
+  function inline(src) {
+    const keep2 = [];
+    const hold = (h2) => `${keep2.push(h2) - 1}`;
+    let t = src.replace(/`([^`\n]+)`/g, (_, c) => hold(`<code>${esc2(c)}</code>`)).replace(/\\\(([\s\S]+?)\\\)/g, (_, m) => hold(texHTML(big(m)))).replace(/\$\$([^$]+?)\$\$/g, (_, m) => hold(texHTML("\\displaystyle " + big(m)))).replace(/\$([^$\n]+?)\$/g, (a2, m) => isMath(m) ? hold(texHTML(big(m))) : a2);
+    t = t.split(/(\u0001\d+\u0002)/).map((x) => x[0] === "" ? x : plain2(x)).join("");
+    t = t.replace(/\*\*([\s\S]+?)\*\*/g, "<b>$1</b>").replace(/(^|[\s(>])[*_]([^*_\s][^*_\n]*?)[*_](?=[\s).,;:!?<]|$)/g, "$1<i>$2</i>");
+    return t.replace(/\u0001(\d+)\u0002/g, (_, i) => keep2[i]);
+  }
+  var row = (l) => {
+    const s = l.trim().replace(/^\|/, "").replace(/\|$/, ""), o = [""];
+    let m = 0;
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i];
+      if (c === "\\" && s[i + 1] === "|" && !m) {
+        o[o.length - 1] += "|";
+        i++;
+      } else if (c === "|" && !m) o.push("");
+      else {
+        if (c === "$") m ^= 1;
+        o[o.length - 1] += c;
+      }
+    }
+    return o.map((x) => x.trim());
+  };
+  var SEP = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+  var LI = /^(\s*)([-*•]|\d{1,2}[.)])\s+(.*)$/;
+  function blocks(src) {
+    const L2 = src.replace(/\r/g, "").replace(/\\\[([\s\S]+?)\\\]/g, (_, m) => `$$${m}$$`).replace(/\$\$([\s\S]+?)\$\$/g, (_, m) => `$$${m.replace(/\s*\n\s*/g, " ").trim()}$$`).split("\n");
+    let i = 0, out = "";
+    const list2 = (ind) => {
+      const items = [];
+      const first = LI.exec(L2[i]), num6 = /\d/.test(first[2]);
+      while (i < L2.length) {
+        const m = LI.exec(L2[i]);
+        if (m && m[1].length < ind) break;
+        if (m && m[1].length > ind + 1 && items.length) {
+          items.at(-1).sub += list2(m[1].length);
+          continue;
+        }
+        if (m) {
+          if (/\d/.test(m[2]) !== num6) break;
+          items.push({ t: [m[3]], sub: "" });
+          i++;
+          continue;
+        }
+        if (!L2[i].trim()) {
+          const n3 = L2.slice(i + 1).findIndex((x) => x.trim());
+          const y = n3 < 0 ? null : L2[i + 1 + n3];
+          if (y && (LI.exec(y)?.[1].length ?? -1) >= ind && /\d/.test(LI.exec(y)[2]) === num6) {
+            i += n3 + 1;
+            continue;
+          }
+          break;
+        }
+        if (/^\s*\|/.test(L2[i]) || /^#{1,6}\s/.test(L2[i])) break;
+        items.at(-1).t.push(L2[i].trim());
+        i++;
+      }
+      return `<${num6 ? `ol start="${parseInt(first[2], 10)}"` : "ul"}>${items.map((x) => `<li>${para(x.t)}${x.sub}</li>`).join("")}</${num6 ? "ol" : "ul"}>`;
+    };
+    const para = (ls) => {
+      let o = "", b = [];
+      const fl = () => {
+        if (b.length) o += `<div>${b.map(inline).join("<br>")}</div>`;
+        b = [];
+      };
+      for (const l of ls) {
+        const seg7 = l.split(/(\$\$[^$]+\$\$)/);
+        if (seg7.length > 1 && seg7.some((s, k) => k % 2 && (l.trim() === s || s.length > 14))) {
+          seg7.forEach((s, k) => {
+            if (k % 2) {
+              fl();
+              o += `<div class="md-f">${texHTML(s.slice(2, -2), true)}</div>`;
+            } else if (s.trim()) b.push(s.trim().replace(/^[.,;]\s*$/, ""));
+          });
+          b = b.filter(Boolean);
+        } else b.push(l);
+      }
+      fl();
+      return o;
+    };
+    while (i < L2.length) {
+      const l = L2[i];
+      if (!l.trim()) {
+        i++;
+        continue;
+      }
+      if (/^\s*```/.test(l)) {
+        const c = [];
+        i++;
+        while (i < L2.length && !/^\s*```/.test(L2[i])) c.push(L2[i++]);
+        i++;
+        out += `<pre><code>${esc2(c.join("\n"))}</code></pre>`;
+        continue;
+      }
+      if (l.includes("|") && i + 1 < L2.length && SEP.test(L2[i + 1]) && L2[i + 1].includes("-")) {
+        const hd3 = row(l), al = row(L2[i + 1]);
+        i += 2;
+        const R2 = [];
+        while (i < L2.length && L2[i].includes("|") && L2[i].trim()) R2.push(row(L2[i++]));
+        const nums2 = hd3.map((_, k) => R2.length && R2.every((r2) => !r2[k] || /^[$\s\\%]*[-−+]?[%\d(]/.test(r2[k].replace(/\*\*/g, ""))));
+        const c = (k) => nums2[k] || /:$/.test(al[k] || "") ? ' class="n"' : "";
+        out += `<div class="md-t"><table><thead><tr>${hd3.map((x, k) => `<th${c(k)}>${inline(x)}</th>`).join("")}</tr></thead><tbody>${R2.map((r2) => `<tr>${hd3.map((_, k) => `<td${c(k)}>${inline(r2[k] ?? "")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+        continue;
+      }
+      if (/^\s*\|.*\|?\s*$/.test(l) && i === L2.length - 1) {
+        i++;
+        continue;
+      }
+      const hm = /^\s*(#{1,6})\s+(.*)$/.exec(l);
+      if (hm) {
+        out += `<h4>${inline(hm[2].replace(/\*\*/g, ""))}</h4>`;
+        i++;
+        continue;
+      }
+      if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)) {
+        out += "<hr>";
+        i++;
+        continue;
+      }
+      if (/^\s*>/.test(l)) {
+        const q = [];
+        while (i < L2.length && /^\s*>/.test(L2[i])) q.push(L2[i++].replace(/^\s*>\s?/, ""));
+        out += `<blockquote>${blocks(q.join("\n"))}</blockquote>`;
+        continue;
+      }
+      const li = LI.exec(l);
+      if (li) {
+        out += list2(li[1].length);
+        continue;
+      }
+      const p3 = [];
+      while (i < L2.length && L2[i].trim() && !(p3.length && (LI.test(L2[i]) || /^\s*(#{1,6}\s|>|```)/.test(L2[i]) || L2[i].includes("|") && SEP.test(L2[i + 1] || "")))) p3.push(L2[i++].trim());
+      out += `<div class="md-p">${para(p3)}</div>`;
+    }
+    return out;
+  }
+  var MD_CSS = `.ai-msg.assistant{font-size:15px;line-height:1.62;padding:14px 16px}.md>*{margin:0 0 12px}.md>*:last-child{margin-bottom:0}.md h4{font:500 16px/1.35 var(--sans);margin:4px 0 8px}.md ul,.md ol{padding-left:24px;display:flex;flex-direction:column;gap:10px}.md li{padding-left:4px}.md li>ul,.md li>ol{margin-top:8px}.md li::marker{color:var(--acc);font-weight:500}.md b{font-weight:600}.md .md-f{margin:10px 0;overflow-x:auto;overflow-y:hidden;text-align:center;font-size:1.06em}.md .md-f .katex-display{margin:0}.md .katex{font-size:1.1em;display:inline-block;padding:4px 0;line-height:1.2;vertical-align:middle;text-indent:0}.md .md-f .katex-display>.katex{display:block}.md .md-t .katex{padding:0}.md .katex .mfrac{margin:0 .06em}
+.md-t{overflow-x:auto;max-width:100%}.md-t table{border-collapse:collapse;min-width:60%;font-size:14.5px;line-height:1.45;background:var(--pn);border-radius:10px;overflow:hidden}.md-t th,.md-t td{padding:8px 11px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:middle}.md-t th,.md-t th.n{white-space:normal;vertical-align:bottom}.md-t th{font-weight:500;color:var(--dim);font-size:13.5px;border-bottom:1.5px solid var(--bd2,var(--bd))}.md-t tr:last-child td{border-bottom:0}.md-t td.n{white-space:nowrap}.md-t .n{text-align:right}.md blockquote{border-left:3px solid var(--acc);padding:2px 0 2px 14px}.md pre{overflow-x:auto;background:var(--pn);border-radius:8px;padding:10px 12px;font-size:13.5px}.md hr{border:0;border-top:1px solid var(--bd)}
+.ai-panel .cc-ch{display:flex;flex-wrap:wrap;gap:8px}.ai-panel .cc-ch .pill{font:400 14.5px/1.4 var(--sans);height:auto;min-height:40px;padding:9px 16px;white-space:normal;text-align:left;border-radius:14px}`;
+
   // src/ai.js
   var API = "https://api.anthropic.com/v1";
   var KIT = null;
@@ -16432,7 +16940,9 @@ PROTOCOL
 
 ${ctx4}`;
     }
-    return `You are the AI Coach inside Eray's private trading-interview training app "Trader Math Options Lab". Language: ${lang}. ${depth} Use LaTeX ($...$) for formulas. Never contradict the app's rules below.${c.exam ? "\nEXAM SIMULATION IN PROGRESS: give no hints, no methods and no answers about any question of this session until it ends; only answer questions about the app itself or say you can review everything afterwards." : ""}${strict ? "\nSTRICT ASSESSMENT MODE IS ON: a question is open. Do NOT reveal the answer, the fair value, the hidden values or the optimal action for the CURRENT question on screen. You may explain rules and general method. Anything that is not this exact question (another sum such as 1/7, a definition, a table) you answer normally and at once. Do not put a question card in the chat now. After the session ends you may analyse everything." : c.page === "playing" && !c.exam ? "\nA question is open on the screen. When the student asks for the answer or for a calculation, give the result at once with the short working; the verified solution is in the context when there is one. When the student only asks for help or a hint, give a nudge first. Never refuse to answer and never ask the student to finish the question first." : ""}${tools}
+    return `You are the AI Coach inside Eray's private trading-interview training app "Trader Math Options Lab". Language: ${lang}. ${depth} Use LaTeX ($...$) for formulas.
+LAYOUT (always): the student reads on a narrow panel, so give the answer air. First line: the result, in one short sentence. Then the way, as a numbered list with ONE step per item: a few plain words, then the calculation on its own line as $$...$$. Every number that is part of a calculation goes in LaTeX ($5\\times5=25$, $\\frac{25}{36}$, $69.4\\%$), never as plain text and never two calculations in one sentence. Leave an empty line between paragraphs; at most two sentences per paragraph. A comparison or a list of cases goes in a Markdown table with a header row, a |---| row and at most 4 short columns; an empty line before and after the table. Close with one line that starts with **${coachLang() === "en" ? "Remember:" : "Aklında kalsın:"}** when there is something to remember.
+Never contradict the app's rules below.${c.exam ? "\nEXAM SIMULATION IN PROGRESS: give no hints, no methods and no answers about any question of this session until it ends; only answer questions about the app itself or say you can review everything afterwards." : ""}${strict ? "\nSTRICT ASSESSMENT MODE IS ON: a question is open. Do NOT reveal the answer, the fair value, the hidden values or the optimal action for the CURRENT question on screen. You may explain rules and general method. Anything that is not this exact question (another sum such as 1/7, a definition, a table) you answer normally and at once. Do not put a question card in the chat now. After the session ends you may analyse everything." : c.page === "playing" && !c.exam ? "\nA question is open on the screen. When the student asks for the answer or for a calculation, give the result at once with the short working; the verified solution is in the context when there is one. When the student only asks for help or a hint, give a nudge first. Never refuse to answer and never ask the student to finish the question first." : ""}${tools}
 
 ${ctx4}`;
   }
@@ -16467,11 +16977,11 @@ ${ctx4}`;
   }
   function apiMessages(th, model2, bare2) {
     const out = [];
-    const add4 = (role, blocks) => {
-      if (!blocks.length) return;
+    const add4 = (role, blocks2) => {
+      if (!blocks2.length) return;
       const last = out[out.length - 1];
-      if (last && last.role === role) last.content = last.content.concat(blocks);
-      else out.push({ role, content: blocks.slice() });
+      if (last && last.role === role) last.content = last.content.concat(blocks2);
+      else out.push({ role, content: blocks2.slice() });
     };
     for (const m of th.filter((x) => !x.err && !x.pending).slice(-40)) {
       if (m.role === "assistant" && m.raw) {
@@ -16678,7 +17188,7 @@ ${a2.text}`;
       const dec3 = new TextDecoder();
       let buf = "";
       const js = {};
-      const blocks = [];
+      const blocks2 = [];
       for (; ; ) {
         const { value: value2, done } = await rd.read();
         if (done) break;
@@ -16696,17 +17206,17 @@ ${a2.text}`;
           }
           const d = ev.delta, k = ev.index ?? 0;
           if (ev.type === "content_block_start") {
-            blocks[k] = { ...ev.content_block };
+            blocks2[k] = { ...ev.content_block };
             js[k] = "";
             if (ev.content_block.type === "tool_use") {
               ans2.doing = ev.content_block.name;
               upd();
             }
           } else if (ev.type === "content_block_delta") {
-            const b = blocks[k] ??= { type: "text", text: "" };
+            const b = blocks2[k] ??= { type: "text", text: "" };
             if (d.type === "text_delta") {
               b.text += d.text;
-              ans2.raw = blocks.filter(Boolean);
+              ans2.raw = blocks2.filter(Boolean);
               ans2.content = textOf();
               upd();
             } else if (d.type === "input_json_delta") js[k] += d.partial_json;
@@ -16715,7 +17225,7 @@ ${a2.text}`;
           } else if (ev.type === "error") throw new Error(ev.error?.message || L("The AI service returned an error.", "AI servisi hata döndürdü."));
         }
       }
-      blocks.forEach((b, k) => {
+      blocks2.forEach((b, k) => {
         if (b?.type === "tool_use") {
           try {
             b.input = js[k] ? JSON.parse(js[k]) : b.input || {};
@@ -16725,7 +17235,7 @@ ${a2.text}`;
           }
         }
       });
-      ans2.raw = blocks.filter(Boolean);
+      ans2.raw = blocks2.filter(Boolean);
     } else {
       const j = await r2.json().catch(() => ({}));
       ans2.raw = j.content || [];
@@ -16735,8 +17245,7 @@ ${a2.text}`;
   }
   var DOING = { interview_question: ["Next question…", "Sıradaki soru…"], score_answer: ["Scoring…", "Puanlanıyor…"], finish_interview: ["Writing the report…", "Rapor hazırlanıyor…"], ask_question: ["Preparing a question…", "Soru hazırlanıyor…"], show_figure: ["Drawing the chart…", "Grafik çiziliyor…"], price_option: ["Calculating…", "Hesaplanıyor…"], get_progress: ["Looking at your results…", "Sonuçlarına bakılıyor…"] };
   function md(t) {
-    const esc2 = t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    return mathifyAI(esc2).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>").replace(/^#+ (.*)$/gm, "<b>$1</b>").replace(/\n(?![^<]*>)/g, "<br>");
+    return `<div class="md">${blocks(t)}</div>`;
   }
   var root;
   var fab;
@@ -17046,7 +17555,7 @@ ${a2.text}`;
       f();
       draw();
     };
-    const row3 = (cls, t, d, f) => h("button.ai-mi" + cls, { onclick: go2(f) }, h("span", t), d ? h("small", d) : null);
+    const row4 = (cls, t, d, f) => h("button.ai-mi" + cls, { onclick: go2(f) }, h("span", t), d ? h("small", d) : null);
     const lab2 = (t, el2) => h("div.ai-ml", h("span", t), el2);
     return h(
       "div.ai-menu",
@@ -17057,13 +17566,13 @@ ${a2.text}`;
       })),
       lab2(L("Answer in", "Cevap dili"), langSeg()),
       lab2(L("Length", "Uzunluk"), seg([{ v: "short", l: ["Short", "Kısa"] }, { v: "medium", l: ["Medium", "Orta"] }, { v: "long", l: ["Long", "Uzun"] }, { v: "xlong", l: ["Longer", "Çok uzun"] }, { v: "expert", l: ["Expert", "Uzman"] }], store.get("ai.depth", "medium"), (v) => store.set("ai.depth", v))),
-      mode === "coach" ? row3(".ai-opt-t", L("Ready-made questions", "Hazır sorular"), L("Explain, test me, analyse", "Açıkla, sına, analiz et"), () => setOpts2(!optsOpen)) : null,
-      row3(".ai-msnip", L("Select an area of the screen", "Ekrandan alan seç"), "S", () => setTimeout(snipToChat, 0)),
-      isPhone() ? null : row3(".ai-wide", lay() === "float" ? L("Fix to the side", "Yana sabitle") : L("Let it float", "Yüzen pencere yap"), L("or drag the title to an edge", "ya da başlığı kenara sürükle"), () => setLay(lay() === "float" ? "right" : "float")),
-      isPhone() ? null : row3(".ai-full", maxed ? L("Back to the window", "Pencereye dön") : L("Full screen", "Tam ekran"), L("or double-click the title", "ya da başlığa çift tıkla"), () => {
+      mode === "coach" ? row4(".ai-opt-t", L("Ready-made questions", "Hazır sorular"), L("Explain, test me, analyse", "Açıkla, sına, analiz et"), () => setOpts2(!optsOpen)) : null,
+      row4(".ai-msnip", L("Select an area of the screen", "Ekrandan alan seç"), "S", () => setTimeout(snipToChat, 0)),
+      isPhone() ? null : row4(".ai-wide", lay() === "float" ? L("Fix to the side", "Yana sabitle") : L("Let it float", "Yüzen pencere yap"), L("or drag the title to an edge", "ya da başlığı kenara sürükle"), () => setLay(lay() === "float" ? "right" : "float")),
+      isPhone() ? null : row4(".ai-full", maxed ? L("Back to the window", "Pencereye dön") : L("Full screen", "Tam ekran"), L("or double-click the title", "ya da başlığa çift tıkla"), () => {
         maxed = !maxed;
       }),
-      row3(".ai-setb", L("AI settings", "AI ayarları"), L("Key, model, strict mode", "Anahtar, model, sıkı mod"), () => {
+      row4(".ai-setb", L("AI settings", "AI ayarları"), L("Key, model, strict mode", "Anahtar, model, sıkı mod"), () => {
         showSet = true;
       })
     );
@@ -17207,13 +17716,13 @@ Task: ${q ? "Answer this question about the selected part: " + q : ADD[task][1]}
     });
     else b.appendChild(h("div", { html: md(src) }));
     if (live) {
-      const row3 = h("div.ai-acts");
+      const row4 = h("div.ai-acts");
       if (m.lg && m.lg !== "both") {
         const other2 = m.show ? m.lg : m.lg === "tr" ? "en" : "tr";
-        row3.appendChild(h("button.ai-tr", { disabled: !!m.tb, onclick: () => translate(m) }, m.tb ? L("Translating…", "Çevriliyor…") : other2 === "en" ? "English" : "Türkçe"));
+        row4.appendChild(h("button.ai-tr", { disabled: !!m.tb, onclick: () => translate(m) }, m.tb ? L("Translating…", "Çevriliyor…") : other2 === "en" ? "English" : "Türkçe"));
       }
-      row3.append(h("button.ai-act", { onclick: (e) => copyTxt(src, e.target) }, L("Copy", "Kopyala")), h("button.ai-act", { disabled: busy, title: L("Write this reply again", "Bu cevabı yeniden yaz"), onclick: () => again(m) }, L("Regenerate", "Yeniden yaz")));
-      b.appendChild(row3);
+      row4.append(h("button.ai-act", { onclick: (e) => copyTxt(src, e.target) }, L("Copy", "Kopyala")), h("button.ai-act", { disabled: busy, title: L("Write this reply again", "Bu cevabı yeniden yaz"), onclick: () => again(m) }, L("Regenerate", "Yeniden yaz")));
+      b.appendChild(row4);
       if (m.te) b.appendChild(h("div.bad", "⚠ " + m.te));
     }
     if (m.role === "user" && !m.imgs) b.appendChild(h("button.ai-act.ai-ed", { disabled: busy, title: L("Edit and ask again", "Düzenle ve yeniden sor"), onclick: () => editMsg(m) }, L("Edit", "Düzenle")));
@@ -19423,13 +19932,13 @@ Task: ${q ? "Answer this question about the selected part: " + q : ADD[task][1]}
   });
   var X2 = "fx";
   var FXN = P2("Synthetic training numbers, not market quotes. S = TRY per USD.", "Sentetik alıştırma sayıları, piyasa fiyatı değil. S = 1 USD'nin TRY fiyatı.");
-  var fx = (c) => ({ S: c.R.pick([40, 50]), d: c.R.pick(LVL(c, [30, 40], [30, 35, 40], [32, 38, 42])), f: c.R.pick([4, 5]), t: c.R.pick([0.25, 0.5, 1]) });
+  var fx2 = (c) => ({ S: c.R.pick([40, 50]), d: c.R.pick(LVL(c, [30, 40], [30, 35, 40], [32, 38, 42])), f: c.R.pick([4, 5]), t: c.R.pick([0.25, 0.5, 1]) });
   sk("x-fwd", X2, 2, P2("FX forward", "Döviz forwardı"), P2("Borrow the cheap currency, hold the dear one: the forward must cancel the gain. High lira rates push USDTRY forwards up.", "Ucuz parayı borçlanıp pahalıyı tutmanın kazancını forward silmelidir. Yüksek lira faizi USDTRY forwardını yukarı iter."), "F=S\\,e^{(r_d-r_f)T}", P2("Rate gap × time = carry; e^x ≈ 1 + x + x²/2.", "Faiz farkı × zaman = taşıma; e^x ≈ 1 + x + x²/2."), P2("Domestic is the currency the price is quoted in (TRY).", "Yerli para, fiyatın yazıldığı paradır (TRY)."), (c) => {
-    const o = fx(c), x = (o.d - o.f) / 100 * o.t, F4 = o.S * Math.exp(x), pts2 = c.d > 1 && c.R.chance(0.5), a2 = pts2 ? F4 - o.S : F4;
+    const o = fx2(c), x = (o.d - o.f) / 100 * o.t, F4 = o.S * Math.exp(x), pts2 = c.d > 1 && c.R.chance(0.5), a2 = pts2 ? F4 - o.S : F4;
     return { q: P2(`Spot ${o.S}, TRY ${o.d}%, USD ${o.f}% (continuous), T = ${o.t} y. ${pts2 ? "Forward points (F − S)" : "Forward"}?`, `Spot ${o.S}, TRY %${o.d}, USD %${o.f} (sürekli), T = ${o.t} yıl. ${pts2 ? "Forward puanı (F − S)" : "Forward"} kaç?`), ctx: FXN, a: a2, tol: F4 * 3e-3, s: [[P2("Carry", "Taşıma"), `(${o.d / 100} − ${o.f / 100}) × ${o.t}`, x], [P2("Growth", "Büyüme"), `e^${n(x)}`, Math.exp(x)], [P2("Forward", "Forward"), `${o.S} × ${n(Math.exp(x))}`, F4], ...pts2 ? [[T2.ans, `${n(F4)} − ${o.S}`, a2]] : []], e: [[pts2 ? -(F4 - o.S) : o.S * Math.exp(-x), P2("The higher-rate currency weakens forward.", "Faizi yüksek para ileride zayıflar.")], [pts2 ? o.S * x : o.S * (1 + x), P2("That is the simple version. With large carry add x²/2.", "Bu basit hali. Büyük taşımada x²/2 ekle.")]] };
   });
   sk("x-car", X2, 3, P2("Implied rate from the forward", "Forwarddan örtük faiz"), P2("The forward already contains the rate gap. Take the log and annualise.", "Forward faiz farkını zaten içerir. Logunu al, yıllığa çevir."), "r_d=r_f+\\frac{\\ln(F/S)}{T}", P2("ln(1 + x) ≈ x − x²/2, then ÷ T.", "ln(1 + x) ≈ x − x²/2, sonra ÷ T."), P2("The result is continuous; simple annual quotes look higher.", "Sonuç süreklidir; basit yıllık kotasyon daha yüksek görünür."), (c) => {
-    const o = fx(c), F4 = r(o.S * Math.exp((o.d - o.f) / 100 * o.t), 3), g2 = Math.log(F4 / o.S), a2 = o.f + 100 * g2 / o.t;
+    const o = fx2(c), F4 = r(o.S * Math.exp((o.d - o.f) / 100 * o.t), 3), g2 = Math.log(F4 / o.S), a2 = o.f + 100 * g2 / o.t;
     return { q: P2(`Spot ${o.S}, ${o.t}-year forward ${n(F4)}, USD rate ${o.f}% (continuous). Implied TRY rate in %? (±0.3)`, `Spot ${o.S}, ${o.t} yıllık forward ${n(F4)}, USD faizi %${o.f} (sürekli). Örtük TRY faizi yüzde kaç? (±0.3)`), ctx: FXN, u: "%", a: a2, tol: 0.31, s: [[P2("Log growth", "Log büyüme"), `ln(${n(F4)} / ${o.S})`, g2], [P2("Per year, %", "Yıllık, %"), `${n(g2)} / ${o.t} × 100`, 100 * g2 / o.t], [T2.ans, `${n(100 * g2 / o.t, 2)} + ${o.f}`, a2]], e: [[100 * g2 / o.t, P2("Add the USD rate back.", "USD faizini geri ekle.")]] };
   });
   sk("x-del", X2, 3, P2("Forward, spot and premium-adjusted delta", "Forward, spot ve prim ayarlı delta"), P2('The same option has several deltas. Each answers "how much do I hedge, with what, and who pays the premium in which currency?"', 'Aynı opsiyonun birkaç deltası vardır. Her biri "ne kadar, neyle hedge ediyorum, prim hangi parayla ödeniyor?" sorusunu cevaplar.'), "\\Delta_S=e^{-r_fT}\\Delta_F,\\quad\\Delta_{pa}=\\Delta_S-\\frac{V}{S}", P2("Forward → spot: × foreign discount. Premium in USD: subtract premium/spot.", "Forward → spot: × yabancı iskonto. Prim USD ise: prim/spot çıkar."), P2("Never quote a delta without its convention.", "Tanımını söylemeden delta verme."), (c) => {
@@ -19442,7 +19951,7 @@ Task: ${q ? "Answer this question about the selected part: " + q : ADD[task][1]}
     return { q: { t: P2(`${N} million USD notional, premium ${V2} TRY per USD. Premium in TRY?`, `${N} milyon USD nominal, prim USD başına ${V2} TRY. TRY olarak prim kaç?`), u: P2(`${N} million USD notional, premium ${V2} TRY per USD, spot ${S5}. Premium in USD?`, `${N} milyon USD nominal, prim USD başına ${V2} TRY, spot ${S5}. USD olarak prim kaç?`), h: P2(`Long ${N} million USD calls, spot delta ${d}. USD amount to sell as a hedge?`, `${N} milyon USD call uzun, spot delta ${d}. Hedge için satılacak USD kaç?`), p: P2(`Premium ${V2} TRY per USD, spot ${S5}. Premium as % of USD notional?`, `Prim USD başına ${V2} TRY, spot ${S5}. Prim, USD nominalin yüzde kaçı?`) }[k], ctx: FXN, u: k === "p" ? "%" : void 0, a: a2, tol: est(a2, 4e-3), s: [[T2.ans, { t: `${N},000,000 × ${V2}`, u: `${N},000,000 × ${V2} / ${S5}`, h: `${N},000,000 × ${d}`, p: `${V2} / ${S5} × 100` }[k], a2]], e: [[k === "u" ? N * 1e6 * V2 : k === "t" ? N * 1e6 * V2 / S5 : NaN, P2("That is the other currency.", "Bu diğer para birimi.")]] };
   });
   sk("x-atm", X2, 3, P2("Spot ATM is not forward ATM", "Spot ATM, forward ATM değildir"), P2("With a large rate gap, a strike at spot is deep in the money for the USD call. Measure distance from the forward.", "Faiz farkı büyükken spot seviyesindeki kullanım, USD call için derin kârdadır. Uzaklığı forwarddan ölç."), "z=\\frac{F-K}{F\\sigma\\sqrt T}", P2("Forward first, then the distance in sigmas.", "Önce forward, sonra sigma olarak uzaklık."), P2("Using 0.4·S·σ√T here can miss most of the price.", "Burada 0.4·S·σ√T kullanmak fiyatın çoğunu kaçırabilir."), (c) => {
-    const o = fx({ ...c, d: 1 }), v = c.R.pick([10, 15, 20]), F4 = o.S * Math.exp((o.d - o.f) / 100 * o.t), D9 = Math.exp(-o.d / 100 * o.t), A0 = F4 * v / 100 * Math.sqrt(o.t), z = (F4 - o.S) / A0, k = c.d === 1 ? "z" : "i", a2 = k === "z" ? z : D9 * (F4 - o.S);
+    const o = fx2({ ...c, d: 1 }), v = c.R.pick([10, 15, 20]), F4 = o.S * Math.exp((o.d - o.f) / 100 * o.t), D9 = Math.exp(-o.d / 100 * o.t), A0 = F4 * v / 100 * Math.sqrt(o.t), z = (F4 - o.S) / A0, k = c.d === 1 ? "z" : "i", a2 = k === "z" ? z : D9 * (F4 - o.S);
     return { q: P2(`Spot = K = ${o.S}, forward ${n(F4, 2)}, IV ${v}%, T = ${o.t} y${k === "i" ? `, TRY discount factor ${n(D9, 3)}` : ""}. ${k === "z" ? "How many sigmas is the forward above the strike?" : "Discounted intrinsic value of the USD call against the forward?"}`, `Spot = K = ${o.S}, forward ${n(F4, 2)}, IV %${v}, T = ${o.t} yıl${k === "i" ? `, TRY iskonto çarpanı ${n(D9, 3)}` : ""}. ${k === "z" ? "Forward, kullanımın kaç sigma üstünde?" : "USD call'un forwarda göre iskontolu içsel değeri kaç?"}`), ctx: FXN, a: a2, tol: est(a2, 0.02), m: k === "i" ? bsm(o.S, o.S, o.t, v / 100, o.d / 100, o.f / 100, 1).price : void 0, s: k === "z" ? [[P2("Movement scale", "Hareket ölçeği"), `${n(F4, 2)} × ${v / 100} × ${n(Math.sqrt(o.t))}`, A0], [T2.ans, `(${n(F4, 2)} − ${o.S}) / ${n(A0)}`, z]] : [[P2("F − K", "F − K"), `${n(F4, 2)} − ${o.S}`, F4 - o.S], [T2.ans, `${n(F4 - o.S)} × ${n(D9, 3)}`, a2]], e: [[0, P2("Spot equals the strike, but the forward does not.", "Spot kullanıma eşit, ama forward değil.")]] };
   });
   sk("x-dns", X2, 4, P2("Delta-neutral straddle strike", "Delta nötr straddle kullanımı"), P2("Where call and put deltas cancel lies slightly above the forward.", "Call ve put deltalarının birbirini götürdüğü yer forwardın biraz üstündedir."), "K_{DNS}=F\\,e^{x^2/2}", P2("Add half of x² as a percent: x = 20% → +2%.", "x²'nin yarısını yüzde olarak ekle: x = %20 → +%2."), P2("With premium-adjusted delta the sign flips: F·e^(−x²/2).", "Prim ayarlı deltada işaret döner: F·e^(−x²/2)."), (c) => {
@@ -20688,7 +21197,7 @@ Task: ${q ? "Answer this question about the selected part: " + q : ADD[task][1]}
   };
   function chain(kind2, seed4, first = false) {
     const R2 = rng(seed4 ^ 20907);
-    return { atm, event, fx: fx2, spread, cards: cards2 }[kind2](R2, first).map((q) => ({ ...q, seed: seed4, d: 2, chain: kind2 }));
+    return { atm, event, fx: fx3, spread, cards: cards2 }[kind2](R2, first).map((q) => ({ ...q, seed: seed4, d: 2, chain: kind2 }));
   }
   function atm(R2, first) {
     const S5 = first ? 100 : R2.pick([80, 100, 125, 150, 200, 250]), iv = first ? 20 : R2.pick([16, 20, 24, 25, 30, 32]), [t, days, tn] = first ? [0.25, 63, P2("3 months", "3 ay")] : R2.pick([[0.25, 63, P2("3 months", "3 ay")], [1, 252, P2("1 year", "1 yıl")], [0.0625, 16, P2("T = 0.0625 y (16 trading days)", "T = 0.0625 yıl (16 iş günü)")]]), N = first ? 50 : R2.int(1, 10) * 10, m = 100, mv = first ? 2 : R2.pick([-3, -2, 1, 2, 3]), dv2 = first ? -3 : R2.pick([-4, -2, 2, 3]), u = Math.sqrt(t);
@@ -20729,7 +21238,7 @@ Task: ${q ? "Answer this question about the selected part: " + q : ADD[task][1]}
       Q("be-any", P2(`You are short the straddle to expiry. The price ends at ${n(S5 + mv)}. P&L per unit?`, `Straddle'ı vadeye kadar kısasın. Fiyat ${n(S5 + mv)} kapandı. Birim K/Z?`), R0 - Math.abs(mv), [[P2("Payoff you owe", "Ödeyeceğin"), `|${n(S5 + mv)} − ${S5}|`, Math.abs(mv)], [P2("P&L", "K/Z"), `${n(R0)} − ${n(Math.abs(mv))}`, R0 - Math.abs(mv)]], { tol: 0.02 })
     ].map((o) => ({ ...o, ctx: b }));
   }
-  function fx2(R2) {
+  function fx3(R2) {
     const S5 = R2.pick([40, 50]), rd = R2.pick([30, 35, 40]), rf = R2.pick([4, 5]), t = R2.pick([0.25, 0.5, 1]), v = R2.pick([12, 15, 20]), N = R2.pick([1, 2, 5, 10]);
     const c = (rd - rf) / 100 * t, F4 = S5 * Math.exp(c), D9 = Math.exp(-rd / 100 * t), Qf = Math.exp(-rf / 100 * t), x = v / 100 * Math.sqrt(t), A3 = F4 * x, V2 = 0.4 * D9 * A3, dF = 0.5 + 0.2 * x, dS = Qf * dF, dp = dS - V2 / S5;
     const M4 = bsm(S5, F4, t, v / 100, rd / 100, rf / 100, 1);
@@ -21150,362 +21659,6 @@ Task: ${q ? "Answer this question about the selected part: " + q : ADD[task][1]}
     }
     return q.a && Math.abs(y / q.a - 1) < 0.08 ? say2("Close, so the method is probably right; an arithmetic step slipped.", "Yakın, yani yöntem büyük olasılıkla doğru; bir işlem kaymış.") : say2("Compare your way with the steps below. If you type the whole calculation, I can show the exact step.", "Yolunu aşağıdaki adımlarla karşılaştır. Hesabın tamamını yazarsan hangi adımda kaydığını gösterebilirim.");
   }
-
-  // src/lab/fx.js
-  var SUB = "₀₁₂₃₄₅₆₇₈₉";
-  var SUP2 = "⁰¹²³⁴⁵⁶⁷⁸⁹";
-  var GR = { α: "\\alpha", β: "\\beta", Γ: "\\Gamma", γ: "\\gamma", Δ: "\\Delta", δ: "\\delta", Θ: "\\Theta", θ: "\\theta", λ: "\\lambda", μ: "\\mu", ν: "\\nu", π: "\\pi", ρ: "\\rho", Σ: "\\sum", σ: "\\sigma", φ: "\\varphi", Φ: "\\Phi", "∞": "\\infty", "□": "\\square" };
-  var HALF = { "½": [1, 2], "¼": [1, 4], "¾": [3, 4] };
-  var isL2 = (c) => !!c && new RegExp("\\p{L}", "u").test(c) && !GR[c] && !"ⁿᵏᵀ".includes(c);
-  var FN = /* @__PURE__ */ new Set(["ln", "max", "min", "exp", "N", "φ", "Φ", "P", "C", "E", "BD", "PV"]);
-  function lex(s) {
-    const o = [];
-    let i = 0;
-    const push = (t, v, x = {}) => o.push({ t, v, sp: s[i - 1] === " " || i === 0, at: i, ...x });
-    while (i < s.length) {
-      const c = s[i];
-      if (c === " ") {
-        i++;
-        continue;
-      }
-      let m;
-      if (m = /^(?:%|[$€£₺])?\d[\d,]*(?:\.\d+)?%?|^\.\d+/.exec(s.slice(i))) {
-        let v = m[0].replace(/,+$/, "");
-        if (/,/.test(v) && !/^\D?\d{1,3}(,\d{3})+(\.\d+)?%?$/.test(v)) v = v.slice(0, v.indexOf(","));
-        push("num", v);
-        i += v.length;
-        continue;
-      }
-      if (HALF[c]) {
-        push("half", c);
-        i++;
-        continue;
-      }
-      if (GR[c] || isL2(c)) {
-        let j = i + 1, v = c;
-        if (!GR[c]) while (isL2(s[j])) v += s[j++];
-        let sub2 = "";
-        while (s[j] && SUB.includes(s[j])) sub2 += SUB.indexOf(s[j++]);
-        if (s[j] === "_" && (isL2(s[j + 1]) || /\d/.test(s[j + 1] || ""))) {
-          j++;
-          while (s[j] && (isL2(s[j]) || /\d/.test(s[j]))) sub2 += s[j++];
-        }
-        if (s[j] === "'" || s[j] === "’") return null;
-        push("id", v, { sub: sub2, call: s[j] === "(" });
-        i = j;
-        continue;
-      }
-      if (s[i] === "ⁿ" || SUP2.includes(c) || c === "⁻" || "ᵏᵀ".includes(c)) {
-        let v = "";
-        while (i < s.length && (SUP2.includes(s[i]) || "ⁿ⁻ᵏ".includes(s[i]))) {
-          v += s[i] === "ⁿ" ? "n" : s[i] === "ᵏ" ? "k" : s[i] === "⁻" ? "-" : SUP2.indexOf(s[i]);
-          i++;
-        }
-        o.push({ t: "sup", v });
-        continue;
-      }
-      if (c === "%") {
-        push("pct", "%");
-        i++;
-        continue;
-      }
-      if ("+-−±×·÷/^()[]|!=≈<>≤≥≠→,:;√…".includes(c)) {
-        push(c === "-" ? "−" : c, c === "-" ? "−" : c);
-        i++;
-        continue;
-      }
-      return null;
-    }
-    return o;
-  }
-  function parse(s) {
-    const k = lex(s);
-    if (!k || !k.length) return null;
-    let p3 = 0;
-    const is = (...t) => k[p3] && t.includes(k[p3].t);
-    const eat = (t) => k[p3]?.t === t ? k[p3++] : fail();
-    const fail = () => {
-      throw 0;
-    };
-    const rel2 = (end) => {
-      const o = [];
-      for (; ; ) {
-        if (p3 >= k.length || is(...end)) {
-          if (!o.length) fail();
-          break;
-        }
-        if (is("=", "≈", "<", ">", "≤", "≥", "≠", "→", ",", ":", ";", "…")) {
-          o.push({ k: "rel", v: k[p3++].t });
-          continue;
-        }
-        o.push(sum7());
-      }
-      return o.length === 1 && o[0].k !== "rel" ? o[0] : { k: "row", a: o };
-    };
-    const sum7 = () => {
-      let a2 = is("+", "−", "±") ? { k: "un", op: k[p3++].t, a: term2() } : term2();
-      while (is("+", "−", "±")) {
-        const op2 = k[p3++].t;
-        if (p3 >= k.length) fail();
-        a2 = { k: "bin", op: op2, a: a2, b: is("−", "+") ? { k: "un", op: k[p3++].t, a: term2() } : term2() };
-      }
-      return a2;
-    };
-    const term2 = () => {
-      let a2;
-      if (is("×", "÷", "/")) a2 = { k: "pre", op: k[p3++].t, a: run4() };
-      else a2 = run4();
-      while (is("×", "·", "÷", "/")) {
-        const op2 = k[p3++].t;
-        const neg2 = is("−") ? k[p3++] && 1 : 0;
-        let b = run4();
-        if (neg2) b = { k: "un", op: "−", a: b };
-        a2 = op2 === "/" && a2.k === "bin" && a2.b.k === "num" && tall(a2.a) ? { ...a2, b: { k: "div", a: a2.b, b } } : op2 === "/" || op2 === "÷" ? { k: "div", a: a2, b } : { k: "bin", op: op2, a: a2, b };
-      }
-      return a2;
-    };
-    const starts = () => is("num", "half", "id", "(", "√", "|", "[");
-    const run4 = () => {
-      const o = [pow()];
-      while (starts() && !(is("num") && o.at(-1).k === "num")) {
-        if (is("|")) break;
-        o.push(pow());
-      }
-      return o.length === 1 ? o[0] : { k: "imp", a: o };
-    };
-    const pow = () => {
-      let a2 = atom();
-      for (; ; ) {
-        if (is("sup")) a2 = { k: "pow", a: a2, b: { k: "num", v: k[p3++].v } };
-        else if (is("^")) {
-          p3++;
-          if (is("(")) {
-            p3++;
-            const b = rel2([")"]);
-            eat(")");
-            a2 = { k: "pow", a: a2, b };
-          } else {
-            const n3 = is("−") ? (p3++, 1) : 0;
-            const b = atom();
-            a2 = { k: "pow", a: a2, b: n3 ? { k: "un", op: "−", a: b } : b };
-          }
-        } else if (is("!")) {
-          p3++;
-          a2 = { k: "fact", a: a2 };
-        } else if (is("pct")) {
-          p3++;
-          a2 = { k: "pct", a: a2 };
-        } else return a2;
-      }
-    };
-    const atom = () => {
-      if (is("num")) return { k: "num", v: k[p3++].v };
-      if (is("half")) return { k: "half", v: k[p3++].v };
-      if (is("√")) {
-        p3++;
-        if (is("(")) {
-          p3++;
-          const a2 = rel2([")"]);
-          eat(")");
-          return { k: "sqrt", a: a2 };
-        }
-        return { k: "sqrt", a: is("id", "num") ? idn() : fail() };
-      }
-      if (is("(", "[")) {
-        const c = k[p3++].t;
-        const a2 = rel2([")", "]"]);
-        eat(c === "(" ? ")" : "]");
-        return { k: "par", c, a: a2 };
-      }
-      if (is("|")) {
-        p3++;
-        const a2 = rel2(["|"]);
-        eat("|");
-        return { k: "abs", a: a2 };
-      }
-      if (is("id")) return idn();
-      return fail();
-    };
-    const idn = () => {
-      const x = k[p3++];
-      if (x.t === "num") return { k: "num", v: x.v };
-      if (x.call && (FN.has(x.v) || x.v.length === 1 || x.sub) && is("(")) {
-        p3++;
-        const a2 = rel2([")"]);
-        eat(")");
-        return { k: "fn", v: x.v, sub: x.sub, a: a2 };
-      }
-      if (x.v.length > 1 && !x.sub) {
-        const w = [x.v];
-        while (is("id") && k[p3].v.length > 1 && !k[p3].sub && !GR[k[p3].v] && !k[p3].call) w.push(k[p3++].v);
-        if (w.length > 4) fail();
-        return { k: "word", v: w.join(" ") };
-      }
-      return { k: "id", v: x.v, sub: x.sub };
-    };
-    try {
-      const r2 = rel2([]);
-      return p3 === k.length ? r2 : null;
-    } catch (e) {
-      if (e !== 0) throw e;
-      return null;
-    }
-  }
-  var esc = (v) => v.replace(/([%$#&_{}])/g, "\\$1").replace(/€/g, "\\text{€}").replace(/₺/g, "\\text{₺}").replace(/(\d),(?=\d)/g, "$1{,}");
-  var REL = { "=": "=", "≈": "\\approx", "<": "\\lt", ">": "\\gt", "≤": "\\le", "≥": "\\ge", "≠": "\\neq", "→": "\\to", ",": ",\\ ", ":": ":\\ ", ";": ";\\ ", "…": "\\ldots" };
-  var OP = { "+": "+", "−": "-", "±": "\\pm", "×": "\\times", "·": "\\cdot", "÷": "\\div", "/": "\\div" };
-  var bare = (a2) => a2.k === "par" ? a2.a : a2;
-  var tall = (a2) => /"k":"(div|half)"/.test(JSON.stringify(a2));
-  function toTex(a2, d = 0) {
-    const t = (x, e = d) => toTex(x, e);
-    switch (a2.k) {
-      case "num":
-        return esc(a2.v);
-      case "half":
-        return `\\tfrac{${HALF[a2.v][0]}}{${HALF[a2.v][1]}}`;
-      case "word":
-        return /^(IV|ATM|BF|RR|OTM|ITM|FX|DV)$/.test(a2.v) ? `\\mathrm{${a2.v}}` : `\\text{${a2.v}}`;
-      case "id": {
-        const v = GR[a2.v] || (a2.v.length > 1 ? `\\mathrm{${a2.v}}` : a2.v);
-        return a2.sub ? `${v}_{${a2.sub}}` : v + " ";
-      }
-      case "fn": {
-        const v = { ln: "\\ln", max: "\\max", min: "\\min", exp: "\\exp" }[a2.v] || GR[a2.v] || (a2.v.length > 1 ? `\\mathrm{${a2.v}}` : a2.v);
-        return `${v}${a2.sub ? `_{${a2.sub}}` : ""}${br(a2.a, t)}`;
-      }
-      case "sqrt":
-        return `\\sqrt{${t(a2.a)}}`;
-      case "abs":
-        return `\\left|${t(a2.a)}\\right|`;
-      case "par":
-        return a2.c === "[" ? `\\left[${t(a2.a)}\\right]` : br(a2.a, t);
-      case "pow":
-        return `${t(a2.a)}^{${t(bare(a2.b), 2)}}`;
-      case "fact":
-        return `${t(a2.a)}!`;
-      case "pct":
-        return `${t(a2.a)}\\%`;
-      case "un":
-        return `${OP[a2.op]}${t(a2.a)}`;
-      case "pre":
-        return `${OP[a2.op]}\\,${t(a2.a)}`;
-      case "bin":
-        return `${t(a2.a)}${OP[a2.op]} ${t(a2.b)}`;
-      case "div":
-        return `${d ? "\\frac" : "\\dfrac"}{${t(bare(a2.a), d + 1)}}{${t(bare(a2.b), d + 1)}}`;
-      case "imp":
-        return a2.a.map((x, i) => (i && (x.k === "word" || a2.a[i - 1].k === "word" || x.k === "num" && a2.a[i - 1].k !== "num") ? "\\ " : i ? "\\," : "") + t(x)).join("");
-      case "row":
-        return a2.a.map((x) => x.k === "rel" ? REL[x.v] + " " : t(x)).join(" ");
-      default:
-        return "";
-    }
-  }
-  var br = (a2, t) => tall(a2) ? `\\left(${t(a2)}\\right)` : `(${t(a2)})`;
-  function value(a2, env = null) {
-    const v = (x) => value(x, env);
-    switch (a2.k) {
-      case "fn":
-        return env ? env.fn(a2.v, v(a2.a)) : NaN;
-      case "id":
-        return env && !a2.sub ? env.id(a2.v) : NaN;
-      case "pre":
-        return NaN;
-      case "num": {
-        const pc4 = /%/.test(a2.v);
-        const x = parseFloat(a2.v.replace(/[^\d.]/g, ""));
-        return pc4 ? x / 100 : x;
-      }
-      case "half":
-        return HALF[a2.v][0] / HALF[a2.v][1];
-      case "par":
-      case "abs": {
-        const x = v(a2.a);
-        return a2.k === "abs" ? Math.abs(x) : x;
-      }
-      case "sqrt":
-        return Math.sqrt(v(a2.a));
-      case "pow":
-        return v(a2.a) ** v(a2.b);
-      case "pct":
-        return v(a2.a) / 100;
-      case "fact": {
-        let r2 = 1;
-        for (let i = 2; i <= v(a2.a); i++) r2 *= i;
-        return r2;
-      }
-      case "un":
-        return a2.op === "−" ? -v(a2.a) : v(a2.a);
-      case "bin": {
-        const x = v(a2.a), y = v(a2.b);
-        return { "+": x + y, "−": x - y, "×": x * y, "·": x * y }[a2.op] ?? NaN;
-      }
-      case "div":
-        return v(a2.a) / v(a2.b);
-      case "imp":
-        return a2.a.reduce((p3, x) => p3 * v(x), 1);
-      default:
-        return NaN;
-    }
-  }
-  var worth = (s) => /[/÷√^²³⁰¹⁴⁵⁶⁷⁸⁹ⁿ½¼¾₀₁₂σΓΔΘρφν]/.test(s) && !/^\d+$/.test(s) || /[=−+±]/.test(s) && /[A-Z]/.test(s) && !new RegExp("\\p{L}{2,}", "u").test(s.replace(/BD\(/g, ""));
-  var memo = /* @__PURE__ */ new Map();
-  function fxHTML(s) {
-    s = String(s);
-    if (memo.has(s)) return memo.get(s);
-    let r2 = null;
-    if (worth(s)) {
-      const a2 = parse(s.trim().replace(/\.$/, ""));
-      if (a2) {
-        const x = texHTML(toTex(a2));
-        if (!/katex-error/.test(x)) r2 = x;
-      }
-    }
-    memo.set(s, r2);
-    return r2;
-  }
-  var fx3 = (s) => {
-    const x = fxHTML(s);
-    return x ? h("span.fxm", { "data-nomath": "1", html: x }) : String(s);
-  };
-  var E = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  function richHTML(s) {
-    return String(s).split(/(\\\([\s\S]+?\\\))/).map((p3) => {
-      if (p3.startsWith("\\(")) return `<span data-nomath="1" class="fxm">${texHTML(p3.slice(2, -2))}</span>`;
-      return pieces(p3);
-    }).join("");
-  }
-  var TOK = new RegExp("(?:[(|−-]*)(?:√\\(?|½|¼|¾)?(?:[%$€£₺]?\\d[\\d,]*(?:\\.\\d+)?%?|(?<!\\p{L})(?:[A-Za-z]|[σΓΔΘθρφΦνμλπ]+|IV|ln|max)[₀-₉]*(?!\\p{L}|'))(?:[²³ⁿ⁰¹⁴-⁹!]|\\^\\(?[−-]?[\\w.]+\\)?)*[)|]*", "u");
-  var mixed = (a2) => !!a2 && typeof a2 === "object" && (a2.k === "imp" && a2.a.some((x) => x.k === "word") && a2.a.length > 1 || Object.values(a2).some((x) => Array.isArray(x) ? x.some(mixed) : mixed(x)));
-  function pieces(s) {
-    if (!/[/√²³ⁿ^÷½]/.test(s)) return E(s);
-    return s.split(/((?:[.;:]|,(?!\d))(?:\s|$))/).map((c) => {
-      const t = c.trim();
-      if (t.length > 6 && /\/|√/.test(t) && /[(=]/.test(t) && !/['’]/.test(t)) {
-        const a2 = parse(t);
-        if (a2 && !mixed(a2)) {
-          const x = fxHTML(t);
-          if (x) return c.replace(t, () => `<span data-nomath="1" class="fxm">${x}</span>`);
-        }
-      }
-      return inner2(c);
-    }).join("");
-  }
-  function inner2(s) {
-    if (!/[/√²³ⁿ^÷½]/.test(s)) return E(s);
-    const re = new RegExp(`${TOK.source}(?:\\s*[×÷·+−=≈/]\\s*${TOK.source}|(?:\\s?${TOK.source}(?<=[σΓΔΘρφνT²³)]))){0,14}`, "gu");
-    let o = "", i = 0;
-    for (const m of s.matchAll(re)) {
-      const t = m[0].replace(/[\s,]+$/, "");
-      if (!/[/√²³ⁿ^÷]/.test(t) || (t.match(/\(/g) || []).length !== (t.match(/\)/g) || []).length || /^\d+\/\d+\/\d+$/.test(t)) continue;
-      const x = fxHTML(t);
-      if (!x) continue;
-      o += E(s.slice(i, m.index)) + `<span data-nomath="1" class="fxm">${x}</span>`;
-      i = m.index + t.length;
-    }
-    return o + E(s.slice(i));
-  }
-  var rich = (s) => h("span.rx", { html: richHTML(s) });
 
   // src/lab/pad.js
   var P3 = (a2, b) => [a2, b ?? a2];
@@ -23145,7 +23298,7 @@ q-bust|21 minus your total is the largest safe card. Ranks above it times 4, min
     return o ? o.tex ? o.tex : LL(o) : "–";
   };
   var qL = (p3) => String(set().ask === "en" && Array.isArray(p3) ? p3[0] : LL(p3)).replace(/[♠♥♦♣]/g, "$&︎");
-  var steps = (q, k = 99) => h("div.lb-st", { "data-nomath": "1" }, q.s.slice(0, k).map(([l, x, v], i) => h("div.sr", h("span.si2", String(i + 1)), h("span.sl2", LL(l)), h("span.sx2", fx3(x)), h("b", q.s[i][2] != null && String(x) !== n(v) ? "= " + n(v, Math.abs(v) < 0.1 ? 5 : 4) : ""))));
+  var steps = (q, k = 99) => h("div.lb-st", { "data-nomath": "1" }, q.s.slice(0, k).map(([l, x, v], i) => h("div.sr", h("span.si2", String(i + 1)), h("span.sl2", LL(l)), h("span.sx2", fx(x)), h("b", q.s[i][2] != null && String(x) !== n(v) ? "= " + n(v, Math.abs(v) < 0.1 ? 5 : 4) : ""))));
   var T1 = { ask: ["Ask yourself:", "Kendine sor:"], way: ["Approach:", "Yaklaşım:"], one: ["Start here:", "Buradan başla:"], next: ["Then:", "Sonra:"], all: ["The whole path:", "Yolun tamamı:"], care: ["Careful:", "Dikkat:"], line: ["Line by line:", "Satır satır:"] };
   function hints(q) {
     const k = byId[q.id], D9 = DEEP[q.id], b = q.base || q, o = [];
@@ -23179,9 +23332,9 @@ q-bust|21 minus your total is the largest safe card. Ranks above it times 4, min
       const w = x.mask.replace(/^−/, "").replace(/[.,]/g, "\\$&");
       t = t.replace(new RegExp(`(?<![\\d.,])${w}(?![\\d.,]*\\d)`, "g"), "□");
     }
-    return h("div.sr" + (done && hot ? ".hot" : ""), h("span.si2", String(i + 1)), h("span.sl2", LL(x.l)), h("span.sx2", fx3(t)), h("b", x.hide && !done ? "= ?" : x.v != null ? "= " + n(x.v) : ""));
+    return h("div.sr" + (done && hot ? ".hot" : ""), h("span.si2", String(i + 1)), h("span.sl2", LL(x.l)), h("span.sx2", fx(t)), h("b", x.hide && !done ? "= ?" : x.v != null ? "= " + n(x.v) : ""));
   }));
-  var ruleList = (r2) => h("div.lb-rl", r2.map(([f, b]) => h("div", h("span", rich(LL(f))), h("b", fx3(LL(b))))));
+  var ruleList = (r2) => h("div.lb-rl", r2.map(([f, b]) => h("div", h("span", rich(LL(f))), h("b", fx(LL(b))))));
   var solBox = (f) => {
     if (on2("a.steps")) return h("div.lb-sol", f());
     const b = h("div.lb-sol", h("button.pill", { onclick: () => {
@@ -23196,11 +23349,11 @@ q-bust|21 minus your total is the largest safe card. Ranks above it times 4, min
   };
   function deepBox(k, q, st2 = {}) {
     const D9 = DEEP[k.id];
-    const row3 = (t, x, el2) => x || el2 ? h("div.lb-dl", t ? h("b", t) : null, x ? h("p", rich(LL(x))) : null, el2) : null;
+    const row4 = (t, x, el2) => x || el2 ? h("div.lb-dl", t ? h("b", t) : null, x ? h("p", rich(LL(x))) : null, el2) : null;
     const tr3 = q.opt || q.ab ? [] : (q.e || []).filter(([v], i, a2) => Number.isFinite(v) && a2.findIndex(([w]) => show2(q, w) === show2(q, v)) === i).slice(0, 4);
     const fold2 = (t, ...c) => h("details.adv", h("summary", t), ...c);
     const dp = on2("a.deep");
-    return !dp && !on2("a.rules") ? null : h("div.lb-deep", !dp ? null : fold2(L("Why is it so?", "Neden böyle?"), row3(null, k.i, k.f ? tex(ftex(k, S.lang === "tr"), true) : null), row3(L("In your head", "Zihinden"), k.m)), D9 && dp ? fold2(L("Another way, and a check", "Başka yol ve sağlama"), row3(L("Another way", "Başka yol"), D9.o), row3(L("Check your answer", "Cevabını sına"), D9.c)) : null, tr3.length && dp ? fold2(L("Traps in this question", "Bu sorudaki tuzaklar"), h("div.rows", { "data-nomath": "1" }, tr3.map(([v, t]) => h("div.rw" + (st2.y != null && Math.abs(st2.y - v) <= Math.max(q.tol, Math.abs(v) * 4e-3) ? ".hit" : ""), h("span", rich(LL(t))), h("b", show2(q, v).split("  ")[0])))), h("p.sm3", rich(LL(k.x)))) : null, D9?.r.length && on2("a.rules") ? fold2(L("Rules to know", "Bilinecek kurallar"), ruleList(D9.r)) : null);
+    return !dp && !on2("a.rules") ? null : h("div.lb-deep", !dp ? null : fold2(L("Why is it so?", "Neden böyle?"), row4(null, k.i, k.f ? tex(ftex(k, S.lang === "tr"), true) : null), row4(L("In your head", "Zihinden"), k.m)), D9 && dp ? fold2(L("Another way, and a check", "Başka yol ve sağlama"), row4(L("Another way", "Başka yol"), D9.o), row4(L("Check your answer", "Cevabını sına"), D9.c)) : null, tr3.length && dp ? fold2(L("Traps in this question", "Bu sorudaki tuzaklar"), h("div.rows", { "data-nomath": "1" }, tr3.map(([v, t]) => h("div.rw" + (st2.y != null && Math.abs(st2.y - v) <= Math.max(q.tol, Math.abs(v) * 4e-3) ? ".hit" : ""), h("span", rich(LL(t))), h("b", show2(q, v).split("  ")[0])))), h("p.sm3", rich(LL(k.x)))) : null, D9?.r.length && on2("a.rules") ? fold2(L("Rules to know", "Bilinecek kurallar"), ruleList(D9.r)) : null);
   }
   function runner() {
     const s = cur2 || store.get("lab.run", null);
@@ -23292,25 +23445,25 @@ q-bust|21 minus your total is the largest safe card. Ranks above it times 4, min
       else if (!st2.done) help(card2);
     }
     function help(card2) {
-      const row3 = h("div.lb-help");
+      const row4 = h("div.lb-help");
       const hs = exam3 || !on2("q.hint") || s.items[s.i].form ? [] : hints(q);
-      if (hs.length) put(row3, h("button.txtb", { onclick: hint2, disabled: st2.hint >= hs.length }, st2.hint ? st2.hint >= hs.length ? L("No more hints", "İpucu bitti") : L(`Next hint (${st2.hint}/${hs.length})`, `Sonraki ipucu (${st2.hint}/${hs.length})`) : L("Hint", "İpucu")));
-      if (!exam3 && on2("q.guided") && q.s.length && !q.opt && !q.fm) put(row3, h("button.txtb", { onclick: () => {
+      if (hs.length) put(row4, h("button.txtb", { onclick: hint2, disabled: st2.hint >= hs.length }, st2.hint ? st2.hint >= hs.length ? L("No more hints", "İpucu bitti") : L(`Next hint (${st2.hint}/${hs.length})`, `Sonraki ipucu (${st2.hint}/${hs.length})`) : L("Hint", "İpucu")));
+      if (!exam3 && on2("q.guided") && q.s.length && !q.opt && !q.fm) put(row4, h("button.txtb", { onclick: () => {
         st2.g = 0;
         st2.hint = Math.max(1, st2.hint);
         draw3();
       } }, L("Solve step by step", "Adım adım çöz")));
-      if (!exam3 && on2("q.lang")) put(row3, h("button.txtb", { onclick: () => {
+      if (!exam3 && on2("q.lang")) put(row4, h("button.txtb", { onclick: () => {
         save({ ask: set().ask === "en" ? "app" : "en" });
         const old = inp2?.value;
         draw3();
         if (inp2 && old) inp2.value = old;
       } }, set().ask === "en" ? L("Question in app language", "Soruyu Türkçe göster") : L("Question in English", "Soruyu İngilizce göster")));
-      if (on2("q.skip")) put(row3, h("button.txtb", { onclick: skip, title: "Enter, Esc" }, on2("q.enter") && !matchMedia("(pointer: coarse)").matches ? L("Skip (empty Enter)", "Geç (boşken Enter)") : L("Skip", "Geç")));
+      if (on2("q.skip")) put(row4, h("button.txtb", { onclick: skip, title: "Enter, Esc" }, on2("q.enter") && !matchMedia("(pointer: coarse)").matches ? L("Skip (empty Enter)", "Geç (boşken Enter)") : L("Skip", "Geç")));
       const box2 = h("div.lb-hints");
       hs.slice(0, st2.hint).forEach(([t, x]) => put(box2, h("p", h("b", LL(t) + " "), rich(LL(x)))));
       if (box2.children.length) put(card2, box2);
-      put(card2, row3);
+      put(card2, row4);
     }
     const hint2 = () => {
       st2.hint = Math.min(hints(q).length, st2.hint + 1);
@@ -23381,7 +23534,7 @@ q-bust|21 minus your total is the largest safe card. Ranks above it times 4, min
     function options(card2) {
       inp2 = null;
       const ks = q.keys ? [...q.keys] : null;
-      const box2 = h("div.lb-opt" + (q.opt.length > 3 || q.opt.some((o) => o.tex) ? ".v" : ""), { role: "radiogroup" }, q.opt.map((o, i) => h("button" + (st2.sel === i ? ".sel" : "") + (st2.done && !exam3 ? i === q.a ? ".good" : i === st2.y ? ".bad" : "" : ""), { role: "radio", "aria-checked": String(st2.sel === i), disabled: !!st2.done, onclick: () => choose2(i) }, h("kbd", ks ? ks[i] : String(i + 1)), o.tex ? tex(o.tex) : h("span", fx3(qL(o))))));
+      const box2 = h("div.lb-opt" + (q.opt.length > 3 || q.opt.some((o) => o.tex) ? ".v" : ""), { role: "radiogroup" }, q.opt.map((o, i) => h("button" + (st2.sel === i ? ".sel" : "") + (st2.done && !exam3 ? i === q.a ? ".good" : i === st2.y ? ".bad" : "" : ""), { role: "radio", "aria-checked": String(st2.sel === i), disabled: !!st2.done, onclick: () => choose2(i) }, h("kbd", ks ? ks[i] : String(i + 1)), o.tex ? tex(o.tex) : h("span", fx(qL(o))))));
       put(card2, box2);
       if (!set().autoOpt && !st2.done) put(card2, h("button.pbtn.pri2", { onclick: () => submit() }, L("Submit", "Gönder")));
       if (st2.done) put(card2, h("button.pbtn.pri2.lb-go", { onclick: advance }, L("Next", "Sonraki")));
@@ -24096,7 +24249,7 @@ ${aiText(q, st2)}`);
         hl++;
         clear(hint2);
         const s = z.s, k = Math.min(hl, s.length);
-        put(hint2, h("div.lb-hints", s.slice(0, Math.max(1, k)).map(([l, x, v], i) => h("p", h("b", LL(l) + ": "), i < k - 1 ? [fx3(x), " = " + n(v)] : fx3(i === s.length - 1 && k === s.length ? x : k === 1 ? x : x)))));
+        put(hint2, h("div.lb-hints", s.slice(0, Math.max(1, k)).map(([l, x, v], i) => h("p", h("b", LL(l) + ": "), i < k - 1 ? [fx(x), " = " + n(v)] : fx(i === s.length - 1 && k === s.length ? x : k === 1 ? x : x)))));
       };
       put(body, h("section.pc.lb-q", sess ? h("div.lb-top", h("span.lb-m.cr-clock", ""), h("span.lb-m", "✓ " + sess.res.filter((x) => x.ok).length)) : null, hideCards ? part ? null : felt(h("div.cr-row", Array.from({ length: 3 }, () => pcard(null, { hidden: 1 })))) : felt(cards3(z)), z.ctx && !sess && on2("c.vals") ? h("p.lb-ctx", LL(z.ctx)) : null, h("h2.lb-qt", sfx(LL(z.q))), h("div.lb-ans", inp2, live, h("button.pbtn.pri2.lb-go", { onclick: go2 }, L("Check", "Kontrol et"))), err, sess ? null : h("div.lb-help", !on2("q.hint") ? null : h("button.txtb", { onclick: hints2 }, L("Hint", "İpucu")), !on2("q.show") ? null : h("button.txtb", { onclick: () => answer2(z, { y: NaN, ok: false, skip: 1 }, 9) }, L("Show the solution", "Çözümü göster"))), hint2, on2("q.pad") ? pad2 : null, mod === "ev" && !sess && on2("c.check") ? h("p.lb-k", L("You may type the whole calculation: the app then finds the exact step that went wrong.", "Hesabın tamamını yazabilirsin: uygulama o zaman hangi adımda kaydığını bulur.")) : null));
       if (was) inp2.value = was;
@@ -24297,10 +24450,10 @@ ${q.dec.t === "mkt" ? `Market ${n(q.dec.bid)} at ${n(q.dec.ask)}. ` : ""}My deci
   var RK2 = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
   function viz(q, answered, { free = true } = {}) {
     const v = q.viz;
-    const row3 = v?.t === "cards" ? null : named(q);
-    if (!v) return row3;
+    const row4 = v?.t === "cards" ? null : named(q);
+    if (!v) return row4;
     const more = other(q, v, answered, free);
-    return row3 && more ? h("div.lb-vz", row3, more) : more || row3;
+    return row4 && more ? h("div.lb-vz", row4, more) : more || row4;
   }
   function named(q) {
     if (!Array.isArray(q.q)) return null;
@@ -25099,7 +25252,7 @@ ${q.dec.t === "mkt" ? `Market ${n(q.dec.bid)} at ${n(q.dec.ask)}. ` : ""}My deci
         if (!p3.length) continue;
         put(list2, h("section.st-sec", h("h2", LL(cc.n)), tab === "rules" ? h("div.lb-rl" + (hide ? ".hid" : ""), p3.map((x) => h("div", { onclick: (e) => {
           if (!e.target.closest("a")) e.currentTarget.classList.toggle("show");
-        } }, h("span", rich(LL(x.f))), h("b", fx3(LL(x.b))), h("a", { href: "#/lab/s/" + x.id, "aria-label": L("Lesson: ", "Ders: ") + LL(byId[x.id].n) }, "→")))) : h("div.rl-f", p3.map((x) => {
+        } }, h("span", rich(LL(x.f))), h("b", fx(LL(x.b))), h("a", { href: "#/lab/s/" + x.id, "aria-label": L("Lesson: ", "Ders: ") + LL(byId[x.id].n) }, "→")))) : h("div.rl-f", p3.map((x) => {
           const s = byId[x.id];
           return h("details", h("summary", h("span", LL(s.n)), tex(ftex(s, S.lang === "tr"))), h("p.lb-p", rich(LL(s.m))), h("p.dimc", rich(LL(s.x))), MORE[s.id] ? h("p.dimc", h("b", L("Backwards: ", "Tersi: ")), rich(LL(MORE[s.id].r))) : null, h("a.txtb", { href: "#/lab/s/" + s.id }, L("Lesson", "Ders")));
         }))));
@@ -25151,10 +25304,10 @@ ${q.dec.t === "mkt" ? `Market ${n(q.dec.bid)} at ${n(q.dec.ask)}. ` : ""}My deci
       const card2 = h("section.pc.lb-q", h("div.lb-tag", h("span", LL(byId[x.id].n))), h("h2.lb-qt", rich(LL(x.f))));
       if (mode2 === "test") {
         const right = LL(x.b);
-        put(card2, h("div.lb-opt.v", opts.map((t, j) => h("button" + (pick4 >= 0 ? t === right ? ".good" : j === pick4 ? ".bad" : "" : ""), { disabled: pick4 >= 0, onclick: () => choose2(j) }, h("kbd", String(j + 1)), h("span", fx3(t))))));
+        put(card2, h("div.lb-opt.v", opts.map((t, j) => h("button" + (pick4 >= 0 ? t === right ? ".good" : j === pick4 ? ".bad" : "" : ""), { disabled: pick4 >= 0, onclick: () => choose2(j) }, h("kbd", String(j + 1)), h("span", fx(t))))));
         if (pick4 >= 0) put(card2, h("p.lb-w", rich(LL(byId[x.id].m))), h("div.lb-acts", h("button.pbtn.pri2.lb-go", { onclick: next2 }, L("Next", "Sonraki")), h("a.txtb", { href: "#/lab/s/" + x.id }, L("Lesson", "Ders"))));
       } else {
-        put(card2, back2 ? [x.tex ? tex(ftex(byId[x.id], S.lang === "tr"), true) : h("p.lb-rb", fx3(LL(x.b))), h("p.dimc", rich(LL(byId[x.id].m))), h("div.lb-acts.eq", [[L("Again", "Tekrar"), 0], [L("Hard", "Zor"), 1], [L("Good", "İyi"), 2], [L("Easy", "Kolay"), 3]].map(([t, g2]) => h("button.pbtn", { onclick: () => mark(g2) }, `${g2 + 1} ${t}`)))] : h("button.pbtn.pri2", { onclick: () => {
+        put(card2, back2 ? [x.tex ? tex(ftex(byId[x.id], S.lang === "tr"), true) : h("p.lb-rb", fx(LL(x.b))), h("p.dimc", rich(LL(byId[x.id].m))), h("div.lb-acts.eq", [[L("Again", "Tekrar"), 0], [L("Hard", "Zor"), 1], [L("Good", "İyi"), 2], [L("Easy", "Kolay"), 3]].map(([t, g2]) => h("button.pbtn", { onclick: () => mark(g2) }, `${g2 + 1} ${t}`)))] : h("button.pbtn.pri2", { onclick: () => {
           back2 = true;
           dr();
         } }, L("Turn", "Çevir")));
@@ -25516,7 +25669,7 @@ ${q.dec.t === "mkt" ? `Market ${n(q.dec.bid)} at ${n(q.dec.ask)}. ` : ""}My deci
   var nd = (v) => Math.abs(v) < 1e-9 ? "0" : Math.abs(v) >= 100 ? n(v, 1) : Math.abs(v) >= 1 ? n(v, 3) : Math.abs(v) >= 0.01 ? n(v, 5) : Number(v.toPrecision(3)).toString().replace(/^-/, "−").replace(/e-(\d+)/, "×10⁻$1").replace(/×10⁻(\d+)/, (m, d) => "×10⁻" + [...d].map((x) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[x]).join(""));
   var tr = () => S.lang === "tr";
   var fx4 = (s) => tex(tr() ? s.replace("\\text{beyond}", "\\text{ötesi}").replace("P(ITM)", "P(\\text{parada})").replace("P(ITM)", "P(\\text{parada})") : s, true);
-  var row = (t, x) => h("div.lb-dl", h("b", t), h("p", rich(LL(x))));
+  var row2 = (t, x) => h("div.lb-dl", h("b", t), h("p", rich(LL(x))));
   function inputs(o, on3, full = true) {
     const save5 = () => {
       store.set("lab.atlas", o);
@@ -25606,7 +25759,7 @@ ${q.dec.t === "mkt" ? `Market ${n(q.dec.bid)} at ${n(q.dec.ask)}. ` : ""}My deci
         } }, LL(t))));
       };
       da();
-      put(det, h("section.pc", h("div.pct", h("h2", L("How it moves", "Nasıl değişir")), axes), ch), h("section.pc", row(L("Where it is large", "Nerede büyük, nerede küçük"), g2.p), row(L("On the desk", "Masada"), g2.u)));
+      put(det, h("section.pc", h("div.pct", h("h2", L("How it moves", "Nasıl değişir")), axes), ch), h("section.pc", row2(L("Where it is large", "Nerede büyük, nerede küçük"), g2.p), row2(L("On the desk", "Masada"), g2.u)));
       if (g2.w) {
         const ck = h("div");
         const dn = () => {
@@ -25647,7 +25800,7 @@ ${q.dec.t === "mkt" ? `Market ${n(q.dec.bid)} at ${n(q.dec.ask)}. ` : ""}My deci
     G10.setLobby({ start: () => start({ mode: "mixed", ids: Object.keys(byId).filter((x) => x.startsWith("gx-")), n: 15, name: L("Every Greek", "Tüm Greek'ler"), back: "#/lab/greeks" }), practice: null });
     return w;
   }
-  var lines = (st2) => h("div.lb-st", { "data-nomath": "1" }, st2.map(([l, x, v], i) => h("div.sr", h("span.si2", String(i + 1)), h("span.sl2", LL(l)), h("span.sx2", fx3(Array.isArray(x) ? LL(x) : x)), h("b", "= " + nd(v)))));
+  var lines = (st2) => h("div.lb-st", { "data-nomath": "1" }, st2.map(([l, x, v], i) => h("div.sr", h("span.si2", String(i + 1)), h("span.sl2", LL(l)), h("span.sx2", fx(Array.isArray(x) ? LL(x) : x)), h("b", "= " + nd(v)))));
   function P0(g2, o, e, pos) {
     const by = LL(unit[g2.w[1]]), money = g2.w[0] === "price";
     return h("p.lb-own", o.N > 0 ? L("You are long 10 contracts of 100. ", "100'lük 10 kontrat uzunsun. ") : L("You are short 10 contracts of 100. ", "100'lük 10 kontrat kısasın. "), L(`If ${by}: `, `${by[0].toLocaleUpperCase("tr") + by.slice(1)}${g2.w[1] === "t" ? "se" : " olursa"}: `), h("b" + (money ? e * pos >= 0 ? ".pos" : ".neg" : ""), money ? L(`P&L ${sg(e * pos, 1)}`, `K/Z ${sg(e * pos, 1)}`) : L(`position ${LL(what[g2.w[0]]).toLowerCase()} changes by ${sgn(e * pos)}`, `pozisyon ${{ delta: "deltası", gamma: "gamması", vega: "vegası", vomma: "vomması" }[g2.w[0]]} ${sgn(e * pos)} değişir`)), ".");
@@ -26116,7 +26269,7 @@ ${q.dec.t === "mkt" ? `Market ${n(q.dec.bid)} at ${n(q.dec.ask)}. ` : ""}My deci
   }
   var line2 = ([l, x, v]) => {
     const same = String(x) === String(v);
-    return h("div.sr", h("span.si2", "·"), h("span.sl2", LL(l)), h("span.sx2", fx3(x)), h("b", same ? "" : "= " + (Number.isInteger(v) ? String(v).replace("-", "−") : String(+v.toFixed(Math.abs(v) < 0.1 ? 5 : 4)).replace("-", "−"))));
+    return h("div.sr", h("span.si2", "·"), h("span.sl2", LL(l)), h("span.sx2", fx(x)), h("b", same ? "" : "= " + (Number.isInteger(v) ? String(v).replace("-", "−") : String(+v.toFixed(Math.abs(v) < 0.1 ? 5 : 4)).replace("-", "−"))));
   };
   function lesson(s, { ids, whole: whole2, ansOf: ansOf2, isP: isP2 }) {
     const Z2 = LES[s.id];
@@ -26624,7 +26777,7 @@ ${q.dec.t === "mkt" ? `Market ${n(q.dec.bid)} at ${n(q.dec.ask)}. ` : ""}My deci
     return (i < 0 ? "-" : "") + s.slice(0, -d) + "." + s.slice(-d);
   };
   var trim = (s) => s.includes(".") ? s.replace(/0+$/, "").replace(/\.$/, "") : s;
-  var plain2 = (i, d) => trim(dec2(i, d));
+  var plain3 = (i, d) => trim(dec2(i, d));
   var ftx = (a2, b) => b === 1 ? String(a2) : `${a2 < 0 ? "-" : ""}\\dfrac{${Math.abs(a2)}}{${b}}`;
   function colAdd(xs, dp = 0) {
     const r2 = xs.reduce((p3, x) => p3 + x, 0), A3 = xs.map(ds), W4 = Math.max(ds(r2).length, dp + 1), s = [], cy = [];
@@ -26676,9 +26829,9 @@ ${q.dec.t === "mkt" ? `Market ${n(q.dec.bid)} at ${n(q.dec.ask)}. ` : ""}My deci
       if (!d) return;
       const v = a2 * d * 10 ** i;
       rows.push(v);
-      const big = a2 >= 10;
+      const big2 = a2 >= 10;
       const A3 = ds(a2).map((x, j) => x * 10 ** j).filter(Boolean).reverse();
-      s.push([lab(i, 0), `${a2}${T4}${d * 10 ** i}=${v}`, big && A3.length > 1 ? P2(`${A3.map((x) => `${x} × ${d}`).join(" + ")} = ${A3.map((x) => x * d).join(" + ")} = ${a2 * d}${i ? `, then ${i} zero${i > 1 ? "s" : ""}` : ""}`, `${A3.map((x) => `${x} × ${d}`).join(" + ")} = ${A3.map((x) => x * d).join(" + ")} = ${a2 * d}${i ? `, yanına ${i} sıfır` : ""}`) : null]);
+      s.push([lab(i, 0), `${a2}${T4}${d * 10 ** i}=${v}`, big2 && A3.length > 1 ? P2(`${A3.map((x) => `${x} × ${d}`).join(" + ")} = ${A3.map((x) => x * d).join(" + ")} = ${a2 * d}${i ? `, then ${i} zero${i > 1 ? "s" : ""}` : ""}`, `${A3.map((x) => `${x} × ${d}`).join(" + ")} = ${A3.map((x) => x * d).join(" + ")} = ${a2 * d}${i ? `, yanına ${i} sıfır` : ""}`) : null]);
     });
     if (rows.length > 1) s.push([P2("Add the parts", "Parçaları topla"), `${rows.join("+")}=${a2 * b}`]);
     return { r: a2 * b, s, w: { t: "mul", a: String(a2), b: String(b), rows: rows.map(String), sum: String(a2 * b) } };
@@ -26786,8 +26939,8 @@ ${q.dec.t === "mkt" ? `Market ${n(q.dec.bid)} at ${n(q.dec.ask)}. ` : ""}My deci
       if (mi && a2 < b) [a2, b] = [b, a2];
       if (a2 === b) b += 10 ** (dp - 1);
       const c = mi && a2 > b ? colSub(a2, b, dp) : colAdd([a2, b], dp);
-      const tx = `${plain2(a2, dp)}${mi && a2 > b ? "-" : "+"}${plain2(b, dp)}`;
-      return { tx, a: c.r / 10 ** dp, s: [[P2("Line up the points", "Noktaları hizala"), `${dec2(a2, dp)},\\quad ${dec2(b, dp)}`], ...c.s, [P2("Put the point back", "Noktayı yerine koy"), `${tx}=${plain2(c.r, dp)}`]], w: c.w };
+      const tx = `${plain3(a2, dp)}${mi && a2 > b ? "-" : "+"}${plain3(b, dp)}`;
+      return { tx, a: c.r / 10 ** dp, s: [[P2("Line up the points", "Noktaları hizala"), `${dec2(a2, dp)},\\quad ${dec2(b, dp)}`], ...c.s, [P2("Put the point back", "Noktayı yerine koy"), `${tx}=${plain3(c.r, dp)}`]], w: c.w };
     },
     dmu(R2, lv) {
       const d1 = lv === 3 ? 2 : 1, d2 = lv === 1 ? 0 : R2.pick([1, 2]);
@@ -26800,7 +26953,7 @@ ${q.dec.t === "mkt" ? `Market ${n(q.dec.bid)} at ${n(q.dec.ask)}. ` : ""}My deci
       };
       const a2 = f(11, lv === 3 ? 250 : 99), b = lv === 1 ? rnd(R2, 3, 9) : f(3, 45), c = colMul(a2, b), d = d1 + d2;
       const A3 = dec2(a2, d1), B3 = dec2(b, d2);
-      return { tx: `${A3}${T4}${B3}`, a: c.r / 10 ** d, s: [[P2("Without the points", "Noktasız"), `${a2}${T4}${b}`], ...c.s, [P2("Count the decimals", "Ondalık basamakları say"), `${d1}+${d2}=${d}`], [P2(`Set ${d} decimal${d > 1 ? "s" : ""}`, `${d} basamak ayır`), `${c.r}\\to ${dec2(c.r, d)}${dec2(c.r, d) !== plain2(c.r, d) ? `=${plain2(c.r, d)}` : ""}`]], w: c.w, tip: [P2("Rough check", "Kabaca sına"), `${+(+A3).toPrecision(1)}${T4}${+(+B3).toPrecision(1)}=${+((+A3).toPrecision(1) * (+B3).toPrecision(1)).toPrecision(3)}`] };
+      return { tx: `${A3}${T4}${B3}`, a: c.r / 10 ** d, s: [[P2("Without the points", "Noktasız"), `${a2}${T4}${b}`], ...c.s, [P2("Count the decimals", "Ondalık basamakları say"), `${d1}+${d2}=${d}`], [P2(`Set ${d} decimal${d > 1 ? "s" : ""}`, `${d} basamak ayır`), `${c.r}\\to ${dec2(c.r, d)}${dec2(c.r, d) !== plain3(c.r, d) ? `=${plain3(c.r, d)}` : ""}`]], w: c.w, tip: [P2("Rough check", "Kabaca sına"), `${+(+A3).toPrecision(1)}${T4}${+(+B3).toPrecision(1)}=${+((+A3).toPrecision(1) * (+B3).toPrecision(1)).toPrecision(3)}`] };
     },
     ddi(R2, lv) {
       const d = lv === 1 ? 1 : R2.pick([1, 2]);
@@ -26813,13 +26966,13 @@ ${q.dec.t === "mkt" ? `Market ${n(q.dec.bid)} at ${n(q.dec.ask)}. ` : ""}My deci
       do
         q = rnd(R2, 6, lv === 3 ? 250 : 95);
       while (qd && q % 10 === 0);
-      const a2 = b * q, k = 10 ** d, A3 = plain2(a2, d + qd), B3 = dec2(b, d), A1 = plain2(a2, qd);
+      const a2 = b * q, k = 10 ** d, A3 = plain3(a2, d + qd), B3 = dec2(b, d), A1 = plain3(a2, qd);
       const s = [[P2(`Multiply both by ${k}`, `İkisini de ${k} ile çarp`), `${A3}${D8}${B3}=${A1}${D8}${b}`]];
       const c = longDiv(a2, b);
       s.push(...c.s);
       if (qd) s.unshift(...[]);
       if (qd) s.splice(1, 0, [P2("Divide without the point, remember one decimal", "Noktasız böl, bir ondalık basamağı aklında tut"), `${A1}\\to ${a2}`]);
-      s.push([P2("Result", "Sonuç"), qd ? `${q}\\to ${dec2(q, qd)}` : `${a2}${D8}${b}=${q}`], [P2("Check", "Sağlama"), `${plain2(q, qd)}${T4}${B3}=${A3}`]);
+      s.push([P2("Result", "Sonuç"), qd ? `${q}\\to ${dec2(q, qd)}` : `${a2}${D8}${b}=${q}`], [P2("Check", "Sağlama"), `${plain3(q, qd)}${T4}${B3}=${A3}`]);
       return { tx: `${A3}${D8}${B3}`, a: q / 10 ** qd, s, w: c.w };
     },
     fra(R2, lv) {
@@ -26935,7 +27088,7 @@ ${q.dec.t === "mkt" ? `Market ${n(q.dec.bid)} at ${n(q.dec.ask)}. ` : ""}My deci
   var nSeg = () => seg5([[5, "5"], [10, "10"], [20, "20"], [0, L("Endless", "Sınırsız")]], cfg3().n, (v) => save4({ n: v }));
   var head6 = (t, d, up3) => h("header.ph", h("div.ph-l", h("a.crumb", { href: up3 ? B2 : "#/lab/work" }, "← " + (up3 ? L("Arithmetic", "İşlem alıştırmaları") : L("Practise", "Çalış"))), h("h1.st-h1", t), d ? h("p.st-lead", d) : null));
   var fld2 = (t, c) => h("div.fld", h("div.fl2", t), c);
-  var row2 = (s, W4, c = "", op2 = "") => h("div.wr" + c, h("i", op2), [...String(s).padStart(W4, " ")].map((x) => h("span" + (x === "." ? ".pt" : ""), x)));
+  var row3 = (s, W4, c = "", op2 = "") => h("div.wr" + c, h("i", op2), [...String(s).padStart(W4, " ")].map((x) => h("span" + (x === "." ? ".pt" : ""), x)));
   function written(w) {
     if (!w) return null;
     if (w.t === "line") {
@@ -26954,14 +27107,14 @@ ${q.dec.t === "mkt" ? `Market ${n(q.dec.bid)} at ${n(q.dec.ask)}. ` : ""}My deci
         const c = W5 - 1 - i - (w.dp && i >= w.dp ? 1 : 0);
         if (c >= 0) top[c] = String(v);
       });
-      return h("div.wr-c", { "aria-hidden": "true" }, top.some((x) => x !== " ") ? h("div.wr.cy", h("i"), top.map((x) => h("span", x))) : null, w.rows.map((r2, i) => row2(r2, W5, "", i === w.rows.length - 1 ? w.op : "")), h("hr"), row2(w.sum, W5, ".wz"));
+      return h("div.wr-c", { "aria-hidden": "true" }, top.some((x) => x !== " ") ? h("div.wr.cy", h("i"), top.map((x) => h("span", x))) : null, w.rows.map((r2, i) => row3(r2, W5, "", i === w.rows.length - 1 ? w.op : "")), h("hr"), row3(w.sum, W5, ".wz"));
     }
     if (w.t === "mul") {
       const W5 = Math.max(w.sum.length, w.a.length, w.b.length, ...w.rows.map((x) => x.length));
-      return h("div.wr-c", { "aria-hidden": "true" }, row2(w.a, W5), row2(w.b, W5, "", "×"), h("hr"), w.rows.length > 1 ? [w.rows.map((r2, i) => row2(r2, W5, "", i === w.rows.length - 1 ? "+" : "")), h("hr")] : null, row2(w.sum, W5, ".wz"));
+      return h("div.wr-c", { "aria-hidden": "true" }, row3(w.a, W5), row3(w.b, W5, "", "×"), h("hr"), w.rows.length > 1 ? [w.rows.map((r2, i) => row3(r2, W5, "", i === w.rows.length - 1 ? "+" : "")), h("hr")] : null, row3(w.sum, W5, ".wz"));
     }
     const W4 = w.a.length, at2 = (s, e) => String(s).padStart(e + 1, " ").padEnd(W4, " ");
-    return h("div.wr-d", { "aria-hidden": "true" }, h("div.wr-c", row2(w.a, W4), w.L.flatMap((x, i) => [i ? row2(at2(x.cur, x.end), W4) : null, row2(at2(x.sub, x.end), W4, "", "−"), h("hr")]), row2(at2(w.L.at(-1).left, W4 - 1), W4, ".wz")), h("div.wr-q", h("b", w.b), h("b.wz", w.q)));
+    return h("div.wr-d", { "aria-hidden": "true" }, h("div.wr-c", row3(w.a, W4), w.L.flatMap((x, i) => [i ? row3(at2(x.cur, x.end), W4) : null, row3(at2(x.sub, x.end), W4, "", "−"), h("hr")]), row3(at2(w.L.at(-1).left, W4 - 1), W4, ".wz")), h("div.wr-q", h("b", w.b), h("b.wz", w.q)));
   }
   var solution = (q) => h("div.ar-sol", h("div.ar-st", h("h3", L("Solution", "Çözüm")), q.s.map(([l, x, n3], i) => h("div.ar-ln", h("span.si2", String(i + 1)), h("div", h("span", LL(l)), h("div.ar-x", { "data-nomath": "1" }, tex(x)), n3 ? h("small", LL(n3)) : null))), q.tip ? h("div.ar-tip", h("span", LL(q.tip[0])), h("div.ar-x", { "data-nomath": "1" }, tex(q.tip[1]))) : null), q.w ? h("div.ar-w", h("h3", q.w.t === "line" ? L("On the number line", "Sayı doğrusunda") : L("Written method", "Alt alta")), written(q.w)) : null);
   var stat2 = (k) => store.get("lab.ar.st", {})[k] || { r: [] };
@@ -27839,7 +27992,7 @@ ${CHAP.map((c, i) => `${c.id} Chapter ${i + 1}: ${c.n[0]}
     const a2 = all3(), tried = SK.filter((s) => a2[s.id]?.r?.length);
     if (!tried.length) return "No answers yet: a new student. The path starts at chapter 1; ask what they already know.";
     const pc4 = (x) => x == null ? "-" : Math.round(x * 100) + "%";
-    const row3 = (s) => {
+    const row4 = (s) => {
       const z = a2[s.id];
       return `${s.id} ${s.n[0]}: last 10 ${pc4(acc(z, 10))}, ${z.n} answers, level ${z.lv || 1}${z.e ? ", errors " + Object.entries(z.e).map(([k, v]) => `${ET[k]?.[0] || k} ${v}`).join(", ") : ""}`;
     };
@@ -27851,10 +28004,10 @@ CHAPTERS: ${CHAP.map((c) => {
       return `${c.id} ${p3.ok}/${p3.n} solid${passed(c) ? ", test passed" : ""}`;
     }).join("; ")}
 WEAK:
-${weak.map(row3).join("\n") || "-"}
+${weak.map(row4).join("\n") || "-"}
 DUE FOR REVIEW: ${due3.map((s) => s.id).join(", ") || "-"}
 RECENT:
-${rec2.map(row3).join("\n")}
+${rec2.map(row4).join("\n")}
 NEXT ON THE PATH: ${nx ? nx.exam ? `test of ${nx.c.id}` : `${nx.id} ${byId[nx.id].n[0]}` : "path finished"}`;
   }
   var waiting = (t) => t.name === "interview_question" ? "The candidate wrote a message instead of answering on the card." : t.name === "ask_question" ? `The student has not answered the card yet and wrote a message instead. The card stays open. ${t.no != null || isStrict() ? "Do not reveal the answer." : "If the message asks for the answer, give it."}
@@ -28046,7 +28199,7 @@ ${aiText(q, { y })}`);
       if (q.tx) put(w, tex(q.tx, true));
       const v = viz(q, done);
       if (v) put(w, v);
-      if (q.opt) put(w, h("div.cc-o", { role: "radiogroup" }, q.opt.map((o, i) => h("button" + (done ? i === q.a ? ".good" : i === y ? ".bad" : "" : ""), { role: "radio", "aria-checked": String(done && i === y), disabled: done, onclick: () => finish(i === q.a, i) }, o.tex ? tex(o.tex) : fx3(LL(o))))));
+      if (q.opt) put(w, h("div.cc-o", { role: "radiogroup" }, q.opt.map((o, i) => h("button" + (done ? i === q.a ? ".good" : i === y ? ".bad" : "" : ""), { role: "radio", "aria-checked": String(done && i === y), disabled: done, onclick: () => finish(i === q.a, i) }, o.tex ? tex(o.tex) : fx(LL(o))))));
       else if (!done) {
         const err = h("div.lb-err");
         const inp2 = h("input.inp", { type: "text", autocomplete: "off", enterkeyhint: "done", "aria-label": L("Your answer", "Cevabın"), placeholder: q.prob ? L("0.47, 8/17 or 47%", "0.47, 8/17 ya da 47%") : L("Your answer", "Cevabın"), value: txt, oninput: (e) => {
@@ -28180,7 +28333,7 @@ ${aiText(q, { y })}`);
   var labItems = (go2) => [["#/lab", ["Learn", "Öğren"]], ["#/lab/work", ["Practise", "Çalış"]], ["#/lab/tools", ["Tools", "Araçlar"]], ["#/lab/arith", ["Arithmetic exercises", "İşlem alıştırmaları"]], ["#/lab/nums", ["Key numbers", "Önemli sayılar"]], ["#/lab/terms", ["Glossary", "Terimler"]], ["#/lab/plan", ["Build a session", "Oturum kur"]], ["#/lab/calc", ["Option calculator", "Opsiyon hesaplayıcı"]], ["#/lab/position", ["Position builder", "Pozisyon kurucu"]], ["#/lab/hedge", ["Hedge simulator", "Hedge simülatörü"]], ["#/lab/table", ["Card table", "Kart masası"]], ["#/lab/cards", ["Card room", "Kart odası"]], ["#/lab/cards/ev", ["Expected value with cards", "Kartlarla beklenen değer"]], ["#/lab/cards/cnt", ["Card counting", "Kart sayma"]], ["#/lab/cards/odds", ["Quick card odds", "Hızlı kart olasılığı"]], ["#/lab/cards/add", ["Add the cards", "Kart toplama"]], ["#/lab/basics", ["Dice and cards: basic odds", "Zar ve kart: temel olasılıklar"]], ["#/lab/basics/exam", ["Test: dice and cards", "Sınav: zar ve kart"]], ["#/lab/basics/table", ["Table of dice and card odds", "Zar ve kart olasılık tablosu"]], ["#/lab/memo", ["Memorise fractions and squares", "Ezber: kesirler ve kareler"]], ["#/lab/memo/exam", ["Test: fractions and squares", "Sınav: kesirler ve kareler"]], ["#/lab/memo/table", ["Table of fractions and squares", "Kesir ve kare tablosu"]], ["#/lab/interview", ["Interview cases", "Mülakat vakaları"]], ["#/lab/mistakes", ["Mistakes", "Hatalar"]], ["#/lab/progress", ["Progress", "İlerleme"]], ["#/lab/library", ["Formulas", "Formüller"]], ["#/lab/greeks", ["Greek atlas", "Greek Atlası"]], ["#/lab/dirty", ["Quick formulas", "Pratik formüller"]], ["#/lab/rules", ["Rules", "Kurallar"]], ["#/lab/ref", ["360 reference questions", "360 referans soru"]], ["#/lab/settings", ["Settings", "Ayarlar"]], ["#/lab/options", ["Show or hide", "Göster, gizle"]]].map(([p3, t]) => ({ p: p3, t: LL(t), s: L("page", "sayfa"), k: t.join(" ").toLowerCase(), run: () => go2(p3) })).concat(SK.map((s) => ({ t: LL(s.n), s: LL(chapOf(s.id).n), k: (s.n.join(" ") + " " + s.id).toLowerCase(), run: () => go2("#/lab/s/" + s.id) })), SK.map((s) => ({ t: L("Drill: ", "Çalış: ") + LL(s.n), s: L("10 questions", "10 soru"), k: ("drill çalış " + s.n.join(" ")).toLowerCase(), run: () => start({ mode: "free", ids: [s.id], n: 10, name: LL(s.n), back: "#/lab/s/" + s.id }) })));
 
   // src/shell.js
-  var VERSION = "1.10.0";
+  var VERSION = "1.10.1";
   var NAME = "Trader Math Options Lab";
   var X3 = {};
   var initShell = (x) => {
@@ -28446,7 +28599,7 @@ ${aiText(q, { y })}`);
 .wel{position:fixed;inset:0;z-index:500;display:grid;place-items:center;background:var(--bg);padding:24px}.wel>div{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}.wel img{width:64px;height:64px;border-radius:14px}.wel h1{font:400 36px var(--serif,Georgia,serif);margin:0;color:var(--tx)}.wel p{margin:0;color:var(--dim);font-size:16px}.wel>div>div{display:flex;gap:12px;margin-top:6px}.wel .pbtn{min-width:130px;min-height:50px}.wel small{color:var(--mut);font-size:13px}`;
 
   // src/main.js
-  document.head.appendChild(h("style", CSS + CSS2 + SIMPLE_CSS + LAB_CSS2 + SHELL_CSS + SNIP_CSS + OPT_CSS + PAD_CSS));
+  document.head.appendChild(h("style", CSS + CSS2 + SIMPLE_CSS + LAB_CSS2 + SHELL_CSS + SNIP_CSS + OPT_CSS + PAD_CSS + MD_CSS));
   document.documentElement.dataset.theme = S.theme;
   document.documentElement.dataset.density = S.density;
   if (!THEMES.some((t) => t[0] === S.theme)) useTheme("tradermath");

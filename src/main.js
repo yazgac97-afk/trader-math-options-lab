@@ -5,9 +5,10 @@ import { initKeys, onKey, setContext, getContext, shortcutPanel, confirmDlg, dia
 import { SNIP_CSS } from './snip.js'; import { on, applyOpts, optionsPage, OPT_CSS } from './opt.js';
 import { mountAi, setAiContext, openAi, askAi, aiOpen, closeAi, snipToChat } from './ai.js';
 import { initLab, labRoute, labCtx, labItems, LAB_CSS } from './lab/index.js'; import { openMis } from './lab/state.js'; import { build, show } from './lab/run.js'; import { byId } from './lab/skills.js';
+import { MD_CSS } from './aimd.js';
 import { togglePad, closePad, padOpen, padButton, setPadCtx, PAD_CSS } from './lab/pad.js';
 import { initShell, sidebar, palette, closeDrawer, toggleSide, appSettings, welcome, SHELL_CSS } from './shell.js';
-document.head.appendChild(h('style', CSS + CSS2 + SIMPLE_CSS + LAB_CSS + SHELL_CSS + SNIP_CSS + OPT_CSS + PAD_CSS)); document.documentElement.dataset.theme = S.theme; document.documentElement.dataset.density = S.density; if (!THEMES.some((t) => t[0] === S.theme)) useTheme('tradermath'); applyPrefs(); document.body.classList.add('simple'); applyOpts();
+document.head.appendChild(h('style', CSS + CSS2 + SIMPLE_CSS + LAB_CSS + SHELL_CSS + SNIP_CSS + OPT_CSS + PAD_CSS + MD_CSS)); document.documentElement.dataset.theme = S.theme; document.documentElement.dataset.density = S.density; if (!THEMES.some((t) => t[0] === S.theme)) useTheme('tradermath'); applyPrefs(); document.body.classList.add('simple'); applyOpts();
 const app = h('div#app'); document.body.appendChild(app);
 export function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
 function render() { document.querySelectorAll('.dlg,.pal').forEach((e) => e.remove()); setContext({}); const hs = location.hash || '#/lab'; const [path, qs] = hs.split('?'); let page; try { page = labRoute(/^#\/lab/.test(path) ? path : '#/lab', Object.fromEntries(new URLSearchParams(qs || ''))); if (path === '#/lab/settings') page = appSettings(page); if (path === '#/lab/options') page = optionsPage(render, { nav: () => app.querySelector('.sbar')?.replaceWith(sidebar()) }); } catch (e) { console.error(e); page = h('pre.sw', String(e.stack || e)); }

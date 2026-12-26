@@ -2,7 +2,7 @@
 // Key storage: Electron safeStorage (window.spreadDeskSecure) on Windows, Android Keystore (SecureKey plugin) on Android, otherwise local storage on this device.
 import { on } from './opt.js';
 import { S, L, h, clear, put, store, btn, seg, toast, history } from './core.js';
-import { mathifyAI } from './tex.js';
+import { blocks } from './aimd.js';
 import { snip } from './snip.js';
 
 const API = 'https://api.anthropic.com/v1';
@@ -52,7 +52,9 @@ PROTOCOL
 - Do not teach, do not hint, do not offer choices during the interview.
 - The app measures the time and gives the speed points and, for ask_question, the accuracy points itself.
 - After ${iv.n || 5} questions, or when the candidate writes "bitir" or "end", call finish_interview once. The app draws the table and adds up the points; afterwards write at most three sentences.\n\n${ctx}`; }
-  return `You are the AI Coach inside Eray's private trading-interview training app "Trader Math Options Lab". Language: ${lang}. ${depth} Use LaTeX ($...$) for formulas. Never contradict the app's rules below.${c.exam ? '\nEXAM SIMULATION IN PROGRESS: give no hints, no methods and no answers about any question of this session until it ends; only answer questions about the app itself or say you can review everything afterwards.' : ''}${strict ? '\nSTRICT ASSESSMENT MODE IS ON: a question is open. Do NOT reveal the answer, the fair value, the hidden values or the optimal action for the CURRENT question on screen. You may explain rules and general method. Anything that is not this exact question (another sum such as 1/7, a definition, a table) you answer normally and at once. Do not put a question card in the chat now. After the session ends you may analyse everything.' : c.page === 'playing' && !c.exam ? '\nA question is open on the screen. When the student asks for the answer or for a calculation, give the result at once with the short working; the verified solution is in the context when there is one. When the student only asks for help or a hint, give a nudge first. Never refuse to answer and never ask the student to finish the question first.' : ''}${tools}\n\n${ctx}`;
+  return `You are the AI Coach inside Eray's private trading-interview training app "Trader Math Options Lab". Language: ${lang}. ${depth} Use LaTeX ($...$) for formulas.
+LAYOUT (always): the student reads on a narrow panel, so give the answer air. First line: the result, in one short sentence. Then the way, as a numbered list with ONE step per item: a few plain words, then the calculation on its own line as $$...$$. Every number that is part of a calculation goes in LaTeX ($5\\times5=25$, $\\frac{25}{36}$, $69.4\\%$), never as plain text and never two calculations in one sentence. Leave an empty line between paragraphs; at most two sentences per paragraph. A comparison or a list of cases goes in a Markdown table with a header row, a |---| row and at most 4 short columns; an empty line before and after the table. Close with one line that starts with **${coachLang() === 'en' ? 'Remember:' : 'Aklında kalsın:'}** when there is something to remember.
+Never contradict the app's rules below.${c.exam ? '\nEXAM SIMULATION IN PROGRESS: give no hints, no methods and no answers about any question of this session until it ends; only answer questions about the app itself or say you can review everything afterwards.' : ''}${strict ? '\nSTRICT ASSESSMENT MODE IS ON: a question is open. Do NOT reveal the answer, the fair value, the hidden values or the optimal action for the CURRENT question on screen. You may explain rules and general method. Anything that is not this exact question (another sum such as 1/7, a definition, a table) you answer normally and at once. Do not put a question card in the chat now. After the session ends you may analyse everything.' : c.page === 'playing' && !c.exam ? '\nA question is open on the screen. When the student asks for the answer or for a calculation, give the result at once with the short working; the verified solution is in the context when there is one. When the student only asks for help or a hint, give a nudge first. Never refuse to answer and never ask the student to finish the question first.' : ''}${tools}\n\n${ctx}`;
 }
 function errMsg(status, body) {
   if (status === 401 || status === 403) return L('Authentication failed: check your API key in ⚙.', 'Kimlik doğrulama başarısız: ⚙ bölümündeki API anahtarını kontrol et.');
@@ -143,7 +145,7 @@ async function request(th, ans, model, key, signal, bare, words) {
   ans.content = textOf(); delete ans.doing;
 }
 const DOING = { interview_question: ['Next question…', 'Sıradaki soru…'], score_answer: ['Scoring…', 'Puanlanıyor…'], finish_interview: ['Writing the report…', 'Rapor hazırlanıyor…'], ask_question: ['Preparing a question…', 'Soru hazırlanıyor…'], show_figure: ['Drawing the chart…', 'Grafik çiziliyor…'], price_option: ['Calculating…', 'Hesaplanıyor…'], get_progress: ['Looking at your results…', 'Sonuçlarına bakılıyor…'] };
-function md(t) { const esc = t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); return mathifyAI(esc).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/^#+ (.*)$/gm, '<b>$1</b>').replace(/\n(?![^<]*>)/g, '<br>'); }
+function md(t) { return `<div class="md">${blocks(t)}</div>`; }
 
 let root, fab;
 // v1.7.2: chat state kept between redraws so typing is never lost (streaming no longer rebuilds the input box)
