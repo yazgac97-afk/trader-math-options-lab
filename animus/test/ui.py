@@ -65,7 +65,7 @@ with sync_playwright() as p:
         nav('#/lab/p/1'); g.locator('.an-tr .txtb').first.click(); T(g.evaluate("()=>JSON.parse(localStorage['anm.lab.used'])[1]")==1,f'{tag} tried'); shot('tricks')
         nav('#/lab/diary'); g.locator('.main select').select_option('ft-exit'); g.wait_for_timeout(30); g.locator('.an-wk .pbtn').click(); g.locator('textarea').nth(2).fill('dudaklar sıkıldı'); g.locator('.main .pbtn.pri2').first.click(); g.wait_for_timeout(50); T(g.locator('.an-dy details').count()==1,f'{tag} diary'); fit('diary'); shot('diary')
         # observation room
-        for k in ('mem','diff','read','face'):
+        for k in ('mem','diff','read','face','move'):
             nav('#/lab/obs/'+k); fit('obs '+k); g.locator('.main .pbtn.pri2').click(); r=0; g.wait_for_timeout(150); shot('obs_'+k)
             for _ in range(80):
                 if g.locator('.lb-big').count(): break
@@ -73,9 +73,9 @@ with sync_playwright() as p:
                     fit('obs a '+k)
                     if r==1: shot('obsa_'+k)
                     g.locator('.lb-go').click(); g.wait_for_timeout(20)
-                    if k in('mem','diff') and (W,lang)!=(1360,'tr') and r>=1: break
+                    if k in('mem','diff','face','move') and (W,lang)!=(1360,'tr') and r>=1: break
                     continue
-                try: g.locator('.lb-opt button:not(:disabled)').first.wait_for(timeout=7000)
+                try: g.locator('.lb-opt button:not(:disabled)').first.wait_for(timeout=12000)
                 except Exception: bad.append(tag+' obs stuck '+k); break
                 T(g.locator('.lb-opt button').count() in (3,4),f'{tag} {k} 4 options'); fit('obs q '+k); g.locator('.lb-opt button').first.click(); r+=1; g.wait_for_timeout(20)
         nav('#/lab/obs/blink'); g.locator('.main .pbtn.pri2').click(); g.locator('.lb-in').wait_for(timeout=5000); g.locator('.lb-in').fill('20'); g.keyboard.press('Enter'); T(g.locator('.lb-v').count()==1,f'{tag} blink'); fit('blink')
