@@ -2,6 +2,7 @@ name: Build Animus APK
 
 # Builds the Android app in the folder animus/ from source and replaces the release "animus". The Options Lab release stays "latest".
 # With the secrets ANIMUS_KEYSTORE_B64 and ANIMUS_STORE_PASSWORD every APK has the same signature and installs over the previous one.
+# A signed APK of the same version in the branch "apk" is published as it is.
 # Without them the APK has a temporary signature and goes to the pre-release "animus-build"; the signed release "animus" is not touched.
 on:
   push:
@@ -17,6 +18,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - name: Look for the signed APK of this version (branch "apk")
+        run: |
+          VER=$(node -p "require('./animus/package.json').version")
+          if git fetch --depth 1 origin apk 2>/dev/null && git cat-file -e "FETCH_HEAD:Animus-$VER.apk" 2>/dev/null; then git show "FETCH_HEAD:Animus-$VER.apk" > Animus-signed.apk; ls -la Animus-signed.apk; fi
       - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - uses: actions/setup-java@v5
@@ -44,6 +49,7 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}', REPO: '${{ github.repository }}' }
         run: |
           VER=$(node -p "require('./animus/package.json').version"); BUILD=$(date -u +%Y.%m.%d)-${{ github.run_number }}
+          if [ -f Animus-signed.apk ]; then cp Animus-signed.apk Animus.apk; SIGNED=1; gh release delete animus-build --repo "$REPO" --yes --cleanup-tag || true; fi
           if [ -z "$SIGNED" ]; then
             gh release delete animus-build --repo "$REPO" --yes --cleanup-tag || true
             cp Animus.apk "Animus-$VER-temporary-signature.apk"
@@ -53,4 +59,4 @@ jobs:
           gh release delete animus --repo "$REPO" --yes --cleanup-tag || true
           cp Animus.apk "Animus-$VER.apk"
           gh release create animus "Animus-$VER.apk" --repo "$REPO" --target "${{ github.sha }}" --latest=false --title "Animus $VER — Android ($BUILD)" \
-            --notes "Animus $VER, Android APK. Telefonda Animus-$VER.apk dosyasını indirip aç. Bütün veriler telefonda kalır; AI varsayılan kapalı. Kişisel kullanım içindir."
+            --notes "Animus $VER, Android APK. Telefonda Animus-$VER.apk dosyasını indirip aç. Bütün veriler telefonda kalır; AI varsayılan kapalı. 1.0.0 kuruluysa önce uygulamada yedek al, 1.0.0 sürümünü kaldır, sonra bunu kur ve yedeği geri yükle (imza değişti). Kişisel kullanım içindir."
