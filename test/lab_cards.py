@@ -49,7 +49,7 @@ with sync_playwright() as p:
     pg.evaluate("window.__n=Date.now;Date.now=()=>window.__n()+61000"); pg.wait_for_selector('text=60 saniyede 5 doğru', timeout=5000); T('sprint list', pg.locator('.lb-rq').count() == 6 and ls(pg, 'lab.cr')['add']['best'] == 5); shot(pg, 'cr-sprint'); pg.evaluate("Date.now=window.__n")
     pg.click('text=Açıklamalı çalış'); s = sum(map(V, seen(pg))); pg.keyboard.type(str(s + 3)); pg.keyboard.press('Enter'); T('running totals under the cards', pg.locator('.pk-w').count() == 5 and pg.locator('.pk-w small').last.inner_text().replace('−', '-') == str(s - 35), s); shot(pg, 'cr-add-done', full_page=True)
     # counting: read every card as it passes
-    W = {'hilo': lambda r: -1 if r == 1 or r >= 10 else 1 if r <= 6 else 0, 'ko': lambda r: -1 if r == 1 or r >= 10 else 1 if r <= 7 else 0, 'dev': lambda r: r - 7, 'ten': lambda r: int(r >= 10), 'ace': lambda r: int(r == 1)}
+    W = {'hilo': lambda r: -1 if r == 1 or r >= 10 else 1 if r <= 6 else 0, 'ko': lambda r: -1 if r == 1 or r >= 10 else 1 if r <= 7 else 0, 'dev': lambda r: r - 7, 'ten': lambda r: int(r >= 10), 'ace': lambda r: int(r == 1), 'v1': lambda r: r, 'v14': lambda r: 14 if r == 1 else r}
     for sys_, w in W.items():
         for grp in (1, 2):
             pg.evaluate("([s,g])=>localStorage.setItem('tol.lab.crs', JSON.stringify({sys:s,grp:g,sp:0,lv:{cnt:3}}))", [sys_, grp]); go(pg, '#/lab/cards/cnt'); pg.wait_for_selector('.st-go'); pg.keyboard.press('Enter'); al = []
@@ -59,7 +59,13 @@ with sync_playwright() as p:
             T('26 cards passed', len(al) == 26, len(al)); r = sum(w(V(x)) for x in al); T('no card visible while asking', not seen(pg)); pg.keyboard.type(str(r)); pg.keyboard.press('Enter'); T(f'count {sys_}', pg.locator('.lb-v.good').count() == 1, (r, pg.inner_text('.lb-fb')[:200])); T('strip', pg.locator('.pk-w').count() == 26 and pg.locator('.pk-w small').last.inner_text().replace('−', '-') == str(r))
             if sys_ == 'hilo' and grp == 1: shot(pg, 'cr-count-done', full_page=True)
             if sys_ != 'ko':
-                pg.wait_for_timeout(260); pg.keyboard.press('Enter'); a2 = {'hilo': r / 1.5, 'dev': 7 - r / 78, 'ten': (32 - r) / 78, 'ace': (8 - r) / 78}[sys_]; pg.wait_for_selector('.lb-in'); pg.keyboard.type(f'{a2:.4f}'); pg.keyboard.press('Enter'); T(f'second part {sys_}', pg.locator('.lb-v.good').count() == 1, (a2, pg.inner_text('.lb-fb')[:200])); sys_ == 'hilo' and grp == 1 and shot(pg, 'cr-count-tc', full_page=True)
+                pg.wait_for_timeout(260); pg.keyboard.press('Enter'); a2 = {'hilo': r / 1.5, 'dev': 7 - r / 78, 'ten': (32 - r) / 78, 'ace': (8 - r) / 78, 'v1': (728 - r) / 78, 'v14': (832 - r) / 78}[sys_]; pg.wait_for_selector('.lb-in'); pg.keyboard.type(f'{a2:.4f}'); pg.keyboard.press('Enter'); T(f'second part {sys_}', pg.locator('.lb-v.good').count() == 1, (a2, pg.inner_text('.lb-fb')[:200])); sys_ == 'hilo' and grp == 1 and shot(pg, 'cr-count-tc', full_page=True)
+    # the visible switch: blackjack stays, card values with ace 1 or 14
+    pg.evaluate("localStorage.setItem('tol.lab.crs', JSON.stringify({sys:'ko',sp:0,lv:{cnt:1}}))"); go(pg, '#/lab/cards/cnt'); w3 = pg.locator('.cr-way button'); T('three ways', w3.count() == 3 and 'on' in (w3.nth(0).get_attribute('class'))); w3.nth(2).click(); T('ace 14 chosen', ls(pg, 'lab.crs')['sys'] == 'v14' and 'A = 14' in pg.inner_text('.lb-q')); shot(pg, 'cr-way14'); pg.click('.st-go'); al = []
+    for _ in range(30):
+        if pg.locator('.cr-row.big').count() == 0: break
+        al += seen(pg); pg.keyboard.press('Space')
+    r = sum(14 if V(x) == 1 else V(x) for x in al); pg.keyboard.type(str(r)); pg.keyboard.press('Enter'); T('values with ace 14', pg.locator('.lb-v.good').count() == 1, (al, r, pg.inner_text('.lb-fb')[:200])); T('fits', wide(pg) <= 0); shot(pg, 'cr-way14-done', full_page=True); pg.locator('.cr-way button').nth(0).click(); T('own blackjack count comes back', ls(pg, 'lab.crs')['sys'] == 'ko')
     # timed flow runs, pauses, ends
     pg.evaluate("localStorage.setItem('tol.lab.crs', JSON.stringify({sys:'hilo',sp:0.6,lv:{cnt:1}}))"); go(pg, '#/lab/cards/cnt'); pg.keyboard.press('Enter'); pg.wait_for_timeout(1000); pg.keyboard.press('Space'); x = seen(pg); pg.wait_for_timeout(1200); T('pause holds the card', seen(pg) == x); pg.keyboard.press('Space'); pg.wait_for_selector('.lb-in', timeout=15000); T('stream ends in the question', True)
     pg.click('.cr-top button:has-text("Ayarlar")'); pg.click('.hchip:has-text("KO")'); T('settings stay open and apply', 'KO' in pg.inner_text('.lb-q') and pg.locator('.cr-set').count() == 1); pg.click('.cr-x'); T('✕ closes the settings', pg.locator('.cr-set').count() == 0)

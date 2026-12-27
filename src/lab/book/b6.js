@@ -110,16 +110,16 @@ e¦(S/F×(1+t%×d/365)−1)×360/d×100
 u¦%
 t¦3
 @bas¦CIP basis¦CIP basis'i
-f¦\text{basis}=r_{USD}^{implied}-r_{USD}^{market}
-i¦If banks could borrow and lend without limits, both dollar rates would be equal. The gap shows who needs dollars, and what he pays for them.¦Bankalar sınırsız borç alıp verebilse iki dolar faizi eşit olurdu. Fark, kimin dolara ihtiyacı olduğunu ve bunun için ne ödediğini gösterir.
+f¦\text{basis}=r_{USD}^{market}-r_{USD}^{implied}
+i¦If banks could borrow and lend without limits, both dollar rates would be equal. The gap shows who needs dollars. Market convention: direct rate minus swap rate, so a negative basis means dollars cost more through the swap.¦Bankalar sınırsız borç alıp verebilse iki dolar faizi eşit olurdu. Fark, kimin dolara ihtiyacı olduğunu gösterir. Piyasa yazımı: doğrudan faiz eksi swap faizi; negatif basis, swaptan doların daha pahalı olduğunu söyler.
 p¦r^{implied}_{USD}¦The dollar rate hidden in the FX swap.¦FX swapın içindeki dolar faizi.
 p¦r^{market}_{USD}¦The dollar rate on the open market.¦Açık piyasadaki dolar faizi.
-d¦In lira terms¦Lira cinsinden¦r_{TRY}^{market}-r_{TRY}^{implied}
+d¦In lira terms¦Lira cinsinden¦r_{TRY}^{implied}-r_{TRY}^{market}
 b¦Capital, credit lines and limits keep it from closing. It is not free money.¦Sermaye, kredi limiti ve kısıtlar kapanmasını engeller. Bedava para değildir.
-h¦Swap dollar minus market dollar.¦Swap doları eksi piyasa doları.
+h¦Direct dollar minus swap dollar. Negative: dollars are scarce.¦Doğrudan dolar eksi swap doları. Negatifse dolar kıttır.
 v¦a=5.2,6.1,3.4,8;b=4,4.2
 q¦The FX swap implies a dollar rate of {a}%, the market rate is {b}%. Basis in bp?¦FX swap %{a} dolar faizi veriyor, piyasa %{b}. Basis kaç bp?
-s¦Difference, in bp¦Fark, bp¦(a − b)×100
+s¦Direct minus implied, in bp¦Doğrudan eksi örtük, bp¦(b − a)×100
 u¦bp
 @ffw¦Yield between two forwards¦İki forward arasındaki faiz
 f¦r_{12}\approx r_{USD}+\frac{F_2-F_1}{F_1}\cdot\frac{365}{d_2-d_1}

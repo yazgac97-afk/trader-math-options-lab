@@ -5,12 +5,12 @@ import katex from 'katex';
 
 export function tex(src, display = false) {
   const el = document.createElement(display ? 'div' : 'span');
-  el.className = display ? 'mathd' : 'mathi';
+  el.className = display ? 'mathd' : 'mathi'; el.dataset.tx = String(src); // the source, for copying
   try { katex.render(String(src), el, { displayMode: display, throwOnError: false, output: 'html', strict: 'ignore' }); }
   catch { el.textContent = String(src); }
   return el;
 }
-export const texHTML = (src, display = false) => { try { return katex.renderToString(String(src), { displayMode: display, throwOnError: false, output: 'html', strict: 'ignore' }); } catch { return String(src); } };
+export const texHTML = (src, display = false) => { try { return katex.renderToString(String(src), { displayMode: display, throwOnError: false, output: 'html', strict: 'ignore' }).replace(/^<span /, () => `<span data-tx="${String(src).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}" `); } catch { return String(src); } };
 
 const RX = /\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)/g;
 export function mathify(root) {

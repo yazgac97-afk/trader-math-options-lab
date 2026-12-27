@@ -220,10 +220,10 @@ q¦The chance to end below the barrier is {p}%. Chance in % that the bonus is lo
 s¦Touch is twice¦Dokunma iki kattır¦2×p
 u¦%
 @aut¦Autocall¦Autocall
-f¦E[\text{life}]\approx\sum_i t_i\,P(\text{called at }t_i)
+f¦P(\text{alive after }n)\approx\frac{0.56}{\sqrt n}
 i¦Every year (or quarter) the note looks at the stock. Above the start level it pays and ends. Otherwise it goes on, and at the end you may take the loss of a put.¦Ürün her dönem hisseye bakar. Başlangıcın üstündeyse öder ve biter. Değilse sürer; sonda bir put'un zararını üstlenebilirsin.
-p¦P(\text{called})¦About a half at the first date for an ATM trigger.¦ATM tetikte ilk tarihte yaklaşık yarım.
-p¦\text{coupon}¦Paid by the put you sold with a barrier below.¦Aşağıda bariyerli sattığın put öder.
+p¦0.56¦One over the root of π: the constant of the fair walk.¦1 bölü π'nin kökü: adil yürüyüşün sabiti.
+p¦\sqrt n¦Survival fades slowly, with the root of the number of dates.¦Hayatta kalma yavaş söner, tarih sayısının köküyle.
 d¦For a fair walk the chance never to be above at n dates¦Adil yürüyüşte n tarihte hiç üstte olmama şansı¦\tfrac12,\ \tfrac38,\ \tfrac5{16},\ \tfrac{35}{128}
 b¦No drift, equal steps. Falling markets make the note long just when you want out.¦Sürüklenme yok, eşit adımlar. Düşen piyasa, tam çıkmak istediğinde ürünü uzatır.
 h¦Half, then three eighths left.¦Yarısı gider, sonra sekizde üç kalır.
@@ -276,7 +276,7 @@ f¦\text{coupon}\approx r+s_{CDS}+(\text{issuer funding})
 i¦You lend to a bank and sell protection on a third name. If that name defaults, you get only its recovery.¦Bankaya borç verir ve üçüncü bir isme koruma satarsın. O isim temerrüde düşerse yalnız geri kazanımı alırsın.
 p¦s_{CDS}¦The premium for the protection you sold.¦Sattığın korumanın primi.
 p¦r¦Interest on the cash you gave.¦Verdiğin nakdin faizi.
-d¦Deposit plus sold CDS¦Mevduat artı satılmış CDS¦\text{note}=\text{cash}-\text{CDS}
+d¦Deposit plus sold CDS¦Mevduat artı satılmış CDS¦\text{note}=\text{cash}+\text{sold protection}
 b¦Two risks at once: the bank and the reference name.¦Aynı anda iki risk: banka ve referans isim.
 h¦Cash plus a sold CDS.¦Nakit artı satılmış CDS.
 v¦r=4,5;s=250,300,450;f=0.2,0.5;F=0.3,0.6

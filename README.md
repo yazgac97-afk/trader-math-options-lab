@@ -1,6 +1,6 @@
-# Trader Math Options Lab
+# Probability and Options Math
 
-Private options and probability trainer (Turkish and English) for Eray. Not for distribution. Separate from Trader Math Games: own name, icon, data folder and Android id (`com.eray.optionslab`).
+Private options and probability trainer (Turkish and English) for Eray. Not for distribution. Own name, icon, data folder and Android id (`com.eray.optionslab`).
 
 - `src/` app code, `src/lab/` topics, engine and tools; `node build.mjs` bundles everything into `dist/index.html` (works offline).
 - `desktop/` Windows shell (Electron). `android/` Capacitor project; `.github/workflows/android.yml` builds an APK once the project is in a repository.

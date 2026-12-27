@@ -2,7 +2,7 @@
 // Everything is applied as CSS custom properties on :root, so every component (dialogs, charts, AI chat, KaTeX) follows.
 import { store, S, setTheme } from './core.js';
 
-export const THEMES = [['tradermath', 'TraderMath'], ['tt-dark', 'TT Dark'], ['tt-black', 'TT Black'], ['tt-bluegrid', 'TT Blue Grid'], ['tt-slate', 'TT Slate'], ['tt-light', 'TT Light'], ['dark', 'Classic'],
+export const THEMES = [['tradermath', 'Classic'], ['tt-dark', 'TT Dark'], ['tt-black', 'TT Black'], ['tt-bluegrid', 'TT Blue Grid'], ['tt-slate', 'TT Slate'], ['tt-light', 'TT Light'], ['dark', 'Classic'],
   ['graphite', 'Graphite'], ['oled', 'Pure Black OLED'], ['bbg', 'Bloomberg-style dark'], ['hc', 'High Contrast'], ['custom', 'Custom']];
 export const FONTS = {
   ui: [['Inter Variable', 'Inter'], ['Roboto Variable', 'Roboto'], ['IBM Plex Sans Variable', 'IBM Plex Sans'], ['system-ui', 'System']],

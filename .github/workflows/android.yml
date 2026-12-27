@@ -1,8 +1,8 @@
-name: Build Trader Math Options Lab APK
+name: Build Probability and Options Math APK
 
 # Every push to main builds the Android app (Capacitor) and replaces the "latest" release with the new APK.
 # With the secrets TOL_KEYSTORE_B64 and TOL_STORE_PASSWORD set, every APK is signed with the same key, so each new
-# version installs over the previous one and keeps all local progress. Without them a debug-signed APK is published. A signed APK of the same version on the apk branch is published as it is. The app is for personal use only.
+# version installs over the previous one and keeps all local progress. Without them the build goes to the pre-release "math-build"; the signed release is not touched. A signed APK of the same version on the apk branch is published as it is. The app is for personal use only.
 on:
   push:
     branches: [main]
@@ -21,7 +21,7 @@ jobs:
         name: Signed APK of this version, if it is already on the apk branch
         run: |
           VER=$(node -p "require('./package.json').version")
-          if git fetch --depth 1 origin apk 2>/dev/null && git cat-file -e "FETCH_HEAD:Trader-Math-Options-Lab-$VER.apk" 2>/dev/null; then git show "FETCH_HEAD:Trader-Math-Options-Lab-$VER.apk" > Trader-Math-Options-Lab.apk; ls -la Trader-Math-Options-Lab.apk; echo "found=1" >> "$GITHUB_OUTPUT"; fi
+          if git fetch --depth 1 origin apk 2>/dev/null && git cat-file -e "FETCH_HEAD:Probability-and-Options-Math-$VER.apk" 2>/dev/null; then git show "FETCH_HEAD:Probability-and-Options-Math-$VER.apk" > Probability-and-Options-Math.apk; ls -la Probability-and-Options-Math.apk; echo "found=1" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-node@v5
         if: steps.ready.outputs.found != '1'
         with:
@@ -51,7 +51,7 @@ jobs:
         env:
           KEYSTORE_B64: ${{ secrets.TOL_KEYSTORE_B64 }}
         run: |
-          if [ -z "$KEYSTORE_B64" ]; then echo "::warning::Secrets TOL_KEYSTORE_B64 / TOL_STORE_PASSWORD are not set: this APK is signed with a temporary debug key. Add the two secrets so every build uses the same key and updates install over the old version."; exit 0; fi
+          if [ -z "$KEYSTORE_B64" ]; then echo "::warning::Secrets TOL_KEYSTORE_B64 / TOL_STORE_PASSWORD are not set: this APK is not signed. It goes to the pre-release math-build."; exit 0; fi
           echo "$KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > android/app/tol-release.keystore
       - id: apk
         if: steps.ready.outputs.found != '1'
@@ -62,10 +62,11 @@ jobs:
           TOL_VERSION_CODE: ${{ github.run_number }}
         run: |
           chmod +x gradlew
-          if [ -f app/tol-release.keystore ] && [ -n "$TOL_STORE_PASSWORD" ]; then TASK=assembleRelease; OUT=app/build/outputs/apk/release/app-release.apk; else TASK=assembleDebug; OUT=app/build/outputs/apk/debug/app-debug.apk; fi
+          if [ -f app/tol-release.keystore ] && [ -n "$TOL_STORE_PASSWORD" ]; then echo "SIGNED=1" >> "$GITHUB_ENV"; fi
+          TASK=assembleRelease
           ./gradlew $TASK --no-daemon --console=plain > ../gradle.log 2>&1 || { grep -E "error|Error|FAILURE|What went wrong|> " ../gradle.log | tail -n 30 | sed 's/^/::error::/'; exit 1; }
-          cp "$OUT" ../Trader-Math-Options-Lab.apk
-          ls -la ../Trader-Math-Options-Lab.apk
+          cp "$(ls app/build/outputs/apk/release/*.apk | head -1)" ../Probability-and-Options-Math.apk
+          ls -la ../Probability-and-Options-Math.apk
       - name: Which step failed
         if: failure()
         run: echo "::error::steps — java=${{ steps.java.outcome }} sdk=${{ steps.sdk.outcome }} web=${{ steps.web.outcome }} sign=${{ steps.sign.outcome }} apk=${{ steps.apk.outcome }}"
@@ -73,11 +74,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
+          READY: ${{ steps.ready.outputs.found }}
         run: |
           VER=$(node -p "require('./package.json').version")
           BUILD=$(date -u +%Y.%m.%d)-${{ github.run_number }}
+          gh release delete math-build --repo "$REPO" --yes --cleanup-tag || true
+          if [ -z "$SIGNED" ] && [ "$READY" != "1" ]; then
+            cp Probability-and-Options-Math.apk "Probability-and-Options-Math-$VER-unsigned.apk"
+            gh release create math-build "Probability-and-Options-Math-$VER-unsigned.apk" --repo "$REPO" --target "${{ github.sha }}" --prerelease --latest=false --title "Probability and Options Math $VER build ($BUILD), unsigned" --notes "Kurma: imzasız derleme. Doğru dosya \"latest\" sürümünde."
+            exit 0
+          fi
           gh release delete latest --repo "$REPO" --yes --cleanup-tag || true
-          cp Trader-Math-Options-Lab.apk "Trader-Math-Options-Lab-$VER.apk"
-          gh release create latest "Trader-Math-Options-Lab-$VER.apk" --repo "$REPO" --target "${{ github.sha }}" --latest \
-            --title "Trader Math Options Lab $VER — Android ($BUILD)" \
-            --notes "Trader Math Options Lab $VER, Android APK (build $BUILD). Telefonda Trader-Math-Options-Lab-$VER.apk dosyasını indirip aç; ilk kurulumda 'bilinmeyen kaynaklara izin ver' sorulur. Sonraki sürümler eskisinin üzerine kurulur, ilerleme ve ayarlar korunur. Tüm veriler telefonda kalır; AI varsayılan kapalı. Kişisel kullanım içindir."
+          cp Probability-and-Options-Math.apk "Probability-and-Options-Math-$VER.apk"
+          gh release create latest "Probability-and-Options-Math-$VER.apk" --repo "$REPO" --target "${{ github.sha }}" --latest \
+            --title "Probability and Options Math $VER — Android ($BUILD)" \
+            --notes "Probability and Options Math $VER, Android APK (build $BUILD). Telefonda Probability-and-Options-Math-$VER.apk dosyasını indirip aç; ilk kurulumda 'bilinmeyen kaynaklara izin ver' sorulur. Sonraki sürümler eskisinin üzerine kurulur, ilerleme ve ayarlar korunur. Tüm veriler telefonda kalır; AI varsayılan kapalı. Kişisel kullanım içindir."

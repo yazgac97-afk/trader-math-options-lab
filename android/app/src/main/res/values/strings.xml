@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Trader Math Options Lab</string>
-    <string name="title_activity_main">Trader Math Options Lab</string>
+    <string name="app_name">Probability and Options Math</string>
+    <string name="title_activity_main">Probability and Options Math</string>
     <string name="package_name">com.eray.optionslab</string>
     <string name="custom_url_scheme">com.eray.optionslab</string>
 </resources>

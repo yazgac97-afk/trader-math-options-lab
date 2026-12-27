@@ -1,1 +1,1 @@
-{ "appId": "com.eray.optionslab", "appName": "Trader Math Options Lab", "webDir": "www", "android": { "backgroundColor": "#121417", "allowMixedContent": false, "webContentsDebuggingEnabled": false } }
+{ "appId": "com.eray.optionslab", "appName": "Probability and Options Math", "webDir": "www", "android": { "backgroundColor": "#121417", "allowMixedContent": false, "webContentsDebuggingEnabled": false } }

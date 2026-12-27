@@ -37,7 +37,9 @@ with sync_playwright() as p:
             if sc == 0: shot('snip')
             pg.mouse.move(x0, y0); pg.mouse.down(); pg.mouse.move(x1, y1, steps=5)
             if sc == 0: shot('snip2')
-            pg.mouse.up(); pg.wait_for_selector('.ai-ims img', timeout=8000); src = pg.get_attribute('.ai-ims img', 'src'); im = Image.open(io.BytesIO(base64.b64decode(src.split(',')[1]))).convert('RGB'); ref = full.crop((x0, y0, x1, y1)); g = im.resize(ref.size, Image.LANCZOS)
+            pg.mouse.up()
+            if not touch: pg.wait_for_selector('.area-c', timeout=8000); T(W + 'question box at the area', pg.evaluate("document.activeElement.closest('.area-c')!==null")); pg.keyboard.press('Enter')
+            pg.wait_for_selector('.ai-ims img', timeout=8000); src = pg.get_attribute('.ai-ims img', 'src'); im = Image.open(io.BytesIO(base64.b64decode(src.split(',')[1]))).convert('RGB'); ref = full.crop((x0, y0, x1, y1)); g = im.resize(ref.size, Image.LANCZOS)
             if vw > 1000 and False: pass
             df = ImageStat.Stat(ImageChops.difference(g.convert('L').resize((ref.width // 4, ref.height // 4)), ref.convert('L').resize((ref.width // 4, ref.height // 4)))).mean[0]
             if SHOT: o = Image.new('RGB', (ref.width * 2 + 10, ref.height), 'red'); o.paste(ref, (0, 0)); o.paste(g, (ref.width + 10, 0)); o.save(f'{SHOT}/cmp{vw}-{h.split("/")[-1]}-{sc}.png')

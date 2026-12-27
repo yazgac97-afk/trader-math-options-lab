@@ -227,7 +227,7 @@ p¦0.4\,e^{-z^2/2}¦The height of the bell at the strike: 0.4 at the money, 0.24
 p¦A¦The usual move in points. A small A (little time, low volatility) makes gamma large.¦Olağan hareket, puan. Küçük A (az süre, düşük oynaklık) gammayı büyütür.
 d¦Delta is N of the distance¦Delta, uzaklığın N'sidir¦\Delta=N\!\left(\tfrac{S-K}{A}+\dots\right)
 d¦Its slope: the bell divided by the ruler¦Onun eğimi: çan bölü cetvel¦\Gamma=\frac{\varphi(z)}{A}
-b¦The exact formula uses d₁, not z, and S σ√T. The gap grows in the wings when x is large.¦Tam formül z değil d₁ ve S σ√T kullanır. x büyükken kanatlarda fark büyür.
+b¦The exact formula uses d₁, not z, and S σ√T. The gap grows in the wings when σ√T is large.¦Tam formül z değil d₁ ve S σ√T kullanır. σ√T büyükken kanatlarda fark büyür.
 h¦Bell over ruler.¦Çan bölü cetvel.
 @gprm
 i¦At the money price and gamma are both made of A, one with A on top and one with A below. Their product is therefore a constant.¦ATM'de fiyat da gamma da A'dan yapılmıştır; birinde A üstte, ötekinde altta. Bu yüzden çarpımları sabittir.

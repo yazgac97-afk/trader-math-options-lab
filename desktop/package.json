@@ -1,6 +1,6 @@
 {
   "name": "trader-math-options-lab",
-  "productName": "Trader Math Options Lab",
+  "productName": "Probability and Options Math",
   "version": "1.12.0",
   "description": "Private options and probability trainer",
   "main": "main.js",

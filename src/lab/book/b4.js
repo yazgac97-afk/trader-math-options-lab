@@ -246,7 +246,7 @@ i¦A dollar bond of a country moves with two things: dollar rates and the countr
 p¦\Delta y_{UST}¦The dollar rate part. Hedge it with Treasuries or a swap.¦Dolar faizi kısmı. Hazine tahviliyle ya da swapla hedge edilir.
 p¦\Delta s¦The country part. Hedge it with CDS, roughly.¦Ülke kısmı. Yaklaşık olarak CDS ile hedge edilir.
 d¦The two add up¦İkisi toplanır¦y=y_{UST}+s
-b¦In a crisis the spread jumps while Treasuries fall: hedging only the rate can hurt twice.¦Krizde spread sıçrarken Hazine faizi düşer: yalnız faizi hedge etmek iki kere acıtabilir.
+b¦In a crisis the spread jumps while Treasury yields fall: hedging only the rate can hurt twice.¦Krizde spread sıçrarken Hazine faizi düşer: yalnız faizi hedge etmek iki kere acıtabilir.
 h¦Two moves, one duration.¦İki hareket, bir durasyon.
 v¦D=4,6,7,10;a=10,20,−15;b=30,50,−25
 q¦Duration {D}. Treasury yields move {a} bp, the spread {b} bp. Price change in %?¦Durasyon {D}. Hazine getirisi {a} bp, spread {b} bp oynuyor. Fiyat değişimi yüzde kaç?
@@ -360,9 +360,9 @@ s¦Times spot¦Çarpı spot¦S×k
 e¦S×((1+d%×n/365)/(1+f%×n/360)−1)
 t¦3
 @ccs¦Cross-currency swap¦Çapraz kur swapı
-f¦K_{TRY}\approx r_{USD}+(\text{TRY swap}-\text{USD swap})+\text{basis}
+f¦K_{TRY}\approx r_{USD}+(r_{TRY}^{swap}-r_{USD}^{swap})+\text{basis}
 i¦Exchange capital and interest in two currencies, and swap the capital back at the same rate at the end.¦İki para biriminde ana para ve faiz değiştirirsin; sonda ana para aynı kurdan geri döner.
-p¦\text{TRY swap}-\text{USD swap}¦Moves a dollar rate into lira.¦Dolar faizini liraya taşır.
+p¦r_{TRY}^{swap}-r_{USD}^{swap}¦Moves a dollar rate into lira.¦Dolar faizini liraya taşır.
 p¦\text{basis}¦What the market pays extra for the scarce currency.¦Piyasanın kıt para için fazladan ödediği.
 d¦A chain of FX swaps in one contract¦Tek sözleşmede bir FX swap zinciri¦\sum\text{FX swap}
 b¦The capital exchange at the end makes FX the largest risk: it is much bigger than a rate swap.¦Sondaki ana para değişimi kuru en büyük risk yapar: faiz swapından çok daha büyüktür.

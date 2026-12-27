@@ -6,4 +6,12 @@ export function mergeLab(key, curTxt, newTxt) { const cur = curTxt ? JSON.parse(
   if (key === 'tol.lab.path') { const e = (cur.ex = cur.ex || {}); for (const [id, b] of Object.entries(nw.ex || {})) { const a = e[id]; e[id] = !a ? b : { ...((b.t || 0) > (a.t || 0) ? b : a), best: Math.max(a.best || 0, b.best || 0) }; } return JSON.stringify(cur); }
   if (key === 'tol.lab.fc') { for (const [id, b] of Object.entries(nw)) if (!cur[id] || b.due > cur[id].due) cur[id] = b; return JSON.stringify(cur); }
   if (key === 'tol.lab.mem' || key === 'tol.lab.book' || key === 'tol.lab.done') { for (const [id, b] of Object.entries(nw)) if (!cur[id] || (b.t || 0) > (cur[id].t || 0)) cur[id] = b; return JSON.stringify(cur); }
+  if (key === 'tol.lab.sums') { for (const [id, b] of Object.entries(nw)) if (!cur[id] || b.at > cur[id].at) cur[id] = b; return JSON.stringify(cur); }
+  if (key === 'tol.lab.freq') { for (const [id, b] of Object.entries(nw)) if (!cur[id] || b[0] > cur[id][0]) cur[id] = b; return JSON.stringify(cur); }
+  if (key === 'tol.lab.prod') { for (const [id, m] of Object.entries(nw)) { const c = (cur[id] = cur[id] || {}); for (const [k, b] of Object.entries(m)) if (!c[k] || b[0] > c[k][0]) c[k] = b; } return JSON.stringify(cur); }
+  if (key === 'tol.lab.notes') { const s = new Map(cur.map((x) => [x.id, x])); for (const x of nw) if (!s.has(x.id)) s.set(x.id, x); return JSON.stringify([...s.values()].sort((a, b) => b.t - a.t)); }
+  if (key === 'tol.lab.sv') return JSON.stringify({ ...nw, ...cur });
+  if (key === 'tol.lab.cgs') { for (const [id, b] of Object.entries(nw)) if (!cur[id] || (b.t || 0) > (cur[id].t || 0)) cur[id] = b; return JSON.stringify(cur); }
+  if (key === 'tol.lab.cgr') { const s = new Set(cur.map((x) => x.t)); return JSON.stringify(cur.concat(nw.filter((x) => !s.has(x.t))).sort((a, b) => a.t - b.t).slice(-500)); }
+  if (key === 'tol.lab.crh') { for (const [m, l] of Object.entries(nw)) { const o = cur[m] || [], s = new Set(o.map((x) => x[0])); cur[m] = o.concat(l.filter((x) => !s.has(x[0]))).sort((a, b) => a[0] - b[0]).slice(-1000); } return JSON.stringify(cur); }
   return curTxt; }
