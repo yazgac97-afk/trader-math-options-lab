@@ -3,6 +3,7 @@ const { app, BrowserWindow, ipcMain, safeStorage, session, shell, screen } = req
 app.setPath('userData', path.join(app.getPath('appData'), 'Animus'));
 if (!app.requestSingleInstanceLock()) app.quit(); let win = null; app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 const F = (n) => path.join(app.getPath('userData'), n); const read = (n) => { try { return JSON.parse(fs.readFileSync(F(n), 'utf8')); } catch { return null; } };
+ipcMain.handle('zoom:set', (e, v) => { const k = Math.min(2, Math.max(0.5, Number(v) || 1)); e.sender.setZoomFactor(k); return k; });
 ipcMain.handle('key:get', () => { try { return safeStorage.decryptString(fs.readFileSync(F('ai-key.bin'))); } catch { return ''; } });
 ipcMain.handle('key:set', (_e, v) => { try { if (!v) { fs.rmSync(F('ai-key.bin'), { force: true }); return true; } if (!safeStorage.isEncryptionAvailable()) throw new Error('secure storage unavailable'); fs.writeFileSync(F('ai-key.bin'), safeStorage.encryptString(String(v))); return true; } catch (e) { throw new Error('key not saved: ' + e.message); } });
 function create() { const s = read('window.json') || {}; const o = { width: s.w || 1280, height: s.h || 860 }; if (Number.isFinite(s.x) && screen.getAllDisplays().some((d) => s.x + 80 > d.workArea.x && s.x < d.workArea.x + d.workArea.width - 80 && s.y >= d.workArea.y - 10 && s.y < d.workArea.y + d.workArea.height - 80)) { o.x = s.x; o.y = s.y; }

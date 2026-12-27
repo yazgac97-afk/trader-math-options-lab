@@ -2,7 +2,7 @@ name: Build Animus APK
 
 # Builds the Android app in the folder animus/ from source and replaces the release "animus". The Options Lab release stays "latest".
 # With the secrets ANIMUS_KEYSTORE_B64 and ANIMUS_STORE_PASSWORD every APK has the same signature and installs over the previous one.
-# Without them the APK carries a temporary debug signature.
+# Without them the APK has a temporary signature and goes to the pre-release "animus-build"; the signed release "animus" is not touched.
 on:
   push:
     branches: [main]
@@ -36,13 +36,20 @@ jobs:
         env: { ANIMUS_STORE_PASSWORD: '${{ secrets.ANIMUS_STORE_PASSWORD }}', ANIMUS_VERSION_CODE: '${{ github.run_number }}' }
         run: |
           chmod +x gradlew
-          if [ -f app/animus-release.keystore ] && [ -n "$ANIMUS_STORE_PASSWORD" ]; then TASK=assembleRelease; OUT=app/build/outputs/apk/release/app-release.apk; else TASK=assembleDebug; OUT=app/build/outputs/apk/debug/app-debug.apk; fi
+          if [ -f app/animus-release.keystore ] && [ -n "$ANIMUS_STORE_PASSWORD" ]; then echo "SIGNED=1" >> "$GITHUB_ENV"; fi
+          TASK=assembleRelease; OUT=app/build/outputs/apk/release/app-release.apk
           ./gradlew $TASK --no-daemon --console=plain > ../gradle.log 2>&1 || { grep -E "error|Error|FAILURE|What went wrong|> " ../gradle.log | tail -n 30 | sed 's/^/::error::/'; exit 1; }
           cp "$OUT" ../../Animus.apk; ls -la ../../Animus.apk
       - name: Publish the release "animus"
         env: { GH_TOKEN: '${{ github.token }}', REPO: '${{ github.repository }}' }
         run: |
           VER=$(node -p "require('./animus/package.json').version"); BUILD=$(date -u +%Y.%m.%d)-${{ github.run_number }}
+          if [ -z "$SIGNED" ]; then
+            gh release delete animus-build --repo "$REPO" --yes --cleanup-tag || true
+            cp Animus.apk "Animus-$VER-temporary-signature.apk"
+            gh release create animus-build "Animus-$VER-temporary-signature.apk" --repo "$REPO" --target "${{ github.sha }}" --prerelease --latest=false --title "Animus $VER build ($BUILD), temporary signature" --notes "Kurma: geçici imzalı derleme. Doğru dosya \"animus\" sürümünde."
+            exit 0
+          fi
           gh release delete animus --repo "$REPO" --yes --cleanup-tag || true
           cp Animus.apk "Animus-$VER.apk"
           gh release create animus "Animus-$VER.apk" --repo "$REPO" --target "${{ github.sha }}" --latest=false --title "Animus $VER — Android ($BUILD)" \
