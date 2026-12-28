@@ -12,7 +12,7 @@ with sync_playwright() as p:
     def page(vw=1366, vh=860, touch=False, lang='tr'):
         c = b.new_context(viewport={'width': vw, 'height': vh}, has_touch=touch, is_mobile=touch); pg = c.new_page(); pg.er = []
         pg.on('pageerror', lambda e: pg.er.append(str(e))); pg.on('console', lambda m: pg.er.append(m.text) if m.type == 'error' else None)
-        pg.goto(U); pg.evaluate(f"localStorage.setItem('tol.lang','{lang}');localStorage.setItem('tol.welcomed','true')"); pg.reload(); return pg
+        pg.goto(U); pg.evaluate(f"localStorage.setItem('tol.lang','{lang}');localStorage.setItem('tol.welcomed','true');localStorage.setItem('tol.opt',JSON.stringify({{'q.num':0}}))"); pg.reload(); return pg
     go = lambda pg, h: (pg.goto(U + h), pg.wait_for_timeout(120)); st = lambda pg, k: pg.evaluate(f"JSON.parse(localStorage.getItem('tol.lab.{k}')||'null')")
     pg = page(); pg.evaluate("localStorage.setItem('tol.hist.math-trainer', JSON.stringify([{t:1,score:5}]))")
     # keyboard flow: solve ten sums using the visible cards only

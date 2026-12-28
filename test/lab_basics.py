@@ -22,7 +22,7 @@ with sync_playwright() as p:
     def page(vw=1366, vh=860, touch=False, lang='tr'):
         c = b.new_context(viewport={'width': vw, 'height': vh}, has_touch=touch, is_mobile=touch); pg = c.new_page(); pg.er = []
         pg.on('pageerror', lambda e: pg.er.append(str(e))); pg.on('console', lambda m: pg.er.append(m.text) if m.type == 'error' else None)
-        pg.goto(U); pg.evaluate(f"localStorage.setItem('tol.lang','{lang}');localStorage.setItem('tol.welcomed','true')"); pg.reload(); return pg
+        pg.goto(U); pg.evaluate(f"localStorage.setItem('tol.lang','{lang}');localStorage.setItem('tol.welcomed','true');localStorage.setItem('tol.opt',JSON.stringify({{'q.num':0}}))"); pg.reload(); return pg
     go = lambda pg, h: (pg.goto(U + '#/lab/terms'), pg.goto(U + h), pg.wait_for_timeout(80)); shot = lambda pg, n, **k: OUT and pg.screenshot(path=f'{OUT}/{n}.png', **k); wide = lambda pg: pg.evaluate("document.documentElement.scrollWidth-innerWidth"); mem = lambda pg: pg.evaluate("JSON.parse(localStorage.getItem('tol.lab.mem')||'{}')")
     pg = page(); pg.click('.side a:has-text("Zar ve kart")'); pg.wait_for_selector('.mm'); T('all sets', pg.locator('.mm .osb').count() == 19, pg.locator('.mm .osb').count()); T('dice first', 'Tek zar' in pg.inner_text('.pt-now')); shot(pg, 'bs-home', full_page=True)
     for lang in ('tr', 'en'):
