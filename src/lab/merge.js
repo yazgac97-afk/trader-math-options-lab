@@ -10,6 +10,9 @@ export function mergeLab(key, curTxt, newTxt) { const cur = curTxt ? JSON.parse(
   if (key === 'tol.lab.freq') { for (const [id, b] of Object.entries(nw)) if (!cur[id] || b[0] > cur[id][0]) cur[id] = b; return JSON.stringify(cur); }
   if (key === 'tol.lab.prod') { for (const [id, m] of Object.entries(nw)) { const c = (cur[id] = cur[id] || {}); for (const [k, b] of Object.entries(m)) if (!c[k] || b[0] > c[k][0]) c[k] = b; } return JSON.stringify(cur); }
   if (key === 'tol.lab.notes') { const s = new Map(cur.map((x) => [x.id, x])); for (const x of nw) if (!s.has(x.id)) s.set(x.id, x); return JSON.stringify([...s.values()].sort((a, b) => b.t - a.t)); }
+  if (key === 'tol.lab.pp') { for (const [id, b] of Object.entries(nw)) if (!cur[id] || b[1] > cur[id][1]) cur[id] = b; return JSON.stringify(cur); }
+  if (key === 'tol.lab.ppgh') { const s = new Set(cur.map((x) => x.t)); return JSON.stringify(cur.concat(nw.filter((x) => !s.has(x.t))).sort((a, b) => a.t - b.t).slice(-600)); }
+  if (key === 'tol.lab.skp') return JSON.stringify({ ...nw, ...cur });
   if (key === 'tol.lab.sv') return JSON.stringify({ ...nw, ...cur });
   if (key === 'tol.lab.cgs') { for (const [id, b] of Object.entries(nw)) if (!cur[id] || (b.t || 0) > (cur[id].t || 0)) cur[id] = b; return JSON.stringify(cur); }
   if (key === 'tol.lab.cgr') { const s = new Set(cur.map((x) => x.t)); return JSON.stringify(cur.concat(nw.filter((x) => !s.has(x.t))).sort((a, b) => a.t - b.t).slice(-500)); }

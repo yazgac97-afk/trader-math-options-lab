@@ -1,0 +1,3 @@
+// Names of the answer histories of the PROP module, for the results page.
+import { P } from '../dsl.js';
+export const SETS = [['p-mix', P('PROP: mixed', 'PROP: karışık')], ['p-mem-sq', P('Squares 1 to 100', "1'den 100'e kareler")], ['p-mem-rt', P('Roots', 'Kökler')], ['p-mem-r2', P('Roots, two decimals', 'Kökler, iki ondalık')], ['p-mem-fr', P('Fractions to decimals', 'Kesirden ondalığa')], ['p-mem-rf', P('Decimals to fractions', 'Ondalıktan kesre')], ['p-sent', P('Which formula?', 'Hangi formül?')], ['p-hold', P("Hold'em exercise", "Hold'em alıştırması")], ['p-mod', P('Questions at the end of modules', 'Modül sonu soruları')]];

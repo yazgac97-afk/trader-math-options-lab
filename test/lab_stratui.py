@@ -37,7 +37,7 @@ with sync_playwright() as p:
     T('round ends', '2 sorudan 2' in pg.inner_text('.sq')); T('times kept', len(ls(pg, 'lab.crh')['be']) == 2); pg.click('.sq a:has-text("Trendimi")'); pg.wait_for_timeout(150); T('trend page', pg.locator('.cg-ch svg').count() >= 2)
     pg.evaluate("localStorage.setItem('tol.lab.sq',JSON.stringify({strat:{lv:3,kinds:['name'],len:0,tq:1}}))"); go(pg, '#/lab/strat'); pg.click('.sq button:text-is("Başla")'); T('four choices and a chart', pg.locator('.sq-o button').count() == 4 and pg.locator('.sq svg').count() >= 1); shot(pg, 'st-q'); pg.wait_for_selector('.sq .lb-v', timeout=3000); T('time over', 'Süre doldu' in pg.inner_text('.sq')); pg.click('.sq .pri2'); pg.keyboard.press('2'); T('answered by key', pg.locator('.sq .lb-v').count() == 1); T('no errors', not pg.er, pg.er)
     # finished line and summary know the new pages
-    go(pg, '#/lab/strat/lic'); T('finished button', 'Bunu bitirdim' in pg.inner_text('.main'))
+    go(pg, '#/lab/strat/lic'); T('finished button', 'Bitti, sıradakine geç' in pg.inner_text('.main'))
     for vw, vh in [(344, 882), (390, 844), (840, 900)]:
         m = page(vw, vh, True)
         for hs in ['#/lab/opt', '#/lab/be', '#/lab/strat', '#/lab/strat/lic', '#/lab/strat/csg', '#/lab/strat/calc', '#/lab/strat/xtc', '#/lab/strat/mpb']: go(m, hs); x = m.evaluate('document.documentElement.scrollWidth') - vw; T(f'{vw} {hs} fits', x <= 0, x); vw == 390 and shot(m, 'p-' + hs.split('/')[-1], full_page=True)
