@@ -1,0 +1,50 @@
+name: Release Quantum from Zero APK
+
+# Takes the signed APK of the version in quantum/package.json from the branch "apk", checks that it holds the app built from
+# quantum/, starts it on an emulated phone and publishes it as the release "quantum". The Options Math release stays "latest".
+on:
+  push:
+    branches: [main]
+    paths: ['quantum/**', '.github/workflows/quantum.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Signed APK of this version
+        run: |
+          VER=$(node -p "require('./quantum/package.json').version"); echo "VER=$VER" >> "$GITHUB_ENV"
+          git fetch --depth 1 origin apk && git show "FETCH_HEAD:Quantum-from-Zero-$VER.apk" > Quantum-signed.apk || { echo "::error::Quantum-from-Zero-$VER.apk is not on the branch apk"; exit 1; }
+      - name: The APK holds the app built from this source
+        run: |
+          cd quantum && python3 tools/fix1.py && python3 tools/pics.py && python3 tools/build.py
+          for f in app.js app.css index.html; do unzip -p ../Quantum-signed.apk "assets/www/$f" | cmp - "out/app/www/$f"; done
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Start and use it on an emulated phone
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash quantum/test/android.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: quantum-phone, path: shots }
+      - name: Publish the release "quantum"
+        env: { GH_TOKEN: '${{ github.token }}', REPO: '${{ github.repository }}' }
+        run: |
+          cp Quantum-signed.apk "Quantum-from-Zero-$VER.apk"
+          gh release delete quantum --repo "$REPO" --yes --cleanup-tag || true
+          gh release create quantum "Quantum-from-Zero-$VER.apk" --repo "$REPO" --target "${{ github.sha }}" --latest=false --title "Quantum from Zero $VER — Android" \
+            --notes "Quantum from Zero $VER, Android APK. Telefonda Quantum-from-Zero-$VER.apk dosyasını indirip aç. Dersler internetsiz çalışır; ilerleme telefonda kalır. Yeni sürümler bunun üzerine kurulur. Kişisel kullanım içindir."

@@ -6,7 +6,7 @@ name: Build Probability and Options Math APK
 on:
   push:
     branches: [main]
-    paths-ignore: ['animus/**', '.github/workflows/animus.yml']
+    paths-ignore: ['animus/**', '.github/workflows/animus.yml', 'quantum/**', '.github/workflows/quantum.yml']
   workflow_dispatch:
 
 permissions:
