@@ -22,8 +22,8 @@ P
 }
 shot() { adb exec-out screencap -p > shots/$1.png; }
 sleep 20; adb logcat -c; adb install -r Quantum-signed.apk || exit 1
-adb shell am start -W -n $P/.MainActivity; sleep 8; see "From the first symbol" "the app starts" || { shot 1-home; adb logcat -d | grep -A25 "FATAL EXCEPTION" | head -60; adb logcat -d | grep -i "chromium\|quantumfrom" | tail -30; exit 1; }; shot 1-home
-tap "Start with the first equation"; see "What an equation says" "a lesson opens"; shot 2-lesson
+adb shell am start -W -n $P/.MainActivity; sleep 8; see "Why are you here" "the app starts" || { shot 1-home; adb logcat -d | grep -A25 "FATAL EXCEPTION" | head -60; adb logcat -d | grep -i "chromium\|quantumfrom" | tail -30; exit 1; }; shot 1-home
+tap "I want to be able to calculate it"; see "What do you know already" "the first question is answered"; tap "Start from zero"; see "How long on a normal day" "the second question is answered"; tap "20 minutes"; see "What an equation says" "a lesson opens"; shot 2-lesson
 adb shell input swipe 500 1500 500 900 400; sleep 1; rm -f shots/u.xml; see "Show the whole lesson" "the rest of the lesson is offered"; tap "Show the whole lesson"; sleep 2; adb shell input swipe 500 1900 500 500 300; sleep 1; shot 3-lesson-down
 adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 4; here "after turning"; see "equation" "still there after turning the phone"; shot 4-turned
 adb shell settings put system user_rotation 0; sleep 3; adb shell wm size 1812x2176; adb shell wm density 330; sleep 5; here "after unfolding"; see "Search or jump to" "opens up on a foldable screen with the menu"; shot 5-unfolded; adb shell wm size reset; adb shell wm density reset; sleep 4; here "after folding"
@@ -32,5 +32,8 @@ adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; see "What
 adb shell cmd uimode night yes; sleep 4; here "in dark mode"; see "What an equation says" "still there in dark mode"; shot 8-dark
 here "before the AI"; see "What an equation says" "ready"; tap "text=\"AI\""; see "Connect AI\|Teach me" "the AI panel opens"; shot 9-ai; adb shell input keyevent 4; see "What an equation says" "back closes the AI first"
 here "before the menu"; see "What an equation says" "ready"; tap "text=\"Courses\"" last; see "Search or jump to" "the menu opens"; shot 10-menu; adb shell input keyevent 4; sleep 1
+here "before the laboratory"; see "What an equation says" "ready"; tap "text=\"Practice\"" last; see "3D lab" "the practice page opens"; tap "3D lab"; see "The wave function in space" "the laboratory opens"; shot 11-lab
+tap "The wave function in space"; sleep 8; see "Width Δx" "a 3D scene runs and gives readings"; shot 12-scene; grep -q "cannot draw the 3D scene" shots/u.xml && { echo "FAIL this phone cannot draw the scene"; F=1; }
+sleep 3; shot 13-scene-later; adb shell input swipe 300 700 800 760 500; sleep 1; shot 14-scene-turned
 adb logcat -d > shots/log.txt; grep -A20 -E "FATAL EXCEPTION|chromium.*Uncaught" shots/log.txt | grep -B2 -A20 "$P" && F=1
 exit $F

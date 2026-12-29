@@ -3,6 +3,7 @@ package com.eray.quantumfromzero;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -11,9 +12,11 @@ import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Rect;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.MediaStore;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
 import android.speech.RecognizerIntent;
@@ -40,6 +43,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.security.KeyStore;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -151,7 +155,7 @@ public class MainActivity extends Activity {
 
     private class Files extends WebViewClient {
         private final Map<String, String> types = new HashMap<String, String>();
-        Files() { types.put("html", "text/html"); types.put("js", "text/javascript"); types.put("css", "text/css"); types.put("woff2", "font/woff2"); types.put("svg", "image/svg+xml"); }
+        Files() { types.put("html", "text/html"); types.put("js", "text/javascript"); types.put("css", "text/css"); types.put("woff2", "font/woff2"); types.put("svg", "image/svg+xml"); types.put("webp", "image/webp"); }
 
         @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
             if (HOST.equals(r.getUrl().getHost())) {
@@ -245,6 +249,19 @@ public class MainActivity extends Activity {
                 if (!title.isEmpty()) i.putExtra(Intent.EXTRA_SUBJECT, title);
                 startActivity(Intent.createChooser(i, null)); answer(id, true, "");
             } catch (Exception e) { answer(id, false, "Could not share this"); }
+        }
+
+        /** a picture of a 3D scene goes into the gallery (Android 10 and later need no permission for it), on older phones into the share window */
+        @JavascriptInterface public void saveImage(String name, String dataUrl) {
+            String base64 = dataUrl.substring(dataUrl.indexOf(',') + 1);
+            if (Build.VERSION.SDK_INT < 29) { share("", "", name, base64, "image/png"); return; }
+            Uri u = null;
+            try {
+                ContentValues v = new ContentValues(); v.put("_display_name", name.replaceAll("[^A-Za-z0-9 ._-]", "_")); v.put("mime_type", "image/png"); v.put("relative_path", "Pictures/Quantum from Zero"); v.put("is_pending", 1);
+                u = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+                OutputStream o = getContentResolver().openOutputStream(u); o.write(Base64.decode(base64, Base64.DEFAULT)); o.close();
+                v = new ContentValues(); v.put("is_pending", 0); getContentResolver().update(u, v, null, null);
+            } catch (Exception e) { if (u != null) getContentResolver().delete(u, null, null); share("", "", name, base64, "image/png"); }
         }
 
         /** the phone's own speech window asks for the microphone itself */
