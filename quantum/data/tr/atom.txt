@@ -37,7 +37,7 @@ Atom: §1 m. Çekirdek: §2 m. Oran §3. <i>Onun kuvveti olarak yaz, 3e8 gibi.</
 Hacimce bu §1. <i>Onun kuvveti olarak yaz, 3e8 gibi.</i> Çekirdek milyon kere milyarda bir yer kaplar.
 Hidrojende kütledeki payı ise: §1.
 <b>Katedralde bir sinek</b>: çekirdek sinektir ve katedralden bin kat ağır çeker.
-~§1, üstünde sıfır yazan bir <b>arpa</b> tanesidir (a): maddenin en küçük tohumu.
+§1, üstünde sıfır yazan bir <b>ağaç palamududur</b> (a): maddenin en küçük tohumu.
 §1 ne yöne etki eder? Daha ağır parçacık aynı belirsizlikte daha az hareket eder, demek ki daha yakın oturabilir. Kütle altta.
 Kütle ve artı yük minik bir çekirdektedir. Atomun boyunu, hapsedilmiş hareketi çekimi dengeleyen elektron belirler.
 Yörüngelerde gezegenli resim yanlıştır. Yol yoktur, yalnız bir merkezin çevresinde duran dalgalar vardır.
@@ -87,7 +87,7 @@ En olası uzaklık §1’ın en büyük olduğu yerdir: §2 nm. Tam Bohr’un ç
 Elektronu §1’dan <i>daha uzakta</i> bulma olasılığı §2. Zamanın üçte ikisinde dışarıdadır.
 Onu §1’den §2’e kaldırmanın enerjisi: §3 eV.
 Taban durumu yoğun kalpli, kenarsız <b>yuvarlak bir sistir</b>.
-~§1: “<b>r</b> kadar uzaklaş, <b>a</b>rpa boyu yolda sönerim”.
+§1: “<b>r</b> kadar uzaklaş, <b>a</b>ğaç palamudundan uzakta sönerim”.
 §1 çarpanı: topun yüzeyi. “Bu uzaklıkta kaç yer var?”
 Schrödinger denklemi hidrojenin düzeylerini tahminsiz verir. Elektron bir buluttur; en sık §1 yakınında bulunur, ama sınırı yoktur.
 “En olası yer” ile “en olası uzaklık” ayrı sorulardır. İlkinin cevabı merkez, ikincisininki §1’dır.

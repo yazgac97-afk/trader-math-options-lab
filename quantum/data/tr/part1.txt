@@ -27,7 +27,7 @@ Protonlar birbirini elektrikle korkunç bir güçle iter: bu uzaklıkta, tek bir
 Aralarında 2 fm olan iki proton: §1 N.
 Bir altın çekirdeğinin yarıçapı (§1): §2 fm.
 Uranyum-238’de §1 nötron vardır.
-~§1 bir <b>zarftır</b>: elementin değişmez kimliği (Almanca “Zahl”, sayı). §2 <b>yüksüz</b> bir <b>konuktur</b>. §3, <b>hepsinin</b> içinde olduğu bir evdir (A).
+~§1 <b>zikzak dişli bir fermuardır</b>: elementin değişmez kimliği (Almanca “Zahl”, sayı). §2 <b>yüksüz</b> bir <b>konuktur</b>. §3, <b>hepsinin</b> içinde olduğu bir evdir (A).
 Nötronlar, birbirinden nefret eden protonlar arasında <b>arabulucudur</b>.
 §1 bütündür, demek ki toplamdır.
 Elementi §1, izotopu §2 yapar. Onları elektrik itmesine karşı güçlü kuvvet tutar.
