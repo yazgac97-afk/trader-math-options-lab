@@ -2,7 +2,7 @@
 var QZB,QZBM,QZM,QZHOME,QZW;
 (()=>{
 const TR=QZLANG==="tr",T=(en,tr)=>TR?tr:en,X=x=>Array.isArray(x)?(TR?x[1]:x[0]):x,E=()=>_.E||={},plain=x=>Be(x);
-Object.assign(wf,{"3D lab":"3B laboratuvar","Problem workshop":"Problem atölyesi"});
+Object.assign(wf,{"3D lab":"3B laboratuvar","Compared with related ideas: differences and when to use which":"İlgili fikirlerle karşılaştırma: farklar ve hangisi ne zaman","Draw a chart, an energy landscape, a flowchart or a concept map of what the AI reads":"YZ’nin okuduğundan grafik, enerji arazisi, akış şeması ya da kavram haritası çiz",More:"Artır",Less:"Azalt","Greek letters":"Yunan harfleri","Problem workshop":"Problem atölyesi"});
 /* ---------- the laboratory is a file of its own and is loaded when the first scene comes near ---------- */
 let lab=null;const need=()=>lab||=new Promise((ok,no)=>{if(globalThis.QZLAB)return ok(QZLAB);globalThis.QZHOST={tex:x=>ce(x),get quality(){return _.set.q3||"auto"},ask:t=>_0(t,T("3D scene","3B sahne")),predicted:(id,at,r)=>{let z=E().pr||={};z[`${id}:${at}`]??=r?1:0;Za()},save:globalThis.TMAndroid?.saveImage?(n,u)=>TMAndroid.saveImage(n,u):null};let s=document.createElement("script");s.src="lab.js";s.onload=()=>{QZLAB.setLang(QZLANG);ok(QZLAB)};s.onerror=()=>{lab=null;no()};document.head.append(s)});
 const open_=new Set,put=(box,id,o={})=>need().then(L=>{if(!box.isConnected)return;let m=L.mount(box,id,{...o,moved:x=>{open_.delete(m);open_.add(m=x)}});if(!m)return;open_.add(m);return m},()=>box.append(p("p",{class:"msg bad"},T("The 3D part could not be loaded.","3B kısım yüklenemedi."))));

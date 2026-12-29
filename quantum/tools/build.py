@@ -67,17 +67,25 @@ LABS=json.load(open(R+'data/labs.json',encoding='utf8'))
 for i,x in LABS.items():
     b=All[i]['b'];k=next((j for j,y in enumerate(b) if y['t']=='chart'),len(b)-1);
     for q in reversed(x if isinstance(x[0],list) else [x]):b.insert(k+1,{'t':'lab','lab':q[0],'set':q[1] if len(q)>1 else {}})
-d['tr']={'l':TR,'b':btr,**BT}
+VA=json.load(open(R+'data/vals.json',encoding='utf8'))
+for x in d['books']:x['vals']=VA[x['id']][0]
+d['tr']={'l':TR,'b':btr,'v':{k:v[1] for k,v in VA.items()},**BT}
 def sub(a,b,n=1):
     global s;assert s.count(a)==n,(s.count(a),a[:80]);s=s.replace(a,b)
 sub('/*@DATA@*/',json.dumps(d,ensure_ascii=False,separators=(',',':')).replace('</','<\\/'))
-sub('jt=Xo.books',open(R+'src/ext0.js',encoding='utf8').read().strip()+',jt=Xo.books')
+sub('jt=Xo.books',open(R+'src/ext0.js',encoding='utf8').read().strip().replace('/*@PICT@*/{}',open(R+'data/pictures.json',encoding='utf8').read().strip()).replace('/*@CHARTS@*/{}',open(R+'data/charts.json',encoding='utf8').read().strip())+',jt=Xo.books')
 sub('settings:rw}[e]||Po)()','settings:rw,...QZX}[e]||QZHOME)()')
 sub('card:`q:${d.id}:${w}`,i:w}))),i=a?null','card:`q:${d.id}:${w}`,i:w}))).concat(a?[]:QZG(n,s?null:+t)),i=a?null')
 sub('p("small",{},v("Picture")),l.p)','p("small",{},v("Picture")),p("span",{},l.p),p("i",{html:QZP(h)}).firstChild)')
 sub('p("p",{class:"pcx"},h.sym.p)','p("p",{html:QZP(es.indexOf(h.sym))}),p("p",{class:"pcx"},h.sym.p)')
 sub('p("td",{html:ce(!n[s]||n[s]==="-"?"":n[s])})','p("td",{html:ce(!n[s]||n[s]==="-"?"":n[s])+(s?"":QZS(n[0]))})')
 # 2.0
+sub('s=o=>t?.[o]?{p:t[o],x:""}','s=o=>t?.[o]?{p:QZPT(t[o]),x:""}');sub('d?" with its twin":"")','d?QZPT(" with its twin"):"")');sub('p:s(o[1]).p+" with a top hat"','p:s(o[1]).p+QZPT(" with a top hat")');sub('p:"a cave",x:"the root"','p:QZPT("a cave"),x:QZPT("the root")')
+sub('function Q0(e,t){if(t===0)return null;','function Q0(e,t){if(t===0)return null;if(QZLANG==="tr")return QZQ0(e,t);')
+sub('return g6({title:a.title,ctl:a.c,','return g6({title:QZC(a.title),ctl:a.c.map(s=>({...s,l:QZC(s.l),u:QZC(s.u),act:QZC(s.act),...(s.o?{o:s.o.map(r=>[r[0],QZC(r[1])])}:{})})),')
+sub('goals:a.g.map(s=>[s.q,r=>','goals:a.g.map(s=>[QZC(s.q),r=>');sub('.x,r),s.hint])','.x,r),QZC(s.hint)])')
+sub('j=s(u)}catch(P){console.error(e,P);return}I=j,','j=s(u)}catch(P){console.error(e,P);return}QZLANG==="tr"&&(j={...j,r:j.r.map(P=>[QZC(P[0]),QZC(P[1]),P[2]]),note:QZC(j.note),chart:QZH(j.chart),html:QZH(j.html)});I=j,')
+sub('(Le>0?"More: ":"Less: ")+P.l','v(Le>0?"More":"Less")+": "+P.l')
 sub('case"chart":return Ey(t,e.i);','case"chart":return Ey(t,e.i);case"lab":return QZB(e,t);')
 sub('case"chart":return _5(','case"lab":return QZBM(e);case"chart":return _5(')
 sub('"w"+(t?t.b.indexOf(e):v6++)','"w"+(t?e.wi??t.b.indexOf(e):v6++)')

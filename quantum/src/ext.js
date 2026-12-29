@@ -111,5 +111,5 @@ show=l=>{cur=l;let c=base(l.id),d=from.get(l.id),o=to.get(l.id);for(const k in n
 page(t,T("Every number is a lesson. Tap one: blue is what it is built on, orange is where it leads.","Her sayı bir ders. Birine dokun: mavi, dayandığı dersler; turuncu, götürdüğü dersler."),info,grid);show(lt[id0]||first||ua[0]);new ResizeObserver(lines).observe(grid)};
 /* the way to all of them: the Practice page */
 QZX.practice=()=>{sw();let m=document.querySelector("#main .prac");if(!m)return;let it=(h,ic,a,b)=>p("li",{},Oe(h,"",re(ic),p("span",{},p("b",{},a),p("small",{},b)),re("next")));m.append(p("section",{class:"qznew"},p("h2",{class:"gh"},T("Find your way","Yolunu bul")),p("ul",{class:"plines"},it("#/place","flag",T("Where should I start?","Nereden başlamalıyım?"),T("A short level test","Kısa bir seviye testi")),it("#/weak","target",T("Where am I weak?","Nerede zayıfım?"),T("Your answers by section, and a ten-minute review","Bölüm bölüm cevapların ve 10 dakikalık tekrar")),it("#/map","link",T("Map of ideas","Kavram haritası"),T("What each lesson is built on, and where it leads","Her ders neye dayanıyor, nereye götürüyor")),it("#/steps","list",T("Put the derivation in order","Türetmeyi sıraya koy"),T("Shuffled steps, with the reason for each","Karışık adımlar, her birinin nedeniyle")))))};
-globalThis.QZT={hl};
+globalThis.QZT={hl,dr,Of,Vu};
 })();
