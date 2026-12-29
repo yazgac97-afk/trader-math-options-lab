@@ -44,6 +44,7 @@ function open() {
 }
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus() } })
 app.whenReady().then(() => {
+  session.defaultSession.setSpellCheckerDictionaryDownloadURL('file:///no-word-lists/'); session.defaultSession.setSpellCheckerLanguages([]); session.defaultSession.setSpellCheckerEnabled(false) // nothing is fetched from the internet
   app.setAppUserModelId('com.eray.quantumfromzero'); Menu.setApplicationMenu(null)
   // no page and no script ever comes from the internet; requests of the AI may go out (https only)
   session.defaultSession.webRequest.onBeforeRequest((d, cb) => cb({ cancel: !(/^(file|devtools|data|blob):/.test(d.url) || (/^https:/.test(d.url) && ['xhr', 'image'].includes(d.resourceType))) }))

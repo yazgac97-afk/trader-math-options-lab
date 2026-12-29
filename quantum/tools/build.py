@@ -2,7 +2,7 @@
 import json,shutil,os,sys,re,glob
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/';sys.path.insert(0,R+'tools')
 from walk import walk,needs,part;import lessons
-V='2.0.0';s=open(R+'base/app.tpl.js',encoding='utf8').read();d=json.load(open(R+'data/course.json',encoding='utf8'))
+V=json.load(open(R+'package.json'))['version'];s=open(R+'base/app.tpl.js',encoding='utf8').read();d=json.load(open(R+'data/course.json',encoding='utf8'))
 Ls=lambda bs:{l['id']:l for b in bs for x in b['sections'] for l in x['lessons']}
 L=Ls(d['books'])
 # 1.1.0: three scenes to turn by hand. The place of a worked example is part of a saved key, so it is written down before anything else moves.
