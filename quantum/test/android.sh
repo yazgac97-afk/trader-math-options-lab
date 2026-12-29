@@ -4,7 +4,7 @@ set -u; mkdir -p shots; P=com.eray.quantumfromzero; F=0
 pics() { pip install -q pillow 2>/dev/null; python3 - <<'P'
 import base64, glob, io
 from PIL import Image
-for f in sorted(glob.glob('shots/*.png')):
+for f in sorted(glob.glob('shots/1[0-9]*.png') + glob.glob('shots/fail*.png')):
     im = Image.open(f).convert('RGB'); im.thumbnail((640, 640)); b = io.BytesIO(); im.save(b, 'JPEG', quality=70); print('PIC', f.split('/')[-1], base64.b64encode(b.getvalue()).decode())
 P
 }
@@ -32,8 +32,8 @@ adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; see "What
 adb shell cmd uimode night yes; sleep 4; here "in dark mode"; see "What an equation says" "still there in dark mode"; shot 8-dark
 here "before the AI"; see "What an equation says" "ready"; tap "text=\"AI\""; see "Connect AI\|Teach me" "the AI panel opens"; shot 9-ai; adb shell input keyevent 4; see "What an equation says" "back closes the AI first"
 here "before the menu"; see "What an equation says" "ready"; tap "text=\"Courses\"" last; see "Search or jump to" "the menu opens"; shot 10-menu; adb shell input keyevent 4; sleep 1
-here "before the laboratory"; see "What an equation says" "ready"; tap "text=\"Practice\"" last; see "3D lab" "the practice page opens"; tap "3D lab"; see "The wave function in space" "the laboratory opens"; shot 11-lab
+here "before the laboratory"; see "What an equation says" "ready"; tap "text=\"Practice\"" last; see "3D lab" "the practice page opens"; tap "text=\"Courses\"" last; see "Search or jump to" "the menu opens again"; tap "text=\"3D lab\""; see "The wave function in space" "the laboratory opens"; shot 11-lab
 tap "The wave function in space"; sleep 8; see "Width Δx" "a 3D scene runs and gives readings"; shot 12-scene; grep -q "cannot draw the 3D scene" shots/u.xml && { echo "FAIL this phone cannot draw the scene"; F=1; }
-sleep 3; shot 13-scene-later; adb shell input swipe 300 700 800 760 500; sleep 1; shot 14-scene-turned
+sleep 3; shot 13-scene-later; adb shell input swipe 300 900 800 960 500; sleep 1; shot 14-scene-turned; adb shell input swipe 500 1900 500 700 300; sleep 1; shot 15-scene-below
 adb logcat -d > shots/log.txt; grep -A20 -E "FATAL EXCEPTION|chromium.*Uncaught" shots/log.txt | grep -B2 -A20 "$P" && F=1
-exit $F
+pics; exit $F
