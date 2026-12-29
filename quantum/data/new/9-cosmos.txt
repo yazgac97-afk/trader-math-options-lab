@@ -113,7 +113,7 @@ Y The smaller the hole, the hotter. Its entropy is a quarter of its surface in P
 W T_H ; Hawking temperature ¦ Hawking sıcaklığı ; K
 W A ; surface of the horizon ¦ ufkun yüzeyi ; m²
 W M ; mass of the hole ¦ deliğin kütlesi ; kg
-G T_H | = | \frac{\hbar c^3}{8\pi G | M | k_B}
+G T_H | = | \frac{\hbar c^3}{8\pi Gk_B} | \frac1M
 L hole rs=1.2 disk=1 bend=1
 R The temperature by a rough estimate ¦ Kaba bir tahminle sıcaklık
 - \lambda\sim r_s=\frac{2GM}{c^2} ## The only length around is the size of the hole. Waves that leave it have about this length. ¦ Ortadaki tek uzunluk deliğin boyudur. Ondan çıkan dalgalar yaklaşık bu boydadır.
@@ -180,7 +180,7 @@ Y For a tiny moment the size doubles again and again. Sixty e-folds are enough. 
 W a(t) ; size of the universe against today ¦ evrenin bugüne göre boyu
 W H ; how fast it grows ¦ ne kadar hızlı büyüdüğü ; 1/s
 W N ; number of e-folds ¦ e-kat sayısı
-G a(t) | \propto | e^{H | t}
+G a(t) | \propto | e^{Ht}
 L quanta m=0
 R What the stretching does ¦ Germe ne yapar
 - H^2=\frac{8\pi G}{3}\rho ## Friedmann’s law. If the density ρ does not thin out, H stays and the growth is exponential. ¦ Friedmann yasası. ρ yoğunluğu seyrelmezse H sabit kalır ve büyüme üsteldir.

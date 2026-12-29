@@ -39,7 +39,9 @@ def build(txt,lg,where):
                 q=[x.strip() for x in r.split(' ; ')];row=['⟦'+q[0]+'⟧',two(q[1]),(two(q[2]) if '¦' in q[2] else fm(q[2])) if len(q)>2 else '-']
                 if box['b'][-1]['t']!='where':box['b'].append({'t':'where','rows':[]})
                 box['b'][-1]['rows'].append(row)
-            elif c=='G':box['b'].append({'t':'tiles','x':[x.strip() for x in r.split(' | ')],'p':0})
+            elif c=='G':
+                assert all(x.count('{')==x.count('}') and x.count('\\left')==x.count('\\right') for x in r.split(' | ')),'a puzzle piece is not complete'
+                box['b'].append({'t':'tiles','x':[x.strip() for x in r.split(' | ')],'p':0})
             elif c=='R':ser={'t':'path','title':two(r),'s':[]};L['b'].append(ser)
             elif c=='E':ser={'t':'work','title':['Worked example: ','Örnek: '][lg]+two(r),'s':[],'a':[]};L['b'].append(ser)
             elif c=='-':

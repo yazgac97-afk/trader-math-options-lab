@@ -275,7 +275,7 @@ Y The chance of a clean run falls exponentially with the number of gates. ¦ Tem
 W \epsilon ; error of one gate ¦ tek kapının hatası
 W G ; number of gates ¦ kapı sayısı
 W F ; share of runs without any error ¦ hatasız çalışmaların payı
-G F | \approx | e^{-\epsilon | G}
+G F | \approx | (1-\epsilon)^{G} | \approx | e^{-\epsilon G}
 L circuit n=2 pre=bell noise=0.1
 R Two ways to forget ¦ Unutmanın iki yolu
 - \rho_{11}\to\rho_{11}e^{-t/T_1} ## The qubit falls from 1 to 0 and gives its energy away. ¦ Kübit 1’den 0’a düşer ve enerjisini verir.

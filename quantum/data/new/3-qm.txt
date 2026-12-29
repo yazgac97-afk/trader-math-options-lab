@@ -110,7 +110,7 @@ M j=\frac{\hbar}{m}\,\text{Im}\left(\psi^*\frac{\partial\psi}{\partial x}\right)
 Y The current is h-bar over m times the imaginary part of psi star times the slope of psi. What flows out more than in is lost from the density. ¦ Akım, h çizgi bölü m çarpı psi yıldız çarpı psi’nin eğiminin sanal kısmıdır. Girenden fazla çıkan, yoğunluktan eksilir.
 W j ; probability per second that passes a place ¦ bir yerden saniyede geçen olasılık ; 1/s
 W \text{Im} ; the part along i ¦ i yönündeki kısım
-G j | = | \frac{\hbar}{m} | \text{Im} | \left(\psi^* | \frac{\partial\psi}{\partial x}\right)
+G j | = | \frac{\hbar}{m} | \text{Im} | (\psi^* | \frac{\partial\psi}{\partial x})
 L corkscrew kind=w k=3
 R Find the current ¦ Akımı bul
 - \frac{\partial}{\partial t}(\psi^*\psi)=\psi^*\dot\psi+\dot\psi^*\psi ## Product rule. ¦ Çarpım kuralı.
@@ -143,7 +143,7 @@ Y The wave winds m times round the ring. The energy grows with m squared. ¦ Dal
 W m ; how often the phase turns in one round; the sign is the direction ¦ bir turda fazın kaç kez döndüğü; işareti yöndür
 W R ; radius of the ring ¦ halkanın yarıçapı ; m
 W M ; mass of the particle ¦ parçacığın kütlesi ; kg
-G E_m | = | \frac{\hbar^2 | m^2}{2 | M | R^2}
+G E_m | = | \frac{\hbar^2}{2M} | \frac{m^2}{R^2}
 L cone j=2 i=1
 R Only from closing the circle ¦ Yalnızca çemberi kapatarak
 - -\frac{\hbar^2}{2MR^2}\frac{d^2\psi}{d\varphi^2}=E\psi ## Schrödinger with the way $x=R\varphi$. ¦ Yol $x=R\varphi$ iken Schrödinger.
@@ -210,7 +210,7 @@ M V=-g\,\delta(x):\qquad\psi=\sqrt\kappa\,e^{-\kappa|x|},\quad\kappa=\frac{mg}{\
 Y One state: a tent that falls off on both sides. Its energy goes with the square of the strength. ¦ Tek durum: iki yana inen bir çadır. Enerjisi gücün karesiyle gider.
 W g ; strength of the needle: depth times width ¦ iğnenin gücü: derinlik çarpı genişlik ; eV·nm
 W \kappa ; how fast the tent falls ¦ çadırın ne kadar hızlı indiği ; 1/nm
-G E | = | - | \frac{m | g^2}{2\hbar^2}
+G E | = | - | \frac{m}{2\hbar^2} | g^2
 L molecule R=2.5 s=1
 R The kink rule ¦ Köşe kuralı
 - -\frac{\hbar^2}{2m}\psi''-g\,\delta(x)\psi=E\psi ## Schrödinger with the needle. ¦ İğneli Schrödinger.
@@ -242,7 +242,7 @@ Y The energy counts portions, plus one half. a-dagger adds a portion, a takes on
 W \hat a^\dagger ; the step up ¦ yukarı basamak
 W \hat a ; the step down ¦ aşağı basamak
 W \hat a^\dagger\hat a ; the counter: it reads n ¦ sayaç: n’yi okur
-G \hat H | = | \hbar\omega | \left(\hat a^\dagger | \hat a | + | \tfrac12\right)
+G \hat H | = | \hbar\omega | (\hat a^\dagger | \hat a | + | \tfrac12)
 L tank land=bowl k=2 v=4
 R Why it is a ladder ¦ Neden bir merdiven
 - \hat a=\frac{1}{\sqrt2}(X+iP),\quad\hat a\hat a^\dagger-\hat a^\dagger\hat a=1 ## X and P are place and momentum in natural units. The order costs exactly one. ¦ X ve P doğal birimlerde yer ve momentumdur. Sıra değiştirmek tam bire mal olur.
@@ -276,7 +276,7 @@ M R=\left(\frac{k_1-k_2}{k_1+k_2}\right)^2,\qquad T=1-R
 Y At a step the share that comes back is the difference of the wave numbers over their sum, squared. ¦ Basamakta geri dönen pay, dalga sayılarının farkı bölü toplamı, karesidir.
 W k_1,k_2 ; wave numbers before and behind the step ¦ basamaktan önceki ve sonraki dalga sayıları ; 1/m
 W R,T ; shares that return and pass ¦ dönen ve geçen paylar
-G R | = | \left(\frac{k_1 | - | k_2}{k_1 | + | k_2}\right)^2
+G R | = | (k_1-k_2)^2 | / | (k_1+k_2)^2
 L tank land=step k=3 v=2.5
 R Fit the waves at the step ¦ Dalgaları basamakta birleştir
 - e^{ik_1x}+r\,e^{-ik_1x}\ \big|\ t\,e^{ik_2x} ## In front: what comes and what returns. Behind: only what passes. ¦ Önde gelen ve dönen, arkada yalnız geçen.

@@ -283,7 +283,7 @@ Y In a field the levels are those of a spring. And a loop around a flux collects
 W \omega_c ; how fast the electron circles ¦ elektronun dolanma hızı ; 1/s
 W \Phi ; flux: field times area inside the loop ¦ akı: halkanın içindeki alan şiddeti çarpı yüzey ; T·m²
 W \Delta\varphi ; phase between the two ways ¦ iki yol arasındaki faz
-G \Delta\varphi | = | \frac{e | \Phi}{\hbar}
+G \Delta\varphi | = | \frac{e}{\hbar} | \Phi
 L landau B=6 n=0 N=30
 R Why it is a spring ¦ Neden bir yay
 - \hat H=\frac{(\hat p-q\vec A)^2}{2m} ## A magnet enters not by its field but by the vector potential $\vec A$, with $\vec B=\nabla\times\vec A$. ¦ Mıknatıs alanıyla değil, vektör potansiyeli $\vec A$ ile girer; $\vec B=\nabla\times\vec A$.

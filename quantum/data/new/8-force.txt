@@ -44,7 +44,7 @@ M i\hbar\frac{\partial\psi}{\partial t}=\left(c\,\vec\alpha\cdot\hat{\vec p}+\be
 Y The energy is linear in momentum and in mass, but its coefficients are matrices. ¦ Enerji momentumda ve kütlede doğrusaldır, ama katsayıları matristir.
 W \vec\alpha,\beta ; four matrices of size 4 × 4 ¦ 4 × 4 boyutunda dört matris
 W \psi ; now four numbers at every place ¦ artık her yerde dört sayı
-G i\hbar\frac{\partial\psi}{\partial t} | = | \left(c\,\vec\alpha\cdot\hat{\vec p} | + | \beta\,mc^2\right) | \psi
+G i\hbar\frac{\partial\psi}{\partial t} | = | (c\,\vec\alpha\cdot\hat{\vec p} | + | \beta\,mc^2) | \psi
 L light v=0.6 x=0.8 t=2
 R The root without a root ¦ Köksüz karekök
 - (\alpha p+\beta m)^2=p^2+m^2\ ? ## In one dimension, with $c=1$. We want this for all p. ¦ Tek boyutta, $c=1$ ile. Bunu her p için istiyoruz.
@@ -184,7 +184,7 @@ R From infinity to a prediction ¦ Sonsuzdan öngörüye
 - \alpha(Q)-\alpha(\mu)=\frac{2\alpha^2}{3\pi}\ln\frac Q\mu ## Subtract: $\Lambda$ drops out. Differences are finite and can be tested. ¦ Çıkar: $\Lambda$ kaybolur. Farklar sonludur ve sınanabilir.
 E The best number in science ¦ Bilimin en iyi sayısı
 - The first loop makes the electron’s magnet stronger by $\frac{\alpha}{2\pi}=\ans{0.00116}$. ¦ İlk halka elektronun mıknatısını $\frac{\alpha}{2\pi}=\ans{0.00116}$ kadar güçlendirir.
-- Measured: 0.001159652. With more loops theory and experiment agree in about twelve digits. The electron and muon alone make α grow from 1/137 to about 1/134 at 91 GeV; with all particles it is measured to be $1/\ans{128}$. ¦ Ölçülen: 0,001159652. Daha çok halkayla kuram ve deney yaklaşık on iki basamak uyuşur. Yalnız hafif leptonlar bile α’yı büyütür; bütün parçacıklarla 91 GeV’de ölçülen değer $1/\ans{128}$’dir.
+- Measured: 0.001159652. With more loops theory and experiment agree in about twelve digits. The light leptons alone already make α grow; with all particles it is measured at 91 GeV to be $1/\ans{128}$. ¦ Ölçülen: 0,001159652. Daha çok halkayla kuram ve deney yaklaşık on iki basamak uyuşur. Yalnız hafif leptonlar bile α’yı büyütür; bütün parçacıklarla 91 GeV’de ölçülen değer $1/\ans{128}$’dir.
 Ki <b>The coast and the ruler.</b> Always say how closely you looked. ¦ <b>Kıyı ve cetvel.</b> Ne kadar yakından baktığını hep söyle.
 Kl Electric: stronger when close. Strong force: weaker when close. ¦ Elektrik: yakında güçlenir. Güçlü kuvvet: yakında zayıflar.
 I Constants run with the scale. What we do not know about tiny distances hides in a few measured numbers. ¦ Sabitler ölçekle değişir. Minik uzaklıklar hakkında bilmediğimiz, birkaç ölçülen sayıda saklanır.

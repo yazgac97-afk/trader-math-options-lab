@@ -78,7 +78,7 @@ Y The current grows exponentially with the voltage in one direction and stops in
 W U ; voltage; plus on the p side ¦ gerilim; artı uç p tarafında ; V
 W I_0 ; the tiny leak backwards ¦ geriye doğru minik sızıntı ; A
 W k_BT/e ; 25.9 mV in a room ¦ odada 25,9 mV ; V
-G I | = | I_0 | \left(e^{eU/k_BT} | - | 1\right)
+G I | = | I_0 | (e^{eU/k_BT} | - | 1)
 L pn V=0 g=2
 R The step at the border ¦ Sınırdaki basamak
 - \text{n: spare electrons},\quad\text{p: free seats} ## Phosphorus brings one electron too many, boron one too few. ¦ Fosfor bir fazla elektron, bor bir eksik getirir.
