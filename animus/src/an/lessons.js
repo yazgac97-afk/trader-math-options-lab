@@ -80,7 +80,7 @@ export default String.raw`
 ! The figures about childhood in the book are the author's claims. | Kitaptaki çocukluk yüzdeleri yazarın iddiasıdır.
 #x3 | mx | Behaviour Table of Elements | Davranış Elementleri Tablosu
 = The author puts gestures into a table like chemistry, so that observers write the same things down. | Yazar jestleri kimyadaki gibi bir tabloya koyar; böylece gözlemciler aynı şeyi aynı biçimde yazar.
-* Attribution error | Atıf hatası || Explaining behaviour with character and forgetting the situation. | Davranışı kişilikle açıklayıp durumu unutmak.
+* Attribution error | Yükleme hatası || Explaining behaviour with character and forgetting the situation. | Davranışı kişilikle açıklayıp durumu unutmak.
 * Before, during, after | Önce, sırasında, sonra || Note whether a sign comes before, during or after the answer. | İşaretin cevaptan önce mi, sırasında mı, sonra mı geldiğini not et.
 * Rating 1 to 4 | 1–4 puan || Each sign gets a stress value from 1 to 4. | Her işaret 1 ile 4 arasında bir stres değeri alır.
 * The 11 line | 11 sınırı || In the book, more than 11 points in one question and answer mean strong stress. | Kitapta, tek soru ve cevapta 11 puanı geçmek yüksek stres demektir.
@@ -90,7 +90,7 @@ export default String.raw`
 #x4 | mx | The eyes | Gözler
 = Blinking, the resting place of the gaze and the glance to another person. | Kırpma, bakışın dinlendiği yer ve üçüncü kişiye atılan bakış.
 * Blink count | Kırpma sayısı || 15 seconds times four; what matters is the change. | 15 saniye çarpı dört; önemli olan değişimdir.
-* Shutter speed | Deklanşör hızı || How fast the lid closes and opens. The book links very fast lids with fear. | Kapağın ne kadar hızlı kapanıp açıldığı. Kitap çok hızlı kapağı korkuyla bağlar.
+* Shutter speed | Kapanış hızı || How fast the lid closes and opens. The book links very fast lids with fear. | Göz kapağının ne kadar hızlı kapanıp açıldığı. Kitap çok hızlı kapanmayı korkuya bağlar.
 * Eye home | Göz evi || The place where this person's eyes go when remembering, read like a clock face. | Kişinin hatırlarken baktığı yer; saat kadranı gibi okunur.
 * Confirmation glance | Onay bakışı || A quick look at another person before or after speaking. That person has a say. | Konuşmadan önce ya da sonra başkasına atılan kısa bakış. O kişinin söz hakkı var.
 * Gestural side | Jest tarafı || Some people use one side for good memories and the other for bad ones. Watch which hand moves. | Bazıları iyi anılarda bir tarafı, kötü anılarda öbürünü kullanır. Hangi elin oynadığına bak.
@@ -99,7 +99,7 @@ export default String.raw`
 #x5 | mx | The face | Yüz
 = Lips first, then nostrils, then the question: real or made? | Önce dudaklar, sonra burun kanatları, sonra soru: gerçek mi, yapılmış mı?
 * Lip compression | Dudak sıkıştırma || An opinion is being held back. Ask before it hardens. | Bir görüş tutuluyor. Sertleşmeden sor.
-* Object in the mouth | Ağıza nesne || Pen or finger at the lips: a need for reassurance. | Dudakta kalem ya da parmak: güvence ihtiyacı.
+* Object in the mouth | Ağızda nesne || Pen or finger at the lips: a need for reassurance. | Dudakta kalem ya da parmak: güvence ihtiyacı.
 * True expression | Gerçek ifade || Even on both sides, and it fades slowly. | İki yanda eşittir ve yavaşça söner.
 * False expression | Yapılmış ifade || Uneven, and it stops at once. | İki yan eşit değildir ve birden biter.
 * Nostril flare | Burun kanadı açılması || More air for action: excitement or anger. | Harekete hazır, daha çok hava: heyecan ya da öfke.
@@ -192,7 +192,7 @@ export default String.raw`
 + Find one growing request in an advertisement or a sales talk. | Bir reklamda ya da satış konuşmasında büyüyen bir istek bul.
 ! An agreement that was pressed out does not last. | Zorla alınan onay kalıcı olmaz.
 #x15 | mx | The quadrant | Dörtlü
-= Four fields on a small note: you watch only four things in one talk. | Küçük bir kâğıtta dört alan: bir konuşmada yalnız dört şeyi izlersin.
+= Four fields on a small note: you watch at most four things at a time. When one gets easy, another takes its place. | Küçük bir kâğıtta dört alan: aynı anda en çok dört şeyi izlersin. Biri kolaylaşınca yerine başkası gelir.
 * Df | Df || Fingers: E for opening, F for curling. | Parmaklar: açılma E, bükülme F.
 * Nds | Nds || The need you hear. | Duyduğun ihtiyaç.
 * Dec | Dec || The decision style. | Karar stili.

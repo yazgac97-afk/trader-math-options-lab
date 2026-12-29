@@ -10,7 +10,7 @@ l:b2:2¦You say "guarantee". In the same second his pen stops moving.¦"Garanti"
 l:b2:3¦You leave the subject of money, his shoulders sink. You come back to money, they rise again.¦Para konusunu bırakıyorsun, omuzları iniyor. Paraya dönüyorsun, yine kalkıyor.
 l:b3:0¦Within five seconds: the lips press, the arms close and the chair moves back.¦Beş saniye içinde: dudaklar sıkılıyor, kollar kapanıyor, sandalye geri gidiyor.
 l:b3:1¦"I am so happy for you", with a flat voice, a still face and a look at the floor.¦"Senin adına çok sevindim": sesi düz, yüzü hareketsiz, gözü yerde.
-l:b3:2¦Rubbing the arms: at the bus stop in January, or in a warm office during a complaint.¦Kollarını ovuyor: ocakta durakta mı, yoksa sıcak ofiste bir şikâyet sırasında mı?
+l:b3:2¦Rubbing the arms: at the bus stop in January, or in a warm office during a complaint.¦Kollarını ovuyor: ocak ayında durakta mı, yoksa sıcak ofiste bir şikâyet sırasında mı?
 l:b3:3¦She leans toward you and asks questions, but her feet point to the door and she checks the time.¦Sana eğiliyor, soru soruyor; ama ayakları kapıya dönük ve saate bakıyor.
 l:b4:0¦On the sofa after dinner: the hands lie open, the breath goes into the belly, he moves as he likes.¦Yemekten sonra koltukta: elleri açık duruyor, nefesi karnına gidiyor, istediği gibi kıpırdıyor.
 l:b4:1¦The door bangs. First she stands still, then she takes a step back, then she calls out loudly.¦Kapı çarpıyor. Önce donup kalıyor, sonra bir adım geri gidiyor, sonra yüksek sesle bağırıyor.
@@ -47,7 +47,7 @@ l:x3:2¦Scratching gets a small number, a hard swallow a larger one.¦Kaşınma 
 l:x3:3¦In one question and its answer you add up the signs and get 13. For the book that is a lot, for you a reason to ask gently.¦Tek soru ve cevapta işaretleri topluyor, 13 buluyorsun. Kitaba göre çok; senin için nazikçe sorma nedeni.
 l:x3:4¦Swallowing, closing fingers and a step back come at the same moment. One supports the other.¦Yutkunma, kapanan parmak ve geri adım aynı anda geliyor. Biri öbürünü destekliyor.
 l:x4:0¦In a quarter of a minute you see 5 blinks, later 11. So 20 and 44 a minute.¦On beş saniyede 5 kırpma görüyorsun, sonra 11. Yani dakikada 20 ve 44.
-l:x4:1¦When the dog barks her lids snap shut and open, much faster than before.¦Köpek havlayınca kapakları öncekinden çok daha hızlı kapanıp açılıyor.
+l:x4:1¦When the dog barks her lids snap shut and open, much faster than before.¦Köpek havlayınca göz kapakları öncekinden çok daha hızlı kapanıp açılıyor.
 l:x4:2¦At each memory of his school days his look goes to the upper left corner, to "ten o'clock".¦Okul günlerini her hatırlayışında bakışı sol üst köşeye, "saat on"a gidiyor.
 l:x4:3¦You ask the husband about the kitchen. Before he answers he looks at his wife for a moment.¦Mutfağı kocaya soruyorsun. Cevap vermeden önce bir an karısına bakıyor.
 l:x4:4¦For the good holiday the right hand moves, for the bad job the left one. You remember that.¦Güzel tatili anlatırken sağ eli, kötü işi anlatırken sol eli oynuyor. Bunu aklında tutuyorsun.

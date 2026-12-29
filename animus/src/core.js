@@ -168,6 +168,8 @@ export function toast(msg, kind = '') {
   const t = h('div.toast' + (kind ? '.' + kind : ''), msg); document.body.appendChild(t);
   setTimeout(() => t.classList.add('out'), 1600); setTimeout(() => t.remove(), 2100);
 }
+/** a message with one thing to do, usually taking it back */
+export function toastDo(msg, label, fn, ms = 6500) { document.querySelector('.toast.do')?.remove(); const t = h('div.toast.do', { role: 'status' }, h('span', msg), h('button', { type: 'button', onclick: () => { t.remove(); fn(); } }, label)); document.body.appendChild(t); setTimeout(() => t.remove(), ms); }
 export function flash(el, kind) { el.classList.remove('fl-good', 'fl-bad'); void el.offsetWidth; el.classList.add(kind === 'good' ? 'fl-good' : 'fl-bad'); }
 export function stat(label, value, cls = '') { return h('div.stat' + (cls ? '.' + cls : ''), h('div.stat-v', value), h('div.stat-l', label)); }
 export function panel(title, ...kids) { return h('div.panel', title ? h('div.panel-h', title) : null, ...kids); }
