@@ -14,3 +14,5 @@ Never change the order or number of old lessons, exercises, options, symbols or 
 Tests: `lab/test/physics.mjs` (known results), `lab/test/scenes.py` (every control of every scene), `test/lessons.py`, `test/pages.py`, `test/app3d.py`, `test/notebook.py` (measurements, notes, workshop help), `test/search.py`, `test/turkish.py`, `test/check_translation.py`, `test/check_numbers.py`, `test/upgrade.py` (progress from an older version), `test/android.sh` (phone).
 
 Icon: `python3 tools/icon.py new.ico` puts one icon everywhere (Windows, window, menu, Android).
+
+Windows: `win/pack.mjs` puts `out/app` into the Electron runtime (icon, version, read-me), `win/start.mjs` starts the packed program and uses it.
