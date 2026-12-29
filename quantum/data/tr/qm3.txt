@@ -211,7 +211,7 @@ Dalga duvarda durmaz. Söner. Duvar yeterince inceyse öbür yandan birazı çı
 Sönen üstel §1.
 Artı işareti: “eksenden uzağa bükül”. Harekete enerji yok; dalga yok, ama kuyruk var.
 Tepe için fazla alçak kalan hız treni.
-Bir top, kendisine fazla yüksek bir tepeye doğru yuvarlanır. Geri döner. Hep, milyonda bir milyon kez. Kuantum topu da geri döner, <i>neredeyse</i> hep. Bazen öbür yanda bulunur. Delik kazmadı. Üstünden tırmanmadı. Yalnızca oradaydı.
+Bir top, kendisine fazla yüksek bir tepeye doğru yuvarlanır. Geri döner. Hep; bir milyon denemede bir milyon kez. Kuantum topu da geri döner, <i>neredeyse</i> hep. Bazen öbür yanda bulunur. Delik kazmadı. Üstünden tırmanmadı. Yalnızca oradaydı.
 Duvarın içinde denkleme bak. Orada §1’dir, yani “hareket enerjisi” eksidir. Hareket enerjisi eksi olan dalga salınamaz. Ama çözüm sıfır değildir:
 Duvarın içinde sönme
 İçeride psi, e üzeri eksi kappa x gibi söner. Geçme olasılığı yaklaşık e üzeri eksi iki kappa d’dir.

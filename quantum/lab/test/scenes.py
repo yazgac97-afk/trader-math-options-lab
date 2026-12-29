@@ -21,7 +21,7 @@ with sync_playwright() as p:
         for(const e of document.querySelectorAll('.l3-ctr input[type=checkbox]'))for(let k=0;k<2;k++){e.click();await w(50);n++;chk('switch')}
         for(const e of document.querySelectorAll('.l3-act')){e.click();await w(50);n++;chk('button '+e.textContent)}
         for(const e of document.querySelectorAll('.l3-sym button')){e.click();await w(30);n++}
-        let q;while(q=document.querySelector('.l3-pred .o button:not(:disabled)')){q.click();await w(80);n++;let x=document.querySelector('.l3-pred .nx');if(!x)break;x.click();await w(20)}
+        let q;while(q=document.querySelector('.l3-pred .l3-o button:not(:disabled)')){q.click();await w(80);n++;let x=document.querySelector('.l3-pred .l3-nx');if(!x)break;x.click();await w(20)}
         return[n,bad]}""")
         t=[*dict.fromkeys(err)];ok=not t and not n[1];bad+=not ok;print(('ok  ' if ok else 'FAIL'),i,n[0],'actions',*(t[:3]+n[1][:3]),flush=True)
     b.close()

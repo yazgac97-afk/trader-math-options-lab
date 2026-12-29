@@ -91,7 +91,7 @@ Kuantum mekaniğinin dili | A ile B’nin komütatörü | sıranın ne kadar ön
 Kuantum mekaniğinin dili | psi’nin uzunluğunun karesi | parçacığı bulma yoğunluğu | ekmekte tereyağı
 # books
 Dil: Sıfırdan Matematik
-Semboller, on’un kuvvetleri, dalgalar, değişim, karmaşık sayılar, vektörler ve olasılık. Kuantum mekaniğinin yazıldığı her şey.
+Semboller, 10’un kuvvetleri, dalgalar, değişim, karmaşık sayılar, vektörler ve olasılık. Kuantum mekaniğinin yazıldığı her şey.
 Dört işlemden öte matematik gerekmez. Her ders bir alet ekler, onu hareket hâlinde gösterir ve fiziğin nerede kullandığını söyler. Bitirdiğinde Schrödinger denklemi okuyabildiğin bir cümledir.
 Dili okumak
 Denklemler cümledir. Onları sesli okumayı, dev ve minik sayılarla uğraşmayı ve bir cümleyi ters çevirmeyi öğren.

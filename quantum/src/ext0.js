@@ -1,4 +1,6 @@
 globalThis.QZF=x=>String(x).replace(/[İIı]/g,"i").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i"),String.prototype.qzl=function(){return QZF(this)},
+/* marks the words of a search, also when only the accents differ */
+globalThis.QZHL=(d,t,a)=>{let f=QZF(d);if(f.length!==d.length)return a(d);let m=[];for(const w of t){if(w)for(let i=f.indexOf(w);i>=0;i=f.indexOf(w,i+w.length))for(let j=0;j<w.length;j++)m[i+j]=1}let o="",on=!1;for(let i=0;i<d.length;i++){if(!!m[i]!==on){o+=on?"</mark>":"<mark>";on=!on}o+=a(d[i])}return on?o+"</mark>":o},
 /* Charts: every text goes through QZC. The dictionary holds the texts with # for each number; Turkish endings after a number follow its last spoken word. */
 globalThis.QZD=/*@CHARTS@*/{},globalThis.QZE=(n,s,p)=>{let w,x=n.replace(/[−,-]/g,""),[a,b]=x.split("."),d=b?.replace(/^0+(?=\d)/,"")||a,T=["on","yirmi","otuz","kırk","elli","altmış","yetmiş","seksen","doksan"],O=["sıfır","bir","iki","üç","dört","beş","altı","yedi","sekiz","dokuz"];
 w=/^0*$/.test(d)?"sıfır":/0{9}$/.test(d)?"milyar":/0{6}$/.test(d)?"milyon":/000$/.test(d)?"bin":/00$/.test(d)?"yüz":/0$/.test(d)?T[+d.at(-2)-1]:O[+d.at(-1)];

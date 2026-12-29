@@ -94,6 +94,7 @@ sub('["#/notes","note","Notes"],["#/done"','["#/lab","cube","3D lab"],["#/work",
 sub('_k={back:','_k={cube:"M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9",tools:"M14.500 6.500a4 4 0 0 0-5.300 5L4 16.700 7.300 20l5.200-5.200a4 4 0 0 0 5-5.300l-2.600 2.600-2.500-.500-.500-2.500z",back:')
 sub('"The lessons are in English.":"Dersler İngilizce."','"The lessons are in English.":"Dersler ve menüler bu dilde. Değiştirince sayfa yenilenir."')
 sub('"Language of the buttons":"Menü ve buton dili"','"Language of the buttons":"Dil"')
+k0=s.index('n=d=>{let f=a(d);for(let w of t)');k1=s.index('</mark>")}',k0)+10;s=s[:k0]+'n=d=>QZHL(String(d),t,a)'+s[k1:];sub('c=r.filter(d=>t.every(','c=[...r,...QZSR(s)].filter(d=>t.every(')
 i0,i1=s.index('B6=()=>'),s.index('function fl(');s=s[:i0]+s[i0:i1].replace('.toLowerCase()','.qzl()').replace('a:Be(`${e.n} ${e.title}`)','a:Be(`${e.n} ${e.title} ${QZLANG==="tr"?QZEN[e.id]||"":""}`)')+s[i1:]
 sub('case"path":return w6(e,t)','case"path":return QZW(w6(e,t),"path")');sub('case"work":return T6(e,t)','case"work":return QZW(T6(e,t),"work")')
 sub('(_.X[i]={ok:w.ok,n:w.n,p:w.p})}Ze()','(_.X[i]={ok:w.ok,n:w.n,p:w.p})}QZM(i,w);Ze()')
