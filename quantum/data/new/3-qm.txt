@@ -282,7 +282,7 @@ R Fit the waves at the step ¦ Dalgaları basamakta birleştir
 - e^{ik_1x}+r\,e^{-ik_1x}\ \big|\ t\,e^{ik_2x} ## In front: what comes and what returns. Behind: only what passes. ¦ Önde gelen ve dönen, arkada yalnız geçen.
 - 1+r=t,\qquad k_1(1-r)=k_2t ## No jump and no kink at the step. ¦ Basamakta sıçrama ve köşe yok.
 - r=\frac{k_1-k_2}{k_1+k_2} ## Two equations, two unknowns. ¦ İki denklem, iki bilinmeyen.
-P Two steps make a wall or a hollow, and now the returning waves can cancel each other. When a whole number of half waves fits inside, nothing comes back. Ramsauer saw it in 1921: slow electrons pass through xenon as if it were not there. ¦ İki basamak bir duvar ya da çukur yapar ve artık dönen dalgalar birbirini silebilir. İçeriye tam sayıda yarım dalga sığınca hiçbir şey geri dönmez. Ramsauer 1921’de gördü: yavaş elektronlar ksenonun içinden yokmuş gibi geçer.
+P Two steps make a wall or a hollow, and now the returning waves can cancel each other. When a whole number of half waves fits inside, nothing comes back. Ramsauer saw it in 1921: slow electrons pass through argon gas as if it were not there. ¦ İki basamak bir duvar ya da çukur yapar ve artık dönen dalgalar birbirini silebilir. İçeriye tam sayıda yarım dalga sığınca hiçbir şey geri dönmez. Ramsauer 1921’de gördü: yavaş elektronlar argon gazının içinden yokmuş gibi geçer.
 E A step down ¦ Aşağı bir basamak
 - $k_1=1$, $k_2=3$: $R=(\tfrac{2}{4})^2=\ans{0.25}$. A quarter returns from a cliff! ¦ $k_1=1$, $k_2=3$: $R=(\tfrac{2}{4})^2=\ans{0.25}$. Dörtte biri uçurumdan geri döner!
 - A hollow of length $L=1$ nm lets everything pass for $k_2=\pi/L=\ans{3.14}$ per nm. ¦ $L=1$ nm’lik çukur, $k_2=\pi/L=\ans{3.14}$ 1/nm iken her şeyi geçirir.
