@@ -1,5 +1,5 @@
 /* Every simulation against a result that is known from theory. Limit: 1 percent unless stated. */
-import * as P from '../src/phys.js';
+import * as P from '../src/phys.js';import {number,fit} from '../src/law.js';
 const TAU2=2*Math.PI;let bad=0,n=0;const ok=(name,got,want,tol=.01)=>{n++;let e=Math.abs(got-want)/(Math.abs(want)||1),g=e<=tol;if(!g)bad++;console.log((g?'ok   ':'FAIL ')+name.padEnd(62)+` got ${(+got).toPrecision(6)}  known ${(+want).toPrecision(6)}  off ${(e*100).toFixed(3)}%`)};
 const int=(f,a,b,m=4000)=>{let h=(b-a)/m,s=0;for(let i=0;i<=m;i++)s+=f(a+i*h)*(i&&i<m?i%2?4:2:1);return s*h/3};
 const d=(x,t)=>{let[a,b]=P.packet(x,t,3,.7);return a*a+b*b};
@@ -18,4 +18,6 @@ ok('light at b=200 rs: Einstein 2/b and the next term',P.bend(200),2/200+15*Math
 ok('barrier: thick-wall estimate',P.pass(1,2,6),16*.5*.5*Math.exp(-2*Math.sqrt(2)*6),.01);ok('barrier: full passage at resonance',P.pass(2+Math.PI**2/2,2,1),1,1e-6);
 ok('Rabi: full flip on resonance',P.rabi(2,0,Math.PI/2),1);
 {let b=P.gate(P.gate(P.ket0(2),2,'H',0),2,'X',1,[0]),p=P.probs(b);ok('circuit: Bell pair P(00)',p[0],.5,1e-9);ok('circuit: Bell pair P(11)',p[3],.5,1e-9);let g=P.ket0(2);for(const q of[0,1])g=P.gate(g,2,'H',q);g=P.gate(g,2,'Z',1,[0]);for(const q of[0,1]){g=P.gate(g,2,'H',q);g=P.gate(g,2,'X',q)}g=P.gate(g,2,'Z',1,[0]);for(const q of[0,1]){g=P.gate(g,2,'X',q);g=P.gate(g,2,'H',q)}ok('circuit: Grover on 4 boxes finds 11 at once',P.probs(g)[3],1,1e-9)}
+{let q=(x,v,u)=>{let r=number(x);ok(`notebook reads "${x}"`,r[0]===v&&(u==null||r[1]===u)?1:0,1,0)};q('−13,6 eV',-13.6,'eV');q('0.5 ħ  ≥ 0.5',.5,'ħ');q('1,2×10⁻⁵ m',1.2e-5,'m');q('46.5%',46.5,'%');q('3 / 5','3 / 5');q('n=2  l=1','n=2  l=1');q('0.71 |0⟩ + 0.71 |1⟩','0.71 |0⟩ + 0.71 |1⟩');q(7,7);
+let f=fit([1,2,3,5].map(x=>[x,2+3/x/x]));ok('notebook finds 2 + 3/x²',f.k==='1/x2'&&f.sure?f.b:0,3,1e-9);f=fit([0,1,2,4].map(x=>[x,5-1.5*x]));ok('notebook finds the slope −1.5',f.k==='x'?f.b:0,-1.5,1e-9);f=fit([1,2,3,4].map(x=>[x,x*x/2+.7]));ok('notebook finds x²/2 + 0.7',f.k==='x2'?f.b:0,.5,1e-9);f=fit([1,2,4,7].map(x=>[x,3*x**1.5]));ok('notebook finds the power 1.5',f.k==='p'?f.p:0,1.5,1e-9);ok('notebook sees that no law fits',fit([[1,1],[2,-1],[3,1],[4,-1]]).k==='n'?1:0,1,0);f=fit([[1,1],[2,2.2],[3,2.8],[4,4.1]]);ok('notebook does not call noise a law',f.sure?0:1,1,0)}
 console.log(`\n${n-bad} of ${n} checks passed`);process.exit(bad?1:0);

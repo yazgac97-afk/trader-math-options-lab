@@ -19,3 +19,4 @@ html.narrow:not(.phone) #app .htop{grid-template-columns:minmax(0,1fr);gap:30px}
 #app .qzgoal select{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;padding:0 10px;font:inherit}#app article .plines+h2,#app article .plines+h3,#app .qzms+h2{margin-top:32px}
 #app article section+section>.gh,#app article section+section>.ghr{margin-top:30px}
 @media(max-width:1000px){html:not(.narrow) #app .crow{grid-template-columns:minmax(0,1fr) 236px 60px;gap:18px}}
+html[lang=tr] .mg .cw-thread:empty:before{content:"Yukarıdan bir buton seç ya da aşağıya soru yaz; sonra sormaya devam et."}
