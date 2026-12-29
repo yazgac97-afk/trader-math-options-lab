@@ -122,7 +122,7 @@ R A current loop ¦ Bir akım halkası
 - L_z=m_l\hbar\ \Rightarrow\ \mu_z=-m_l\,\mu_B ## Angular momentum comes in steps, and so does the magnet. The minus is the charge. ¦ Açısal momentum basamaklıdır, mıknatıs da. Eksi, yükten gelir.
 - E=-\vec\mu\cdot\vec B=m_l\mu_BB ## Energy of a magnet in a field. ¦ Mıknatısın alandaki enerjisi.
 E One tesla ¦ Bir tesla
-- For $m_l=1$: $\ans{57.9}$ µeV. In frequency $57.9\times10^{-6}/4.136\times10^{-15}=\ans{14}$ GHz. ¦ $m_l=1$ için $\ans{57.9}$ µeV. Frekans olarak $57.9\times10^{-6}/4.136\times10^{-15}=\ans{14}$ GHz.
+- For $m_l=1$: $57.9$ µeV. In frequency $57.9\times10^{-6}/4.136\times10^{-15}=\ans{14}$ GHz. ¦ $m_l=1$ için $57.9$ µeV. Frekans olarak $57.9\times10^{-6}/4.136\times10^{-15}=\ans{14}$ GHz.
 - Spin up against spin down differ by $2\mu_BB=\ans{115.8}$ µeV. ¦ Yukarı ve aşağı spin arasındaki fark $2\mu_BB=\ans{115.8}$ µeV.
 Ki <b>A field is a pair of glasses</b> that lets you see m. ¦ <b>Alan, m’yi görmeni sağlayan bir gözlüktür.</b>
 Kr Spin counts double: $g=2.0023$. The 2 comes from Dirac, the .0023 from the field. ¦ Spin iki kat sayılır: $g=2.0023$. 2 Dirac’tan, .0023 alandan gelir.
