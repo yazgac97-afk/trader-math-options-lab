@@ -82,6 +82,14 @@ with sync_playwright() as p:
             if not g.locator('.an-run .lb-q').count(): break
             j=g.evaluate("""()=>{const Q=__an.Q,le=document.querySelector('.an-lead')?.innerText,qt=document.querySelector('.an-q').innerText,o=[...document.querySelectorAll('.lb-opt button span')].map(x=>x.innerText);const l=Q.les('b6');for(const p of l.p)for(const i of [0,1]){if(le===p.e[i])return o.indexOf(p.t[i]);if(qt.includes('“'+p.t[i]+'”'))return o.indexOf(p.x[i])}return -1}"""); g.locator('.lb-opt button').nth(max(j,0)).click(); g.wait_for_timeout(15); g.locator('.lb-go').click(); g.wait_for_timeout(15)
         T(tag+'lesson finished',g.locator('.fin-h.new').count()==1 and S('lab.done').get('l:b6'),g.locator('.fin-h').inner_text()); T(tag+'next lesson offered',L('Next lesson','Sıradaki ders') in g.locator('.fin-a').inner_text()); T(tag+'chat at the end',g.locator('.tk .pill').count()>=3)
+        # the end of an observation exercise, a card turned by a tap on its picture
+        g.evaluate("()=>{window.__obsSec=2;window.__obsFast=9}"); nav('#/lab/obs/face'); g.locator('.main .pbtn.pri2').click()
+        for _ in range(60):
+            if g.locator('.fin-h').count(): break
+            if g.locator('.lb-go').count(): g.locator('.lb-go').click(); g.wait_for_timeout(30); continue
+            g.locator('.lb-opt button:not(:disabled)').first.wait_for(timeout=9000); g.locator('.lb-opt button').first.click(); g.wait_for_timeout(30)
+        T(tag+'exercise end',g.locator('.fin-h').count()==1 and g.locator('.tk').count()==1 and 'face' in S('lab.tick')['k']['obs'],S('lab.tick')); nav('#/lab/obs'); T(tag+'level on the card',g.locator('.ob-d').count()==1)
+        nav('#/lab/memo'); g.locator('.main .pbtn.pri2').click(); g.wait_for_timeout(80); g.locator('.an-card .sg-f').click(); g.wait_for_timeout(60); T(tag+'card turns',g.locator('.an-bk').is_visible())
         T(tag+'no errors',not er,er[:3]); w=g.evaluate('document.documentElement.scrollWidth-innerWidth'); T(tag+'width',w<=0,w); c.close()
     b.close()
 print(ok,'ok',len(bad),'bad'); print('\n'.join(bad[:40])); sys.exit(1 if bad else 0)
