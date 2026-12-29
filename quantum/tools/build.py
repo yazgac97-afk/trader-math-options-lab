@@ -26,8 +26,13 @@ for i,l in L.items():
     if i not in src:missing.append(i);continue
     t=src[i]
     if len(t)!=len(need):errs.append(f'{i}: {len(t)} lines, {len(need)} needed');
-    for(w,x),y in zip(t,need):
+    for j,((w,x),y) in enumerate(zip(t,need)):
+        q=re.findall(r'⟦.*?⟧',y,flags=re.S)
+        try:x=re.sub(r'§(\d+)',lambda m:q[int(m[1])-1],x)
+        except IndexError:errs.append(f'{w}: no such formula: {x[:80]}')
+        t[j]=(w,x)
         a,b=tokens(x),tokens(y)
+        if x[0]=='~':x=x[1:];t[j]=(w,x);a=(tokens(x)[0],b[1])
         if a!=b:errs.append(f'{w}: formulas or tags differ\n   EN {y[:150]}\n   TR {x[:150]}')
     it=iter(t);TR[i]=[(next(it,(0,None))[1] if needs(x) else None) for x in en]
 if errs:print('\n'.join(errs[:40]));print(len(errs),'translation errors')
