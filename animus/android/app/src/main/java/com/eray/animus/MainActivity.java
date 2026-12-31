@@ -9,6 +9,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(SecureKeyPlugin.class);
+        registerPlugin(SavePicturePlugin.class);
         super.onCreate(savedInstanceState);
         // Back gesture / back button: the app decides (close dialog, leave game, previous page).
         // Only on the home screen does it send the app to the background (progress stays in memory).

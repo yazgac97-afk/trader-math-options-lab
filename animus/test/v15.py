@@ -25,9 +25,9 @@ with sync_playwright() as p:
         S=lambda k:g.evaluate("k=>JSON.parse(localStorage['anm.'+k]||'null')",k)
         # old records untouched, growth worked out from them
         T(tag+'old data kept',g.evaluate("()=>['lab.q','lab.days','lab.done','lab.diary','lab.used'].map(k=>localStorage['anm.'+k])")==keep); H1=S('lab.hist'); T(tag+'history',H1 and len(H1)>8 and list(H1.values())[-1][2]==6,H1); T(tag+'tiles',g.locator('.gw').count()==4 and g.locator('.gw-v').nth(1).inner_text().startswith('6'))
-        T(tag+'areas',(g.locator('.bb a').count()==5 and g.locator('.bb').is_visible()) if W<=900 else g.locator('.side .sgt').count()==4,g.locator('.side .sgt').count())
+        T(tag+'areas',(g.locator('.bb a').count()==6 and g.locator('.bb').is_visible()) if W<=900 else g.locator('.side .sgt').count()==4,g.locator('.side .sgt').count())
         if W<=900:
-            for i,h in enumerate(['/lab/learn','/lab/work','/lab/obs','/lab/progress']): g.locator('.bb a').nth(i+1).click(); g.wait_for_timeout(120); T(tag+'bar '+h,url()==h and g.locator('.bb a.on').count()==1,url())
+            for i,h in enumerate(['/lab/learn','/lab/work','/lab/obs','/lab/ai','/lab/progress']): g.locator('.bb a').nth(i+1).click(); g.wait_for_timeout(120); T(tag+'bar '+h,url()==h and g.locator('.bb a.on').count()==1,url())
             nav('#/lab/learn'); T(tag+'tabs',g.locator('.atb a').count()==5 and g.locator('.atb').is_visible()); g.locator('.atb a').nth(3).click(); g.wait_for_timeout(120); T(tag+'tab goes',url()=='/lab/tricks')
             T(tag+'AI button not over the text',not g.locator('.ai-bub').is_visible())
         # plan: stable, ticks

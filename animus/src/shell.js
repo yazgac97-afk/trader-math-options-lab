@@ -17,7 +17,7 @@ export const AREAS = [
   { id: 'ai', href: '#/lab/ai', ic: 'ai', n: ['AI', 'AI'], l: [] },
   { id: 'me', href: '#/lab/progress', ic: 'prog', n: ['Progress', 'İlerleme'], l: [['#/lab/progress', 'prog', ['How I am doing', 'Gelişimim']], ['#/lab/done', 'done', ['Finished', 'Bitirdiklerim']]] },
 ];
-const HUB = { r: 'body', p: 'tricks', run: 'work', options: 'settings', end: 'learn' }; export const active = (hs) => { const [, , k, b] = hs.split('?')[0].split('/'); if (k === 'l') return b?.[0] === 'x' ? '#/lab/method' : '#/lab/learn'; if (k === 'sum' || k === 'end') { const u = decodeURIComponent(b || ''); return u[0] === 'r' ? '#/lab/body' : u[0] === 'p' ? '#/lab/tricks' : u[2] === 'x' ? '#/lab/method' : '#/lab/learn'; } const t = HUB[k] || k; return '#/lab' + (t ? '/' + t : ''); };
+const HUB = { cases: 'work', r: 'body', p: 'tricks', run: 'work', options: 'settings', end: 'learn' }; export const active = (hs) => { const [, , k, b] = hs.split('?')[0].split('/'); if (k === 'l') return b?.[0] === 'x' ? '#/lab/method' : '#/lab/learn'; if (k === 'sum' || k === 'end') { const u = decodeURIComponent(b || ''); return u[0] === 'r' ? '#/lab/body' : u[0] === 'p' ? '#/lab/tricks' : u[2] === 'x' ? '#/lab/method' : '#/lab/learn'; } const t = HUB[k] || k; return '#/lab' + (t ? '/' + t : ''); };
 export const areaOf = (hs) => { const c = active(hs); return AREAS.find((a) => a.href === c || a.l.some((x) => x[0] === c)); };
 const shown = ([p]) => on('nav.' + p.slice(6));
 export const drawerOpen = () => document.body.classList.contains('sd-open');

@@ -4,10 +4,10 @@ const D = 864e5; const lv = (o) => (o ? o[2] : -1);
 /** how much of a lesson's questions you know (0..1): answered right at least once and not missed since */
 export const pct = (uid) => { const k = Q.known(uid); return k.n ? k.ok / k.n : 0; };
 /** one signal: 0 not met · 1 met · 2 known (two kinds of question right) · 3 firm (right again after days) */
-const parts = (id) => ['m', 'd', 'c', 'y', 'f'].map((x) => `s:${id}:${x}`);
+const parts = (id) => ['m', 'd', 'c', 'y', 'f', 'e', 'n', 'k'].map((x) => `s:${id}:${x}`);
 export function sig(id, a = Q.stats()) { const l = parts(id).map((k) => lv(a[k])).filter((x) => x >= 0), ok = l.filter((x) => x >= 1).length; return !l.length ? 0 : ok >= 3 && l.filter((x) => x >= 3).length >= 2 ? 3 : ok >= 2 ? 2 : 1; }
 /** one trick or lesson point */
-export const trick = (n, a = Q.stats()) => { const l = [a[`t:${n}:w`], a[`t:${n}:n`]].map(lv).filter((x) => x >= 0); return !l.length ? 0 : l.every((x) => x >= 3) && l.length === 2 ? 3 : l.some((x) => x >= 1) ? 2 : 1; };
+export const trick = (n, a = Q.stats()) => { const l = [a[`t:${n}:w`], a[`t:${n}:n`], a[`t:${n}:s`]].map(lv).filter((x) => x >= 0); return !l.length ? 0 : l.every((x) => x >= 3) && l.length >= 2 ? 3 : l.some((x) => x >= 1) ? 2 : 1; };
 export const point = (id, i, a = Q.stats()) => { const l = [a[`l:${id}:${i}:d`], a[`l:${id}:${i}:t`]].map(lv).filter((x) => x >= 0); return !l.length ? 0 : l.every((x) => x >= 3) && l.length === 2 ? 3 : l.some((x) => x >= 1) ? 2 : 1; };
 /** the pieces of a lesson with their state */
 export function pieces(uid) { const [k, id] = uid.split(':'), a = Q.stats(); if (k === 'r') return Q.reg(id).s.map((s) => ({ id: s.id, n: s.n, st: sig(s.id, a) })); if (k === 'p') return Q.partTr(+id).map((t) => ({ id: t[0], n: Q.trName(t), st: trick(t[0], a) })); return Q.les(id).p.map((p, i) => ({ id: i, n: p.t, st: point(id, i, a) })); }

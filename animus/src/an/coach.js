@@ -32,7 +32,7 @@ HOW TO THINK ABOUT PEOPLE (always)
 - Do not judge ethnicity, health, orientation or character from looks.
 UNITS (id name: signal ids)
 ${Q.UN.map((u) => `${u.id} ${u.n[0]}${u.id[0] === 'r' ? ': ' + Q.reg(u.id.slice(2)).s.map((s) => `${s.id} (${s.n[0]})`).join(', ') : ''}`).join('\n')}`;
-const bad = (t) => ({ res: t, err: true }); const mk = (uid, scene) => { const ks = scene || !uid ? Q.SCK : Q.keysOf(uid); return Q.build(Q.pickKeys(ks, 1)[0]); };
+const bad = (t) => ({ res: t, err: true }); const mk = (uid, scene) => { const ks = scene || !uid ? Q.SCK : [...Q.keysOf(uid), ...Q.moreOf(uid)]; return Q.build(Q.pickKeys(ks, 1)[0]); };
 export function run(t, c = {}) { const i = t.input || {}; if (c.exam) return bad('A test is running. Tools are off until it ends.');
   const iv = c.iv && !c.iv.done && c.mode === 'interview' ? c.iv : null; if (/^(interview_question|score_answer|finish_interview)$/.test(t.name) && !iv) return bad('No scene exam is running.');
   if (i.unit != null && !Q.unit(i.unit)) return bad(`Unknown unit "${i.unit}". Use an id from the UNITS list.`);
