@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """1.10.0: Enter skips, calculator, arithmetic exercises, lessons under the card sets, solved examples, three steps of the day."""
+import ui20
 import re, sys
 from playwright.sync_api import sync_playwright
 U = 'file:///home/claude/trader-math-options-lab/dist/index.html'; ok = 0; bad = []
@@ -29,7 +30,7 @@ with sync_playwright() as p:
     g = page(); go(g, '#/lab/s/m-add?step=3'); g.click('text=Alıştırmaya başla'); g.wait_for_timeout(450); g.keyboard.press('Enter'); g.wait_for_timeout(120); T('runner: skipped', st(g, 'lab.run')['i'] == 1 and st(g, 'lab.run')['res'][0].get('skip'), st(g, 'lab.run')['res']); g.keyboard.press('Enter'); T('not twice at once', st(g, 'lab.run')['i'] == 1); g.wait_for_timeout(420); g.keyboard.type('7'); g.keyboard.press('Enter'); g.wait_for_timeout(100); T('a typed answer is judged', g.locator('.lb-fb').count() == 1); g.wait_for_timeout(400); g.keyboard.press('Enter'); g.wait_for_timeout(100); T('then on', st(g, 'lab.run')['i'] == 2)
     go(g, '#/lab/basics/learn?s=d2'); g.click('text=Bunları biliyorum'); g.wait_for_timeout(420); q = g.inner_text('.mm-n.ask'); g.keyboard.press('Enter'); g.wait_for_timeout(100); T('cards: next one, nothing judged', g.inner_text('.mm-n.ask') != q and not st(g, 'lab.mem'))
     for _ in range(9): g.wait_for_timeout(330); g.keyboard.press('Enter')
-    g.wait_for_timeout(200); T('skipping everything ends the round', 'Tamam' in g.inner_text('.mm'), g.inner_text('.mm')[:200])
+    g.wait_for_timeout(200); T('skipping everything ends the round', 'Cevap verilmedi' in g.inner_text('.mm'), g.inner_text('.mm')[:200])
     go(g, '#/lab/basics/exam'); g.click('text=Sınavı başlat'); g.wait_for_timeout(420); g.keyboard.press('Enter'); g.wait_for_timeout(80); T('test: next', '2 /' in g.inner_text('.lb-top'))
     go(g, '#/lab/cards/odds'); g.wait_for_timeout(400); q = g.inner_text('.cr-felt') + g.inner_text('.lb-qt'); g.locator('.lb-in').focus(); g.keyboard.press('Enter'); g.wait_for_timeout(200); T('card room: next', g.inner_text('.cr-felt') + g.inner_text('.lb-qt') != q and g.locator('.lb-err').inner_text() == '')
     g.evaluate("localStorage.setItem('tol.opt', JSON.stringify({'q.enter':0}))"); go(g, '#/lab/s/m-add?step=3'); g.click('text=Alıştırmaya başla'); g.wait_for_timeout(450); g.keyboard.press('Enter'); g.wait_for_timeout(100); T('can be switched off', st(g, 'lab.run')['i'] == 0); g.evaluate("localStorage.removeItem('tol.opt')")
@@ -49,6 +50,6 @@ with sync_playwright() as p:
         g.locator('.kc-t button').nth(i).click(); n = g.locator('.kc-k button').count(); T('keys', n >= 12)
         for j in range(n): g.click('.kc-g button:text-is("C")'); g.locator('.kc-k button').nth(j).click(); T(f'key {i}.{j}', g.locator('.kc-r>b').count() == 1)
     g.click('.kc-g button:text-is("C")'); g.keyboard.type('6*7'); g.click('text=Cevaba yaz'); T('into the answer', g.locator('.main .lb-in').input_value() == '42'); g.click('text=Değerleri gizle'); T('values hidden', '•••' in g.inner_text('.kc-k')); g.locator('.kc-in').focus(); g.keyboard.press('Escape'); T('closes', g.locator('.kc').count() == 0 and st(g, 'lab.run')['i'] == 0); T('no errors', not g.er, g.er); bx = g.evaluate("(()=>{const a=document.querySelector('.kc-bub').getBoundingClientRect(),b=document.querySelector('.ai-bub').getBoundingClientRect();return a.bottom<=b.top||b.bottom<=a.top||a.right<=b.left})()"); T('two buttons apart', bx)
-    for w in ((884, 1000), (360, 780)): g = page(*w, True); g.click('.kc-bub'); g.wait_for_timeout(150); r = g.evaluate("(()=>{const r=document.querySelector('.kc').getBoundingClientRect();return [r.left,r.right-innerWidth,r.bottom-innerHeight,r.top]})()"); T('calculator fits', r[0] >= 0 and r[1] <= 0 and r[2] <= 0 and r[3] >= 0, r); T('page fits', wide(g) <= 0); g.screenshot(path=f'/tmp/kc{w[0]}.png'); g.click('.kc .xbtn'); T('x closes', g.locator('.kc').count() == 0)
+    for w in ((884, 1000), (360, 780)): g = page(*w, True); g.click('.sm-calc'); g.wait_for_timeout(150); r = g.evaluate("(()=>{const r=document.querySelector('.kc').getBoundingClientRect();return [r.left,r.right-innerWidth,r.bottom-innerHeight,r.top]})()"); T('calculator fits', r[0] >= 0 and r[1] <= 0 and r[2] <= 0 and r[3] >= 0, r); T('page fits', wide(g) <= 0); g.screenshot(path=f'/tmp/kc{w[0]}.png'); g.click('.kc .xbtn'); T('x closes', g.locator('.kc').count() == 0)
     b.close()
 print(ok, 'passed,', len(bad), 'failed'); sys.exit(1 if bad else 0)

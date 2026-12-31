@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Interactive coach: a scripted model answers over a real event stream; every request is checked against the API's conversation rules."""
+import ui20
 import json, sys
 from playwright.sync_api import sync_playwright
 U = 'file:///home/claude/trader-math-options-lab/dist/index.html'; ok = 0; bad = []; SHOT = sys.argv[1] if len(sys.argv) > 1 else None

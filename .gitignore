@@ -8,3 +8,4 @@ android/local.properties
 desktop/node_modules/
 desktop/app/
 desktop/out/
+__pycache__/

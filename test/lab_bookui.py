@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Formula book and USDTRY desk in the browser: every page in both languages on phone and desktop, then the quizzes, the desk and the backup of progress."""
+import ui20
 import json, sys
 from playwright.sync_api import sync_playwright
 U = 'file:///home/claude/trader-math-options-lab/dist/index.html'; ok = 0; bad = []
@@ -49,5 +50,5 @@ with sync_playwright() as p:
         f('S', '50'); f('t', '40'); f('u', '4'); f('d', '91'); F = 50 * (1 + .4 * 91 / 365) / (1 + .04 * 91 / 360); T(W + 'CIP', num(0) == f'{F:.4f}', (num(0), F)); T(W + 'points', num(2).startswith(f'{F - 50:.4f}'), num(2)); f('F', f'{F:.4f}'); T(W + 'implied TRY', '40.00' in num(4), num(4)); T(W + 'implied USD', '4.00' in num(5), num(5)); T(W + 'basis zero', num(6).startswith('0'), num(6)); T(W + 'typing keeps the cursor', g.evaluate("document.activeElement.dataset.k") == 'F')
         f('d', '0'); f('d', ''); T(W + 'days never zero', '∞' not in g.inner_text('.fd') and 'NaN' not in g.inner_text('.fd')); g.locator('.fd details summary').click(); g.fill('.fd textarea', '0127 52,98\n2027-02-26 54.151\n120 57.2'); g.locator('.fd details .pbtn').click(); g.wait_for_timeout(40); T(W + 'own curve', g.locator('.fd-t tbody tr').count() == 3, g.inner_text('.fd-t')); g.fill('.fd textarea', 'abc'); g.locator('.fd details .pbtn').click(); T(W + 'bad line named', 'abc' in g.inner_text('.fd details .lb-err'))
         g.evaluate("()=>{window.__fxFetch=async(u)=>{window.__u=u;return new Response(JSON.stringify({amount:1,base:'USD',date:'2026-12-24',rates:{TRY:51.4321}}))}}"); g.locator('.fd button:has-text("%s")' % ('Güncel kuru çek' if tr else 'Fetch the current rate')).click(); g.wait_for_timeout(80); T(W + 'rate fetched', g.input_value('.fd [data-k=S]') == '51.4321' and g.evaluate('window.__u').startswith('https://api.frankfurter.dev/')); g.evaluate("()=>{window.__fxFetch=async()=>{throw new Error('off')}}"); g.locator('.fd button:has-text("%s")' % ('Güncel kuru çek' if tr else 'Fetch the current rate')).click(); g.wait_for_timeout(80); T(W + 'offline keeps the rate', g.input_value('.fd [data-k=S]') == '51.4321'); g.reload(); g.wait_for_timeout(150); T(W + 'desk remembered', g.input_value('.fd [data-k=S]') == '51.4321')
-        T(W + 'in the menu', g.locator('.side a[href="#/lab/book"]').count() == 1); T(W + 'no errors', not er, er[:4]); c.close()
+        T(W + 'in the menu', g.locator('.side a[href="#/lab/formulas"]').count() == 1); T(W + 'no errors', not er, er[:4]); c.close()
 print(ok, 'passed,', len(bad), 'failed'); sys.exit(1 if bad else 0)

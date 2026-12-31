@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Scored interview, the coach's offer of help, and formulas drawn as formulas."""
+import ui20
 import json, re, sys
 from playwright.sync_api import sync_playwright
 MOCK = re.search(r'MOCK = r"""(.*?)"""', open(__file__.replace('lab_iv', 'lab_coach')).read(), re.S).group(1); U = 'file:///home/claude/trader-math-options-lab/dist/index.html'; ok = 0; bad = []; SHOT = sys.argv[1] if len(sys.argv) > 1 else None

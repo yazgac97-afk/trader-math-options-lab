@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Working like a chat app: + inside answers, chat about a selection, history, edit and regenerate, and an x on every menu."""
+import ui20
 import json, re, sys
 from playwright.sync_api import sync_playwright
 src = open(__file__.replace('lab_chat', 'lab_coach')).read(); MOCK = re.search(r'MOCK = r"""(.*?)"""', src, re.S).group(1)
@@ -52,7 +53,7 @@ with sync_playwright() as p:
         # other menus of the app
         if vw <= 900: pg.click('.sm-menu'); pg.wait_for_timeout(250); shot('drawer'); T(W + 'drawer shows an x', pg.locator('.side-xx').is_visible()); pg.click('.side-c'); pg.wait_for_timeout(250); T(W + 'drawer closes by x', not pg.evaluate("document.body.classList.contains('sd-open')")); pg.click('.sm-chat'); pg.wait_for_timeout(100); T(W + 'chat button in the bar', pg.locator('.ai-panel.on').count() == 1); pg.click('.ai-close')
         pg.evaluate("window.__tmHandlers.palette()"); pg.locator('.pal .xbtn').click(); T(W + 'search closes by x', pg.locator('.pal').count() == 0); pg.evaluate("window.__tmHandlers.shortcuts()"); pg.wait_for_timeout(60); pg.locator('.dlg .dlg-x').click(); T(W + 'dialog closes by x', pg.locator('.dlg').count() == 0)
-        t = pg.locator('.main .tm').first; t.scroll_into_view_if_needed(); pg.wait_for_timeout(150); t.click(); pg.wait_for_timeout(60); pg.locator('.tm-pop .tm-x').click(); T(W + 'term closes by x', pg.locator('.tm-pop').count() == 0); pg.locator('.pt-ask .pill').click(); T(W + 'chat from the lesson', pg.locator('.ai-panel.on').count() == 1); pg.click('.ai-close')
+        t = pg.locator('.main .tm').first; t.scroll_into_view_if_needed(); pg.wait_for_timeout(150); t.click(); pg.wait_for_timeout(60); pg.locator('.tm-pop .tm-x').click(); T(W + 'term closes by x', pg.locator('.tm-pop').count() == 0); pg.locator('.side-f button:has-text("AI")' if vw > 900 else '.sm-chat').click(); T(W + 'chat from the lesson', pg.locator('.ai-panel.on').count() == 1); pg.click('.ai-close')
         # AI off: the settings menu can still be closed
         pg.evaluate("localStorage.setItem('tol.ai.enabled','false')"); pg.reload(); pg.wait_for_timeout(200); pg.evaluate("window.__tmHandlers.ai()"); pg.wait_for_timeout(100); T(W + 'settings shown when off', pg.locator('.ai-setw').count() == 1); pg.locator('.ai-setw .xbtn').first.click(); T(W + 'closable when off', pg.locator('.ai-setw').count() == 0)
         T(W + 'requests valid', pg.evaluate("window.__bad") == []); T(W + 'no errors', not pg.er, pg.er); c.close()

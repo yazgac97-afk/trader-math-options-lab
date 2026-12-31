@@ -1,4 +1,5 @@
 # Finished modules and module summaries in both apps: marking, list, undo, own and AI summary, copy, notebook, automatic finish.
+import ui20
 import re,sys,os,json
 from playwright.sync_api import sync_playwright
 R=os.path.abspath(os.path.join(os.path.dirname(__file__),'..')); MOCK=re.search(r'MOCK = r"""(.*?)"""',open(R+'/animus/test/coach.py').read(),re.S).group(1); src=open(R+'/test/lab_clip.py').read(); RD=re.search(r'^RD="(.*)"$',src,re.M).group(1); ok=0; bad=[]; SH='shots' in sys.argv
@@ -20,10 +21,10 @@ with sync_playwright() as p:
         go('#/lab/done'); fit('empty list'); T(tg+'empty said',g.locator('.dn .pc').count()==1)
         pg=[('#/lab/prod/irs','prod:irs'),('#/lab/book/fxd-bas','f:fxd-bas'),('#/lab/s/g-gam','s:g-gam'),('#/lab/c/c1','path:c1'),('#/lab/freq','freq:all'),('#/lab/prod/g/fx','pgrp:fx'),('#/lab/cards/cnt','cards:cnt'),('#/lab/greeks','tool:greeks'),('#/lab/basics','tool:basics'),('#/lab/arith','tool:arith'),('#/lab/memo','tool:memo')] if app=='lab' else [('#/lab/l/b1','l:b1'),('#/lab/r/arms','r:arms'),('#/lab/p/1','p:0')]
         for h,k in pg:
-            go(h); d=g.locator('.mb-d').first if app=='lab' else g.locator('.an-d button').first; T(tg+k+' button',d.count()==1); 
-            if d.count(): d.click(); g.wait_for_timeout(30); T(tg+k+' written',g.evaluate("([p,k])=>!!JSON.parse(localStorage[p+'lab.done']||'{}')[k]",[pre,k]),g.evaluate("p=>localStorage[p+'lab.done']",pre)); fit(k)
+            go(h); d=g.locator('.me-d').first if app=='lab' else g.locator('.an-d button').first; T(tg+k+' button',d.count()==1); 
+            if d.count(): (app=='lab' and g.evaluate("([p,k])=>localStorage.setItem(p+'lab.tr',JSON.stringify({[k]:1}))",[pre,k])); d.click(); g.wait_for_timeout(30); T(tg+k+' written',g.evaluate("([p,k])=>!!JSON.parse(localStorage[p+'lab.done']||'{}')[k]",[pre,k]),g.evaluate("p=>localStorage[p+'lab.done']",pre)); fit(k)
             if h==pg[0][0]: shot('bar')
-        for h,k in ([('#/lab/book/opt','book:opt'),('#/lab/fast/mul','fast:mul')] if app=='lab' else []): go(h); T(tg+k+' one finished button only',g.locator('.mb-d').count()==0 and g.locator('.fm-d button').count()==1 and g.locator('.mb-s').count()==1)
+        for h,k in ([('#/lab/book/opt','book:opt'),('#/lab/fast/mul','fast:mul')] if app=='lab' else []): go(h); T(tg+k+' one finished button only',g.locator('.mb-d').count()==0 and g.locator('.me-d').count()==1 and g.locator('.mb-s').count()==1)
         go('#/lab/done'); T(tg+'all listed',g.locator('.dn-r').count()==len(pg),g.locator('.dn-r').count()); fit('list'); shot('list'); g.locator('.dn .sgm button').nth(1).click(); g.wait_for_timeout(60); fit('open list'); T(tg+'open modules',g.locator('.dn-m').count()>=3); g.locator('.dn .sgm button').nth(0).click(); g.locator('.dn-r a').first.click(); g.wait_for_timeout(200); T(tg+'back to the module','/done' not in g.url); 
         # undo
         go(pg[0][0]); (g.locator('.mb-u') if app=='lab' else g.locator('.an-d button')).first.click(); go('#/lab/done'); T(tg+'undone',g.locator('.dn-r').count()==len(pg)-1)

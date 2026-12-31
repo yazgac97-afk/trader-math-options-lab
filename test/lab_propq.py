@@ -1,4 +1,5 @@
 # runs test/prop_q.js in the browser
+import ui20
 import subprocess,sys,os,json
 from playwright.sync_api import sync_playwright
 R=os.path.abspath(os.path.join(os.path.dirname(__file__),'..')); subprocess.run(['npx','esbuild','test/prop_q.js','--bundle','--format=iife','--outfile=/tmp/prop_q.out.js','--log-level=error'],cwd=R,check=True)

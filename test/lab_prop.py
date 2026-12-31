@@ -1,4 +1,5 @@
 # PROP module and the end of every module, on screen: every format answered right and wrong, sprint, keys, tables, poker game, navigation, both languages, four widths.
+import ui20
 import re,sys,os,json
 from playwright.sync_api import sync_playwright
 R=os.path.abspath(os.path.join(os.path.dirname(__file__),'..')); U='file://'+R+'/dist/index.html'; ok=0; bad=[]
@@ -46,7 +47,7 @@ with sync_playwright() as p:
     g.evaluate("localStorage.setItem('tol.lab.pps',JSON.stringify({'p-mem-sq':{lv:2,fm:['type'],len:5}}))"); go(g,'#/lab/prop/sq'); g.locator('.pp-go').click()
     for _ in range(5):
         k=int(re.search(r'(\d+)\^2',g.locator('.pp-big').first.get_attribute('data-q'))[1]); g.keyboard.type(str(k*k)); g.wait_for_timeout(30); T('square accepted at once',g.locator('.lb-v.good').count()==1,k); g.wait_for_timeout(300); g.keyboard.press('Enter'); g.wait_for_timeout(30)
-    T('memory kept',len(g.evaluate("JSON.parse(localStorage['tol.lab.pp'])"))>=4); T('five of five','5 sorudan 5' in g.locator('.pp-b').inner_text()); T('table shows progress',g.locator('.pp-g .s2,.pp-g .s1,.pp-g .s3').count()>=4); g.locator('.pp-g .pp-c').nth(72).click(); T('way of 73',"5329" in g.locator('.pp-card').inner_text().replace(',',''))
+    T('memory kept',len(g.evaluate("JSON.parse(localStorage['tol.lab.pp'])"))>=4); T('five of five','5 / 5' in g.locator('.pp-b').inner_text()); T('table shows progress',g.locator('.pp-g .s2,.pp-g .s1,.pp-g .s3').count()>=4); g.locator('.pp-g .pp-c').nth(72).click(); T('way of 73',"5329" in g.locator('.pp-card').inner_text().replace(',',''))
     # calculation typed as a number is refused in memory, expressions work elsewhere
     g.locator('.pp-b .pri2').click(); g.wait_for_timeout(80); g.keyboard.type('7*7'); g.keyboard.press('Enter'); T('no calculator in memory','yalnız sonucu' in g.locator('.cg-er').inner_text())
     # sprint
@@ -62,9 +63,9 @@ with sync_playwright() as p:
     # simulator
     go(g,'#/lab/prop/sim'); g.wait_for_timeout(700); T('A K offsuit about 65',re.search(r'%6[45]',g.locator('.cg-big').inner_text()),g.locator('.cg-big').inner_text()); g.locator('.pp-sl').nth(2).click(); [g.locator('.pp-pick button:not([disabled])').nth(i*7).click() for i in range(3)]; g.wait_for_timeout(900); T('flop taken',g.locator('.pp-bars').count()==1); T('ctx',not g.er,g.er[:3])
     # the end of every module: summary, questions, next, skip
-    mods=g.evaluate("[]"); go(g,'#/lab/prop/sq'); g.evaluate("localStorage.removeItem('tol.lab.done')"); go(g,'#/lab'); go(g,'#/lab/prop/sq'); g.locator('.me-d').click(); g.wait_for_timeout(300); T('goes straight on',g.url.endswith('/prop/rt'),g.url); s=g.locator('.mnew').inner_text(); T('says what was passed','Bitti' in s and 'kareler' in s and '2 / 9' in s,s); g.locator('.me-k').click(); g.wait_for_timeout(300); T('skip goes on',g.url.endswith('/prop/r2') and 'Atlandı' in g.locator('.mnew').inner_text()); T('skipped is not finished',list(g.evaluate("JSON.parse(localStorage['tol.lab.done'])"))==['prop:sq']); g.locator('.mb-d').click(); g.wait_for_timeout(300); T('top button too',g.url.endswith('/prop/fr')); go(g,'#/lab/done'); g.locator('.dn .sgm button').nth(1).click(); T('skipped is marked',g.locator('.skp').count()==1)
-    go(g,'#/lab/book/opt'); g.locator('.fm-d button').click(); g.wait_for_timeout(300); T('book chapter goes on','/book/opt' not in g.url,g.url); T('no errors nav',not g.er,g.er[:3]); g.er.clear()
-    ms=['#/lab/c/c1','#/lab/c/c9','#/lab/prod/g/fx','#/lab/prod/irs','#/lab/prod/dcd','#/lab/prod/ccs','#/lab/book/opt','#/lab/book/fxd','#/lab/book/prb','#/lab/fast/mul','#/lab/fast/div','#/lab/fast/rain','#/lab/fast/est','#/lab/fast/chain','#/lab/cards/ev','#/lab/cards/cnt','#/lab/cards/odds','#/lab/cards/add','#/lab/freq','#/lab/greeks','#/lab/be','#/lab/strat/bull-call','#/lab/basics','#/lab/arith','#/lab/memo','#/lab/nums','#/lab/fxd','#/lab/s/g-gam','#/lab/s/c-sum','#/lab/book/fxd-bas','#/lab/prop/play','#/lab/prop/sim']+['#/lab/strat/'+x for x in ['straddle','iron-condor','covered-call']]
+    mods=g.evaluate("[]"); go(g,'#/lab/prop/sq'); g.evaluate("localStorage.removeItem('tol.lab.done')"); go(g,'#/lab'); go(g,'#/lab/prop/sq'); g.locator('.me-d').click(); g.wait_for_timeout(300); T('goes straight on',g.url.endswith('/prop/rt'),g.url); s=g.locator('.mnew').inner_text(); T('says what was passed','Bitti' in s and 'kareler' in s and '2 / 9' in s,s); g.locator('.me-k').click(); g.wait_for_timeout(300); T('skip goes on',g.url.endswith('/prop/r2') and 'Atlandı' in g.locator('.mnew').inner_text()); T('skipped is not finished',list(g.evaluate("JSON.parse(localStorage['tol.lab.done'])"))==['prop:sq']); g.evaluate("localStorage.setItem('tol.lab.tr',JSON.stringify({'prop:r2':1}))"); g.locator('.me-d').click(); g.wait_for_timeout(300); T('next once more',g.url.endswith('/prop/fr')); go(g,'#/lab/done'); g.locator('.dn .sgm button').nth(1).click(); T('skipped is marked',g.locator('.skp').count()==1)
+    go(g,'#/lab/book/opt'); g.locator('.me-d').click(); g.wait_for_timeout(300); T('book chapter goes on','/book/opt' not in g.url,g.url); T('no errors nav',not g.er,g.er[:3]); g.er.clear()
+    ms=['#/lab/c/c1','#/lab/c/c9','#/lab/prod/g/fx','#/lab/prod/irs','#/lab/prod/dcd','#/lab/prod/ccs','#/lab/book/opt','#/lab/book/fxd','#/lab/book/prb','#/lab/fast/mul','#/lab/fast/div','#/lab/fast/rain','#/lab/fast/est','#/lab/fast/chain','#/lab/cards/ev','#/lab/cards/cnt','#/lab/cards/odds','#/lab/cards/add','#/lab/freq','#/lab/greeks','#/lab/be','#/lab/strat/bull-call','#/lab/basics','#/lab/arith','#/lab/memo','#/lab/nums','#/lab/fxd','#/lab/s/g-gam?step=4','#/lab/s/c-sum?step=4','#/lab/book/fxd-bas','#/lab/prop/play','#/lab/prop/sim']+['#/lab/strat/'+x for x in ['straddle','iron-condor','covered-call']]
     for l in ('tr','en'):
         g.evaluate("l=>{localStorage.setItem('tol.lang',l)}",l); g.reload()
         for h in ms:
@@ -76,7 +77,7 @@ with sync_playwright() as p:
             if go2.count():
                 g.evaluate("localStorage.setItem('tol.lab.pps',JSON.stringify({'p-mod':{lv:2,len:0}}))"); go2.click()
                 for _ in range(4):
-                    g.wait_for_timeout(30); z=g.locator('.mend .pp-b'); s=z.inner_text(); T(h+' question '+l,len(s)>12 and not re.search(r'undefined|NaN|\[object|\[\[',s),s[:250]); g.locator('.mend .lb-help button').click(); g.wait_for_timeout(20); s=z.inner_text(); T(h+' solution '+l,not re.search(r'undefined|NaN|\[object|\[\[',s) and z.locator('.katex-error').count()==0,s[:300]); g.locator('.mend .pp-n').click()
+                    g.wait_for_timeout(30); z=g.locator('.mend .pp-b'); s=z.inner_text(); T(h+' question '+l,len(s)>12 and not re.search(r'undefined|NaN|\[object|\[\[',s),s[:250]); g.locator('.mend .lb-help .q-s').click(); g.wait_for_timeout(20); s=z.inner_text(); T(h+' solution '+l,not re.search(r'undefined|NaN|\[object|\[\[',s) and z.locator('.katex-error').count()==0,s[:300]); g.locator('.mend .pp-n').click()
             else: T(h+' questions '+l,False)
             T(h+' no error '+l,not g.er,g.er[:2]); g.er.clear()
     b.close()

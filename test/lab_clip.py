@@ -1,4 +1,5 @@
 # Copy for OneNote (read back from the real clipboard) and "S, choose an area, ask": both apps, phone and desktop, both languages.
+import ui20
 import re,sys,os,json
 from playwright.sync_api import sync_playwright
 R=os.path.abspath(os.path.join(os.path.dirname(__file__),'..')); MOCK=re.search(r'MOCK = r"""(.*?)"""',open(R+'/animus/test/coach.py').read(),re.S).group(1); ok=0; bad=[]; SH='shots' in sys.argv
@@ -23,7 +24,7 @@ with sync_playwright() as p:
         for h,m,im,tb in pages:
             go(h)
             if g.locator('.pg-o').count()==0: T(tg+h+' has the button',False); continue
-            bx=g.locator('.pgb').evaluate("e=>[...e.querySelectorAll('button')].map(x=>{const r=x.getBoundingClientRect();return [r.left,r.right,r.top]})"); T(tg+h+' bar fits',all(x[0]>=0 and x[1]<=W for x in bx) and len({round(x[2]) for x in bx})==1 and all(bx[i][1]<=bx[i+1][0] for i in range(len(bx)-1)),bx); T(tg+h+' page fits',g.evaluate("document.documentElement.scrollWidth<=innerWidth+1"))
+            bx=g.locator('.pgb').evaluate("e=>[...e.querySelectorAll(':scope>button,.pg-m')].map(x=>{const r=x.getBoundingClientRect();return [r.left,r.right,r.top]})"); T(tg+h+' bar fits',all(x[0]>=0 and x[1]<=W for x in bx) and len({round(x[2]) for x in bx})==1 and all(bx[i][1]<=bx[i+1][0] for i in range(len(bx)-1)),bx); T(tg+h+' page fits',g.evaluate("document.documentElement.scrollWidth<=innerWidth+1"))
             g.locator('.pg-o').click(); g.wait_for_timeout(350); T(tg+h+' says so',tx('Copied','Kopyalandı') in g.inner_text('body')); o=paste(g); tight(tg+h,o); T(tg+h+' equations and pictures',o['h'].count('<math')>=m and o['h'].count('<img')>=im and o['h'].count('<table')>=tb and o['h'].count('$')<=2,(o['h'].count('<math'),o['h'].count('<img'),o['h'].count('<table'),o['h'].count('$')))
         # S: the card at the area; without the AI the copy still works
         go('#/lab/prod/irs' if app=='lab' else '#/lab/tricks'); shot('bar')

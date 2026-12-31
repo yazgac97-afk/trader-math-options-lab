@@ -1,4 +1,5 @@
 # Product lab, frequent numbers, notebook, back button: every page in both languages on phone, fold and desktop.
+import ui20
 import sys,os,re
 from playwright.sync_api import sync_playwright
 U='file:///home/claude/trader-math-options-lab/dist/index.html'; ok=0; bad=[]; shots='shots' in sys.argv

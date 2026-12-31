@@ -1,4 +1,5 @@
 """Path flow: every lesson in every step, chapter pages, practice → next topic, chapter test, glossary, solution layers."""
+import ui20
 import re, json, sys
 from playwright.sync_api import sync_playwright as P
 U='file:///home/claude/trader-math-options-lab/dist/index.html'; ok=0; bad=0
@@ -28,8 +29,8 @@ with P() as p:
             g.goto(U+'#/lab'+path); g.wait_for_timeout(80); x=g.inner_text('.main'); T(path+' text',not BAD.search(x),x[:200]); T(path+' width',g.evaluate("document.documentElement.scrollWidth-innerWidth")<=1)
         T('no errors '+lang,not g.er,g.er[:3])
     # the flow with a perfect learner: answers are read from the solution shown afterwards on the same seed
-    g=page(1280,900,'tr'); T('menu has nineteen entries',g.locator('.side-b a.si').count()==19)
-    g.click('#lab-start'); g.wait_for_timeout(100); T('first lesson opens','m-add' in g.evaluate('location.hash')); g.click('text=Örneği gör'); g.click('text=Tümünü göster'); g.click('text=Sen dene'); g.click('text=Alıştırmaya başla'); g.wait_for_selector('.lb-q')
+    g=page(1280,900,'tr'); T('menu has eight entries',g.locator('.side-b a.si').count()==8)
+    g.goto(U+'#/lab/learn'); g.wait_for_timeout(100); g.click('#lab-start'); g.wait_for_timeout(100); T('first lesson opens','m-add' in g.evaluate('location.hash')); g.click('text=Örneği gör'); g.click('text=Tümünü göster'); g.click('text=Sen dene'); g.click('text=Alıştırmaya başla'); g.wait_for_selector('.lb-q')
     T('first question is guided',g.locator('.lb-gs').count()==1)
     def solve(wrong=False):
         if g.locator('.lb-gs').count():
@@ -56,7 +57,7 @@ with P() as p:
         else: g.keyboard.type('1'); g.keyboard.press('Enter')
         g.wait_for_timeout(290)
     T('test report','/12' in g.inner_text('.rs-c')); e=g.evaluate("JSON.parse(localStorage.getItem('tol.lab.path'))"); T('test stored',e and 'c1' in e['ex'],e)
-    g.evaluate("localStorage.setItem('tol.lab.path',JSON.stringify({ex:{c1:{best:.8,last:.8,t:1}}}))"); g.goto(U+'#/lab'); g.reload(); g.wait_for_timeout(100); T('passing skips the chapter','Bölüm 2' in g.inner_text('.pt-now'),g.inner_text('.pt-now')); T('review offered',g.locator('.pt-rv').count()==1); g.click('.pt-rv .pbtn'); g.wait_for_selector('.lb-q'); T('review runs',True)
+    g.evaluate("localStorage.setItem('tol.lab.path',JSON.stringify({ex:{c1:{best:.8,last:.8,t:1}}}))"); g.goto(U+'#/lab/learn'); g.reload(); g.wait_for_timeout(100); T('passing skips the chapter','Bölüm 2' in g.inner_text('.pt-now'),g.inner_text('.pt-now')); T('review offered',g.locator('.pt-rv').count()==1); g.click('.pt-rv .pbtn'); g.wait_for_selector('.lb-q'); T('review runs',True)
     # glossary
     g.goto(U+'#/lab/s/s-04'); g.wait_for_timeout(100); g.locator('.tm').first.click(); T('term opens',g.locator('.tm-pop').count()==1 and len(g.inner_text('.tm-pop'))>20); g.keyboard.press('Escape'); T('term closes',g.locator('.tm-pop').count()==0)
     # an old backup with groups keeps the choice

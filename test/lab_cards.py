@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Card room in a real browser: answers come only from the cards drawn on the screen."""
+import ui20
 import json, re, sys
 from playwright.sync_api import sync_playwright
 U = 'file:///home/claude/trader-math-options-lab/dist/index.html'; ok = 0; bad = []; OUT = sys.argv[1] if len(sys.argv) > 1 else None
@@ -17,7 +18,7 @@ with sync_playwright() as p:
     go = lambda pg, h: (pg.goto(U + '#/lab/terms'), pg.goto(U + h), pg.wait_for_timeout(100)); ls = lambda pg, k: pg.evaluate(f"JSON.parse(localStorage.getItem('tol.{k}')||'null')")
     seen = lambda pg: pg.evaluate("[...document.querySelectorAll('.cr-felt .pk[data-c]')].map(e=>e.dataset.c)"); shot = lambda pg, n, **k: OUT and pg.screenshot(path=f'{OUT}/{n}.png', **k)
     wide = lambda pg: pg.evaluate("document.documentElement.scrollWidth-innerWidth")
-    pg = page(); go(pg, '#/lab/cards'); T('four modules', pg.locator('.cr-mod').count() == 4); T('menu entry is active', 'Kart odası' in pg.inner_text('.side a.on')); shot(pg, 'cr-hub'); T('no overflow', wide(pg) <= 0)
+    pg = page(); go(pg, '#/lab/cards'); T('four modules', pg.locator('.cr-mod').count() == 4); T('menu entry is active', 'Oyun' in pg.inner_text('.side a.on') and 'Kart odası' in pg.inner_text('.ssb a.on')); shot(pg, 'cr-hub'); T('no overflow', wide(pg) <= 0)
     # expected value: full working, decision, reveal
     pg.evaluate("localStorage.setItem('tol.lab.crs', JSON.stringify({kind:{ev:'tot',odds:''},lv:{ev:2}}))"); go(pg, '#/lab/cards/ev'); c = seen(pg); T('three open, two hidden', len(c) == 3 and pg.locator('.cr-felt .pk.bk').count() == 2, c)
     s = sum(map(V, c)); a = s + 2 * (364 - s) / 49; T('input focused', pg.evaluate("document.activeElement.classList.contains('lb-in')")); pg.keyboard.type(f'{s} + 2*(364-{s})/49'); T('live value', '= ' in pg.inner_text('.cr-live')); shot(pg, 'cr-ev-ask'); pg.keyboard.press('Enter')
@@ -27,7 +28,7 @@ with sync_playwright() as p:
     # wrong denominator
     c = seen(pg); s = sum(map(V, c)); pg.keyboard.type(f'{s}+2*(364-{s})/40'); pg.keyboard.press('Enter'); pg.keyboard.press('3'); t = pg.inner_text('.lb-fb'); T('wrong step named', '40' in t and '49' in t and pg.locator('.cr-chk .no').count() >= 2, t); shot(pg, 'cr-ev-wrong', full_page=True); T('mistake kept with its cards', ls(pg, 'lab.mis')[-1]['q']['viz']['t'] == 'cards')
     asked = pg.evaluate("location.hash"); go(pg, '#/lab/mistakes'); pg.click('button:has-text("çöz"), .pbtn.pri2'); pg.wait_for_selector('.lb-q'); T('mistake comes back with cards', pg.locator('.lb-cards .pk').count() == 5); go(pg, asked)
-    pg.keyboard.type('abc'); pg.keyboard.press('Enter'); T('unreadable input is not graded', 'okuyamadım' in pg.inner_text('.lb-err') and pg.locator('.lb-fb').count() == 0); pg.click('text=İpucu'); T('hint', pg.locator('.lb-hints p').count() == 1); pg.click('text=Çözümü göster'); T('solution', pg.locator('.lb-st .sr').count() == 5 and pg.locator('.cr-felt .pk.bk').count() == 0)
+    pg.keyboard.type('abc'); pg.keyboard.press('Enter'); T('unreadable input is not graded', 'okuyamadım' in pg.inner_text('.lb-err') and pg.locator('.lb-fb').count() == 0); pg.click('text=İpucu'); T('hint', pg.locator('.lb-hints p').count() == 1); pg.click('text=Yolu göster'); T('solution', pg.locator('.lb-st .sr').count() == 5 and pg.locator('.cr-felt .pk.bk').count() == 0)
     # every kind draws and explains, in both languages
     for lang in ('tr', 'en'):
         g = page(lang=lang)
@@ -65,10 +66,10 @@ with sync_playwright() as p:
     for _ in range(30):
         if pg.locator('.cr-row.big').count() == 0: break
         al += seen(pg); pg.keyboard.press('Space')
-    r = sum(14 if V(x) == 1 else V(x) for x in al); pg.keyboard.type(str(r)); pg.keyboard.press('Enter'); T('values with ace 14', pg.locator('.lb-v.good').count() == 1, (al, r, pg.inner_text('.lb-fb')[:200])); T('fits', wide(pg) <= 0); shot(pg, 'cr-way14-done', full_page=True); pg.locator('.cr-way button').nth(0).click(); T('own blackjack count comes back', ls(pg, 'lab.crs')['sys'] == 'ko')
+    r = sum(14 if V(x) == 1 else V(x) for x in al); pg.keyboard.type(str(r)); pg.keyboard.press('Enter'); T('values with ace 14', pg.locator('.lb-v.good').count() == 1, (al, r, pg.inner_text('.lb-fb')[:200])); T('fits', wide(pg) <= 0); shot(pg, 'cr-way14-done', full_page=True); (pg.click('.q-x'), pg.wait_for_timeout(150)); pg.locator('.cr-way button').nth(0).click(); T('own blackjack count comes back', ls(pg, 'lab.crs')['sys'] == 'ko')
     # timed flow runs, pauses, ends
     pg.evaluate("localStorage.setItem('tol.lab.crs', JSON.stringify({sys:'hilo',sp:0.6,lv:{cnt:1}}))"); go(pg, '#/lab/cards/cnt'); pg.keyboard.press('Enter'); pg.wait_for_timeout(1000); pg.keyboard.press('Space'); x = seen(pg); pg.wait_for_timeout(1200); T('pause holds the card', seen(pg) == x); pg.keyboard.press('Space'); pg.wait_for_selector('.lb-in', timeout=15000); T('stream ends in the question', True)
-    pg.click('.cr-top button:has-text("Ayarlar")'); pg.click('.hchip:has-text("KO")'); T('settings stay open and apply', 'KO' in pg.inner_text('.lb-q') and pg.locator('.cr-set').count() == 1); pg.click('.cr-x'); T('✕ closes the settings', pg.locator('.cr-set').count() == 0)
+    pg.click('.q-x'); pg.wait_for_timeout(100); pg.click('.cr-top button:has-text("Ayarlar")'); pg.click('.hchip:has-text("KO")'); T('settings stay open and apply', 'KO' in pg.inner_text('.lb-q') and pg.locator('.cr-set').count() == 1); pg.click('.cr-x'); T('✕ closes the settings', pg.locator('.cr-set').count() == 0)
     # what the coach sees
     pg.evaluate("localStorage.setItem('tol.lab.crs', JSON.stringify({kind:{ev:'tot'},lv:{ev:2}}))"); go(pg, '#/lab/cards/ev')
     # older topics now draw the cards they name

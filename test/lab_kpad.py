@@ -1,4 +1,5 @@
 # Number keyboard (phone, foldable), written questions and pictures in the calculator.
+import ui20
 import re,sys,os,json,base64
 from playwright.sync_api import sync_playwright
 R=os.path.abspath(os.path.join(os.path.dirname(__file__),'..')); U='file://'+R+'/dist/index.html'; ok=0; bad=[]; SH='/tmp/s19'; os.makedirs(SH,exist_ok=True)

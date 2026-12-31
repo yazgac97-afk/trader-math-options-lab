@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Memorise: learn, repeat on the right day, test. Answers come from Python's own fractions, not from the app."""
+import ui20
 import re, sys, json
 from fractions import Fraction as Fr
 from playwright.sync_api import sync_playwright
@@ -25,7 +26,7 @@ with sync_playwright() as p:
         if k == 'R': return t, str(round(int(v) ** .5))
         c = min((x for x in ALL), key=lambda x: (abs(float(x) - float(v)) > 6e-5, x.denominator)); return t, f'{c.numerator}/{c.denominator}'
     def ans(pg, s): pg.locator('.lb-in').fill(s); pg.keyboard.press('Enter')
-    pg = page(); go(pg, '#/lab'); T('Ezber is in the menu', 'Ezber' in pg.inner_text('.side-b')); pg.click('.side a:has-text("Ezber")'); pg.wait_for_selector('.mm'); T('starts with new facts', '5 yeni bilgi' in pg.inner_text('.pt-now')); shot(pg, 'mm-home', full_page=True)
+    pg = page(); go(pg, '#/lab'); pg.click('.side a:has-text("Hesap")'); T('Ezber is in the group', 'Ezber' in pg.inner_text('.ssb')); pg.click('.ssb a:has-text("Ezber")'); pg.wait_for_selector('.mm'); T('starts with new facts', '5 yeni bilgi' in pg.inner_text('.pt-now')); shot(pg, 'mm-home', full_page=True)
     pg.click('a:has-text("Yeni öğren")'); pg.wait_for_selector('.mm-t'); T('teaches first', '0.5' in pg.inner_text('.mm-f').replace('\n', '')); [pg.keyboard.press('Enter') for _ in range(4)]; shot(pg, 'mm-teach'); T('five shown', '5 / 5' in pg.inner_text('.lb-top')); pg.keyboard.press('Enter'); pg.wait_for_selector('.mm-q')
     ask = []; missed = None
     for i in range(40):
@@ -33,13 +34,13 @@ with sync_playwright() as p:
         t, a = q(pg); ask.append(t)
         if i == 2: missed = t; ans(pg, '1/9' if '/' in a else '0.99'); T('a miss teaches at once', pg.locator('.lb-v.bad').count() == 1 and pg.locator('.mm-f').count() == 1 and pg.locator('.mm-h').count() == 1); shot(pg, 'mm-miss'); ans(pg, '5'); T('has to be typed', 'yaz' in pg.inner_text('.lb-err')); ans(pg, a); continue
         i == 0 and shot(pg, 'mm-ask'); ans(pg, a); T('accepted ' + t, pg.locator('.mm-ok').count() == 1, (t, a, pg.inner_text('.lb-q'))); pg.wait_for_timeout(720)
-    T('both directions, missed one comes back twice', len(ask) == 12 and ask.count(missed) == 3, ask); T('summary', '10 sorunun 9' in pg.inner_text('.mm')); m = mem(pg); T('plan stored: tomorrow', len(m) == 10 and all(x['b'] == 1 for x in m.values())); shot(pg, 'mm-end')
+    T('both directions, missed one comes back twice', len(ask) == 12 and ask.count(missed) == 3, ask); T('summary', '9 / 10' in pg.inner_text('.qe')); m = mem(pg); T('plan stored: tomorrow', len(m) == 10 and all(x['b'] == 1 for x in m.values())); shot(pg, 'mm-end')
     go(pg, '#/lab/memo'); T('nothing due the same day, rest of the set next', '4 yeni bilgi' in pg.inner_text('.pt-now')); D = 86400000
     pg.context.close(); pg = page(); keep = json.dumps(m); pg.evaluate("([m,d])=>{for(const k in m) m[k].due-=d; localStorage.setItem('tol.lab.mem',JSON.stringify(m))}", [m, 2 * D]); go(pg, '#/lab/memo'); T('due the next day', 'Bugün 10 tekrar' in pg.inner_text('.pt-now'), pg.inner_text('.pt-now')); pg.click('a:has-text("Tekrar et")'); pg.wait_for_selector('.mm-q')
     for i in range(10): ans(pg, q(pg)[1]); pg.wait_for_timeout(700)
-    T('review moves them on three days', all(x['b'] == 2 for x in mem(pg).values()) and 'Tamam' in pg.inner_text('.mm'), mem(pg)); go(pg, '#/lab/memo'); T('nothing left today', 'tekrar var' not in pg.inner_text('.pt-now'))
+    T('review moves them on three days', all(x['b'] == 2 for x in mem(pg).values()) and 'Hatasız' in pg.inner_text('.mm'), mem(pg)); go(pg, '#/lab/memo'); T('nothing left today', 'tekrar var' not in pg.inner_text('.pt-now'))
     # rounding, refusal of the question itself, not knowing
-    pg.evaluate("localStorage.setItem('tol.lab.memo',JSON.stringify({dir:'>'}))"); go(pg, '#/lab/memo/learn?s=f3'); pg.click('text=Bunları biliyorum'); pg.wait_for_selector('.mm-q'); t, a = q(pg); ans(pg, t[1:]); T('the fraction itself is no answer', 'Kesir olarak değil' in pg.inner_text('.lb-err')); ans(pg, str(int(float(a) * 100))); T('too rough: one more digit', 'basamak daha' in pg.inner_text('.lb-err') and pg.locator('.mm-ok').count() == 0); ans(pg, f'%{float(a) * 100:.1f}'.replace('.', ',')); T('%14,3 is fine', pg.locator('.mm-ok').count() == 1); pg.wait_for_timeout(700); pg.click('text=İpucu'); T('hint does not give the result', q(pg)[1][:4] not in pg.inner_text('.lb-help'), (q(pg), pg.inner_text('.lb-help'))); pg.click('text=Bilmiyorum'); T('not knowing teaches', pg.locator('.mm-f').count() == 1)
+    pg.evaluate("localStorage.setItem('tol.lab.memo',JSON.stringify({dir:'>'}))"); go(pg, '#/lab/memo/learn?s=f3'); pg.click('text=Bunları biliyorum'); pg.wait_for_selector('.mm-q'); t, a = q(pg); ans(pg, t[1:]); T('the fraction itself is no answer', 'Kesir olarak değil' in pg.inner_text('.lb-err')); ans(pg, str(int(float(a) * 100))); T('too rough: one more digit', 'basamak daha' in pg.inner_text('.lb-err') and pg.locator('.mm-ok').count() == 0); ans(pg, f'%{float(a) * 100:.1f}'.replace('.', ',')); T('%14,3 is fine', pg.locator('.mm-ok').count() == 1); pg.wait_for_timeout(700); pg.click('text=İpucu'); T('hint does not give the result', q(pg)[1][:4] not in pg.inner_text('.lb-help'), (q(pg), pg.inner_text('.lb-help'))); pg.click('text=Yolu göster'); T('not knowing teaches', pg.locator('.mm-f').count() == 1)
     # the test
     pg.evaluate("localStorage.setItem('tol.lab.memo',JSON.stringify({sets:['f2','s2'],n:10}))"); go(pg, '#/lab/memo/exam'); shot(pg, 'mm-exam0', full_page=True); pg.click('text=Sınavı başlat'); wrong = []; right = {}
     for i in range(10):

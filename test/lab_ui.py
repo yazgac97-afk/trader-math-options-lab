@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """End-to-end checks of the lab in a real browser."""
+import ui20
 import json, re, sys
 from playwright.sync_api import sync_playwright
 U = 'file:///home/claude/trader-math-options-lab/dist/index.html'; ok = 0; bad = []
@@ -59,7 +60,7 @@ with sync_playwright() as p:
         if pg.locator('.rs-t').count(): break
     # plans, tools
     pg.evaluate("localStorage.setItem('tol.lab.set','{}')")
-    for mn in (5, 60): go(pg, '#/lab/work'); pg.click(f'.pt-now .st-lv:text-is("{mn} dk")'); pg.click('#plan-start'); pg.wait_for_selector('.lb-q'); T(f'plan {mn}', re.search(r'1 / (\d+)', pg.inner_text('.lb-top')) and int(re.search(r'1 / (\d+)', pg.inner_text('.lb-top')).group(1)) > mn)
+    for mn in (5, 60): go(pg, '#/lab'); mn = min(mn, 45); pg.click(f'.pt-now .st-lv:text-is("{mn} dk")'); pg.click('#day-start'); pg.wait_for_selector('.lb-q'); T(f'plan {mn}', re.search(r'1 / (\d+)', pg.inner_text('.lb-top')) and int(re.search(r'1 / (\d+)', pg.inner_text('.lb-top')).group(1)) > mn)
     go(pg, '#/lab/calc'); T('calculator price', '3.9823' in pg.inner_text('.lb-big')); pg.fill('[data-k=px]', '5'); pg.click('text=IV bul'); pg.wait_for_timeout(100); T('IV solved', abs(float(pg.input_value('[data-k=v]')) - 25.114) < 0.05 and '5' == pg.inner_text('.lb-big b >> nth=0'), pg.input_value('[data-k=v]')); pg.fill('[data-k=px]', '500'); pg.click('text=IV bul'); T('impossible premium refused', pg.locator('.toast').count() >= 1)
     for md in ('b76', 'gk', 'bac', 'am', 'bsm'): pg.select_option('.lb-form select', md); pg.wait_for_timeout(120); T('model ' + md, 'NaN' not in pg.inner_text('.two') and '∞' not in pg.inner_text('.two'), pg.inner_text('.lb-big'))
     go(pg, '#/lab/position'); opts = pg.evaluate("[...document.querySelector('.two select').options].map(o=>o.value).filter(Boolean)"); T('31 strategies', len(opts) == 31, len(opts))
@@ -76,7 +77,7 @@ with sync_playwright() as p:
     T('interview report', '/16' in pg.inner_text('.rs-c'), pg.inner_text('.lb-run')[:120])
     go(pg, '#/lab/ref'); pg.click('.osb >> nth=0'); pg.wait_for_selector('.lb-q'); n0 = json.dumps(st(pg, 'st')); pg.keyboard.type('8'); pg.keyboard.press('Enter'); T('reference K01', pg.locator('.lb-v.good').count() == 1); T('reference does not touch skills', json.dumps(st(pg, 'st')) == n0)
     go(pg, '#/lab/mistakes'); T('mistakes listed', pg.locator('.lb-rq.pc').count() > 3); pg.locator('.lb-rq.pc summary').first.click(); pg.locator('.lb-rq.pc[open] .pill').first.click(); pg.wait_for_selector('.lb-q'); go(pg, '#/lab/progress'); T('progress table', pg.locator('.tbl tbody tr').count() >= 5)
-    go(pg, '#/lab/library'); pg.click('text=Formül kartları'); pg.wait_for_timeout(80); pg.keyboard.press(' '); pg.keyboard.press('3'); T('flashcard rated', len([k for k in st(pg, 'fc') if not k.startswith('r:')]) == 1)
+    go(pg, '#/lab/library'); pg.click('button:has-text("Formül kartları")'); pg.wait_for_timeout(80); pg.keyboard.press(' '); pg.keyboard.press('3'); T('flashcard rated', len([k for k in st(pg, 'fc') if not k.startswith('r:')]) == 1)
     # backup merge keeps both sides
     r = pg.evaluate("""()=>{const a=JSON.parse(localStorage.getItem('tol.lab.st'));return a['c-sum'].n}"""); T('has data', r >= 11)
     # AI: off by default, no network; coach text has no answer before answering
@@ -88,7 +89,7 @@ with sync_playwright() as p:
     pg.click('.side .lgp button:text-is("EN")'); pg.wait_for_timeout(150); T('app switches to English', 'Practise' in pg.inner_text('.main') or 'Submit' in pg.inner_text('.main'), pg.inner_text('.main')[:100]); T('choice of coach language kept', pg.evaluate("localStorage.getItem('tol.ai.lang')") == '"both"')
     # backup round trip and import from Trader Math Games 3.0.0
     go(pg, '#/lab/settings'); T('settings highlighted in the menu', pg.get_attribute('.side a.si.on', 'href') == '#/lab/settings'); T('settings page', pg.locator('.ai-lang, .lgp').count() >= 1 and 'null' not in pg.inner_text('.main')); snap = pg.evaluate("(()=>{const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('tol.lab.'))d[k.replace('tol.','tdk.')]=localStorage.getItem(k)}d['tdk.hist.x']='[]';d['tdk.ai.key']='\"leak\"';return JSON.stringify({app:'spread-desk',data:d})})()"); n1 = st(pg, 'st')['c-sum']['n']; pg.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('tol.lab.')).forEach(k=>localStorage.removeItem(k))"); open('/tmp/b.json', 'w').write(snap); pg.set_input_files('input[type=file]', '/tmp/b.json'); pg.wait_for_timeout(300); T('old lab backup imported', (st(pg, 'st') or {}).get('c-sum', {}).get('n') == n1); T('nothing else imported', pg.evaluate("localStorage.getItem('tol.hist.x')") is None and pg.evaluate("localStorage.getItem('tol.ai.key')") == '"x"')
-    fr = b.new_context(viewport={'width': 412, 'height': 900}).new_page(); fr.goto(U); T('first start asks the language', fr.locator('.wel').count() == 1); fr.click('.wel button:text-is("English")'); fr.wait_for_timeout(200); T('English chosen', 'Start here' in fr.inner_text('.main')); fr.reload(); T('asked only once', fr.locator('.wel').count() == 0)
+    fr = b.new_context(viewport={'width': 412, 'height': 900}).new_page(); fr.goto(U); T('first start asks the language', fr.locator('.wel').count() == 1); fr.click('.wel button:text-is("English")'); fr.wait_for_timeout(200); T('English chosen', 'Today' in fr.inner_text('.main')); fr.reload(); T('asked only once', fr.locator('.wel').count() == 0)
     T('no page errors desktop', not pg.er, pg.er[:3])
     # all lessons render in both languages, all sizes without sideways scroll
     ids = pg.evaluate("1") and json.loads(open('/tmp/lab-ids.json').read())

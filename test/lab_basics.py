@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Dice and cards: every set shows its pictures, teaches, asks, tests; answers are worked out here from the wording."""
+import ui20
 import re, sys, json
 from fractions import Fraction as Fr
 from itertools import product
@@ -24,7 +25,7 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: pg.er.append(str(e))); pg.on('console', lambda m: pg.er.append(m.text) if m.type == 'error' else None)
         pg.goto(U); pg.evaluate(f"localStorage.setItem('tol.lang','{lang}');localStorage.setItem('tol.welcomed','true');localStorage.setItem('tol.opt',JSON.stringify({{'q.num':0}}))"); pg.reload(); return pg
     go = lambda pg, h: (pg.goto(U + '#/lab/terms'), pg.goto(U + h), pg.wait_for_timeout(80)); shot = lambda pg, n, **k: OUT and pg.screenshot(path=f'{OUT}/{n}.png', **k); wide = lambda pg: pg.evaluate("document.documentElement.scrollWidth-innerWidth"); mem = lambda pg: pg.evaluate("JSON.parse(localStorage.getItem('tol.lab.mem')||'{}')")
-    pg = page(); pg.click('.side a:has-text("Zar ve kart")'); pg.wait_for_selector('.mm'); T('all sets', pg.locator('.mm .osb').count() == 19, pg.locator('.mm .osb').count()); T('dice first', 'Tek zar' in pg.inner_text('.pt-now')); shot(pg, 'bs-home', full_page=True)
+    pg = page(); pg.click('.side a:has-text("Oyun")'); pg.click('.ssb a:has-text("Zar ve kart")'); pg.wait_for_selector('.mm'); T('all sets', pg.locator('.mm .osb').count() == 19, pg.locator('.mm .osb').count()); T('dice first', 'Tek zar' in pg.inner_text('.pt-now')); shot(pg, 'bs-home', full_page=True)
     for lang in ('tr', 'en'):
         g = page(lang=lang)
         for s in ['d1', 'd2', 'd3', 'd4', 'c1', 'c2', 'c3', 'c4', 'd5', 'd6', 'c5', 'c6', 'c7', 'y1', 'y2', 'o1', 'o2', 'o3', 'o4']:
@@ -40,7 +41,7 @@ with sync_playwright() as p:
         q = pg.inner_text('.mm-n.ask'); a = ans(q); c += 1; T('no picture in the question', pg.locator('.lb-mx').count() == 0)
         if c == 2: pg.locator('.lb-in').fill('1/7'); pg.keyboard.press('Enter'); T('a miss explains with the picture', pg.locator('.lb-v.bad').count() == 1 and pg.locator('.mm-h').count() == 1 and pg.locator('.lb-mx').count() == 1); shot(pg, 'bs-miss'); pg.locator('.lb-in').fill(a); pg.keyboard.press('Enter'); continue
         c == 1 and shot(pg, 'bs-ask'); pg.locator('.lb-in').fill(a); pg.keyboard.press('Enter'); T('accepted: ' + q, pg.locator('.mm-ok').count() == 1, (a, pg.inner_text('.lb-q'))); pg.wait_for_timeout(720)
-    T('five facts, right twice each', len(mem(pg)) == 5 and c == 11, (c, mem(pg))); T('done', 'Tamam' in pg.inner_text('.mm'))
+    T('five facts, right twice each', len(mem(pg)) == 5 and c == 11, (c, mem(pg))); T('done', pg.locator('.qe').count() == 1)
     go(pg, '#/lab/memo'); T('fractions page is separate', '0 tanesi öğrenildi' in pg.inner_text('.pt-now') and '113' in pg.inner_text('.pt-now'), pg.inner_text('.pt-now')); pg.evaluate("()=>{const m=JSON.parse(localStorage.getItem('tol.lab.mem'));for(const k in m)m[k].due-=2*864e5;localStorage.setItem('tol.lab.mem',JSON.stringify(m))}"); go(pg, '#/lab/basics'); T('comes back the next day', 'Bugün 5 tekrar' in pg.inner_text('.pt-now')); go(pg, '#/lab/memo'); T('and only there', 'tekrar var' not in pg.inner_text('.pt-now'))
     # questions with new numbers
     go(pg, '#/lab/basics/set?s=c2'); pg.click('text=10 soru çöz'); pg.wait_for_selector('.lb-q'); T('fresh questions', '1 / 10' in pg.inner_text('.lb-top')); go(pg, '#/lab/basics/set?s=c2'); T('topics linked', pg.locator('.pt-now a[href^="#/lab/s/"]').count() == 3)

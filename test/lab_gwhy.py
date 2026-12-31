@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Greek atlas on phones and desktop: every step has a sentence, symbols are listed, nothing is cut off."""
+import ui20
 import sys, re
 from playwright.sync_api import sync_playwright
 U = 'file:///home/claude/trader-math-options-lab/dist/index.html'; ok = 0; bad = 0; OUT = sys.argv[1] if len(sys.argv) > 1 else None

@@ -1,3 +1,4 @@
+import ui20
 import json,re
 from playwright.sync_api import sync_playwright as P
 U='file:///home/claude/trader-math-options-lab/dist/index.html'
@@ -18,7 +19,7 @@ with P() as p:
         T('errors',not g.er,g.er)
     g=page(1366,1000,'tr')
     # smart session: 60 questions with a simulated learner, mixed answers
-    g.evaluate("document.querySelector('.st-lv')"); g.goto(U+'#/lab/work'); g.wait_for_timeout(100); g.click('text=60 dk'); g.click('#plan-start'); g.wait_for_timeout(150)
+    g.evaluate("document.querySelector('.st-lv')"); g.goto(U+'#/lab/plan'); g.wait_for_timeout(100); g.click('text=60 dk'); g.click('.lb-plan .st-go'); g.wait_for_timeout(150)
     forms={}; why={}; n=0
     for i in range(90):
         if not g.locator('.lb-q').count(): break
