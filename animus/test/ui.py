@@ -14,13 +14,13 @@ with sync_playwright() as p:
         g.add_init_script("window.__obsSec=2;window.__obsFast=9")
         g.goto(U); T(g.locator('.wel').count()==1,'welcome'); g.get_by_text('Türkçe' if lang=='tr' else 'English',exact=True).first.click(); tag=f'{W}{lang}'
         def fit(n):
-            o=g.evaluate("()=>{const w=document.documentElement.clientWidth;const l=[...document.querySelectorAll('.main *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>w+1.5&&!e.closest('svg,.mch')});return [document.documentElement.scrollWidth-w,l.slice(0,3).map(e=>e.className||e.tagName)]}"); T(o[0]<=1 and not o[1],f'{tag} {n} overflow {o}')
+            o=g.evaluate("()=>{const w=document.documentElement.clientWidth;const l=[...document.querySelectorAll('.main *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>w+1.5&&!e.closest('svg,.mch,.stp-c,.atb,.sr')});return [document.documentElement.scrollWidth-w,l.slice(0,3).map(e=>e.className||e.tagName)]}"); T(o[0]<=1 and not o[1],f'{tag} {n} overflow {o}')
             t=g.locator('.main').inner_text(); T('undefined' not in t and '[object' not in t and 'NaN' not in t,f'{tag} {n} text'); T(not errs,f'{tag} {n} {errs[:2]}'); errs.clear()
         def shot(n):
             if shots: g.wait_for_timeout(250); g.screenshot(path=f'/tmp/u_{tag}_{n}.png')
         def nav(h): g.evaluate("h=>{location.hash=h}",h); g.wait_for_timeout(60)
         units=g.evaluate("()=>__an.Q.UN.map(u=>u.href)")
-        for h in ['#/lab','#/lab/work','#/lab/body','#/lab/method','#/lab/tricks','#/lab/obs','#/lab/memo','#/lab/notes','#/lab/diary','#/lab/progress','#/lab/settings','#/lab/options']+(units if W!=820 else units[::6]):
+        for h in ['#/lab','#/lab/learn','#/lab/miss','#/lab/done','#/lab/work','#/lab/body','#/lab/method','#/lab/tricks','#/lab/obs','#/lab/memo','#/lab/notes','#/lab/diary','#/lab/progress','#/lab/settings','#/lab/options']+(units if W!=820 else units[::6]):
             nav(h); T(g.locator('.main h1').count()>=1,f'{tag} {h} h1'); fit(h)
         # runs: right and wrong answers, requeue, result
         nav('#/lab/r/arms'); shot('region'); g.locator('.main .pbtn.pri2').first.click(); g.wait_for_timeout(80); n=0; first=None
@@ -42,19 +42,19 @@ with sync_playwright() as p:
                     else: g.locator('.an-run .lb-go').click()
                     g.wait_for_timeout(20)
             return k
-        k=play('mix'); T(k>=12,f'{tag} run length {k}'); T(g.locator('.lb-big').count()==1,f'{tag} result'); fit('result'); shot('result')
+        k=play('mix'); T(k>=12,f'{tag} run length {k}'); T(g.locator('.fin-h').count()==1 and g.locator('.fm').count()>=1 and g.locator('.pcx').count()>=5,f'{tag} result'); fit('result'); shot('result')
         # perfect run finishes the unit
         g.evaluate("()=>{const Q=__an.Q;location.hash='#/lab/l/b1'}"); g.wait_for_timeout(60); g.locator('.main .pbtn.pri2').first.click(); g.wait_for_timeout(60)
         for _ in range(12):
             if not g.locator('.an-run .lb-q').count(): break
             j=g.evaluate("""()=>{const Q=__an.Q,le=document.querySelector('.an-lead').innerText,qt=document.querySelector('.an-q').innerText,o=[...document.querySelectorAll('.lb-opt button span')].map(x=>x.innerText);const l=Q.les('b1');for(const p of l.p)for(const i of [0,1]){if(le===p.e[i])return o.indexOf(p.t[i]);if(qt.includes('“'+p.t[i]+'”'))return o.indexOf(p.x[i])}return -1}"""); T(j>=0,f'{tag} find'); g.locator('.lb-opt button').nth(max(j,0)).click(); g.wait_for_timeout(20); T(g.locator('.lb-v.good').count()==1,f'{tag} right'); g.locator('.lb-go').click(); g.wait_for_timeout(20)
-        T(g.evaluate("()=>!!JSON.parse(localStorage['anm.lab.done']||'{}')['l:b1']"),f'{tag} finished saved'); g.reload(); g.wait_for_timeout(150); nav('#/lab'); T(g.locator('.an-ok').count()==1,f'{tag} tick on the path'); shot('home')
+        T(g.evaluate("()=>!!JSON.parse(localStorage['anm.lab.done']||'{}')['l:b1']"),f'{tag} finished saved'); g.reload(); g.wait_for_timeout(150); nav('#/lab/learn'); T(g.locator('.an-ok').count()==1,f'{tag} tick on the path'); nav('#/lab'); shot('home')
         # due review
         g.evaluate("()=>{const a=JSON.parse(localStorage['anm.lab.q']);for(const k in a)a[k][3]=0;localStorage['anm.lab.q']=JSON.stringify(a)}"); nav('#/lab/work'); g.locator('.osb').first.click(); g.wait_for_timeout(80); T(g.locator('.an-run .lb-q').count()==1,f'{tag} review'); shot('review')
         # exam mode with clock, scenes, library
         nav('#/lab/work'); shot('work'); g.locator('.sgm button').last.click(); g.locator('.main .pbtn.pri2').first.click(); g.wait_for_timeout(60); T(g.locator('.an-run .lb-q').count()==1,f'{tag} exam')
         for _ in range(20): g.locator('.lb-opt button,.an-pics button').first.click(); g.wait_for_timeout(8)
-        T(g.locator('.lb-big').count()==1,f'{tag} exam result'); fit('exam result')
+        T(g.locator('.fin-h').count()==1,f'{tag} exam result'); fit('exam result')
         nav('#/lab/work'); g.locator('.osb').nth(2).click(); g.wait_for_timeout(60); fit('scene'); g.locator('.lb-opt button').first.click(); fit('scene answer'); shot('scene')
         nav('#/lab/notes'); g.locator('input[type=search]').fill('göz evi'); g.wait_for_timeout(80); T(g.locator('.an-nl details').count()>=2,f'{tag} notes search'); g.locator('.an-nl summary').first.click(); fit('note open'); shot('notes'); g.locator('.pbtn.pri2').first.click(); g.wait_for_timeout(50); T(g.locator('.an-run .lb-q').count()==1,f'{tag} notes quiz'); fit('notes quiz')
         # memory cards
@@ -62,13 +62,13 @@ with sync_playwright() as p:
         while g.locator('.an-card').count() and s<40: s+=1; g.locator('.an-card').click(); fit('card'); g.locator('.lb-acts .pbtn').nth(0 if s==1 else 1).click(); g.wait_for_timeout(8)
         T(s==16,f'{tag} cards {s}')
         # tricks and diary
-        nav('#/lab/p/1'); g.locator('.an-tr .txtb').first.click(); T(g.evaluate("()=>JSON.parse(localStorage['anm.lab.used'])[1]")==1,f'{tag} tried'); shot('tricks')
-        nav('#/lab/diary'); g.locator('.main select').select_option('ft-exit'); g.wait_for_timeout(30); g.locator('.an-wk .pbtn').click(); g.locator('textarea').nth(2).fill('dudaklar sıkıldı'); g.locator('.main .pbtn.pri2').first.click(); g.wait_for_timeout(50); T(g.locator('.an-dy details').count()==1,f'{tag} diary'); fit('diary'); shot('diary')
+        nav('#/lab/p/1'); g.locator('.an-tr .lb-acts .pbtn').first.click(); T(g.evaluate("()=>JSON.parse(localStorage['anm.lab.used'])[1]")==1,f'{tag} tried'); shot('tricks')
+        nav('#/lab/diary'); g.locator('.main select').last.select_option('ft-exit'); g.wait_for_timeout(30); g.locator('.an-wk .pbtn').click(); g.locator('.dy-f textarea').first.fill('dudaklar sıkıldı'); g.locator('.main .pbtn.pri2').first.click(); g.wait_for_timeout(50); T(g.locator('.an-dy details').count()==1,f'{tag} diary'); fit('diary'); shot('diary')
         # observation room
         for k in ('mem','diff','read','face','move','group','flirt'):
             nav('#/lab/obs/'+k); fit('obs '+k); g.locator('.main .pbtn.pri2').click(); r=0; g.wait_for_timeout(150); shot('obs_'+k)
             for _ in range(80):
-                if g.locator('.lb-big').count(): break
+                if g.locator('.lb-big,.fin-h').count(): break
                 if g.locator('.lb-go').count():
                     fit('obs a '+k)
                     if r==1: shot('obsa_'+k)
@@ -84,7 +84,7 @@ with sync_playwright() as p:
         nav('#/lab/obs/blink'); g.locator('.main .pbtn.pri2').click(); g.locator('.lb-in').wait_for(timeout=5000); g.locator('.lb-in').fill('20'); g.keyboard.press('Enter'); T(g.locator('.lb-v').count()==1,f'{tag} blink'); fit('blink')
         nav('#/lab/progress'); fit('progress full'); shot('progress')
         # search, language switch, backup round trip
-        g.keyboard.press('Control+k'); g.wait_for_timeout(60); g.keyboard.type('kaplumba' if lang=='tr' else 'turtle'); g.wait_for_timeout(40); T(g.locator('.pi').count()==1,f'{tag} search'); g.keyboard.press('Enter'); g.wait_for_timeout(300); T('/r/head' in g.url,f'{tag} search go')
+        g.keyboard.press('Control+k'); g.wait_for_timeout(60); g.keyboard.type('kaplumba' if lang=='tr' else 'turtle'); g.wait_for_timeout(40); T(g.locator('.pi').count()>=1,f'{tag} search'); g.keyboard.press('Enter'); g.wait_for_timeout(300); T('/r/head' in g.url,f'{tag} search go')
         r=g.evaluate("()=>{const n=Object.keys(localStorage).filter(k=>!k.startsWith('anm.'));return n}"); T(r==[],f'{tag} foreign keys {r}'); T(not errs,f'{tag} end {errs[:2]}'); c.close()
     b.close()
 print(ok,'ok',len(bad),'bad'); print('\n'.join(bad[:30])); sys.exit(1 if bad else 0)

@@ -1,6 +1,6 @@
 {
   "name": "animus",
-  "version": "1.4.0",
+  "version": "1.6.0",
   "private": true,
   "description": "Animus - private trainer for body language, reading people and conversation (Eray). Packages are installed once, in the folder above.",
   "scripts": { "build": "node build.mjs --min && cp dist/index.html www/index.html", "test": "sh test/run_engine.sh" },

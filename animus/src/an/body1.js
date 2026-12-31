@@ -90,7 +90,7 @@ The nose closes the door. | Burun kapıyı kapatır.
 @f-contempt head {"mouth":"smirk","eyes":"narrow"}
 Contempt | Küçümseme
 Only one corner of the mouth tightens and rises. | Ağzın yalnız bir köşesi gerilip kalkar.
-Feeling better or cleverer than the other. | Karşısındakinden üstün ya da akıllı hissetme.
+Feeling better or cleverer than the other. | Karşısındakinden üstün ya da daha akıllı hissetme.
 A crooked smile can be a habit, or shyness. | Çarpık gülüş alışkanlık ya da utangaçlık olabilir.
 Is it always there, or only after one sentence? | Hep mi var, yoksa yalnız bir cümleden sonra mı geldi?
 One corner looks down on two. | Tek köşe, ikisine tepeden bakar.
