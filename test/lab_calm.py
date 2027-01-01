@@ -37,7 +37,7 @@ with P() as p:
     now=g.evaluate('Date.now()'); D=86400000; g=page(1366,860,'tr',{'lab.mem':{'f3/4>':{'b':3,'n':5,'c':5,'t':now-D,'ms':900,'due':now+9*D},'s17<':{'b':1,'n':1,'c':0,'t':now-9*D,'ms':900,'due':now-D}},'lab.pp':{'sq12':[4,now-2*D,6,6,1500],'rt17':[4,now-D,6,6,1500],'sq73':[5,now,9,9,900]}})
     m,q=ls(g,'lab.mem'),ls(g,'lab.pp'); T('fraction known in PROP',q['frf3/4'][0]==3,q); T('square known in Ezber',m['s12>']['b']==4,m); T('fresher one wins',m['s17<']['b']==4 and m['s17<']['n']==6); T('others stay',q['sq73'][0]==5 and m['f3/4>']['b']==3)
     # goal, daily round, level test
-    g=page(1366,860); g.click('.td-gl button:has-text("Opsiyon")'); g.wait_for_timeout(100); T('goal kept',ls(g,'lab.goal')=='opt'); go(g,'/learn'); T('order follows the goal','Bölüm 6' in g.inner_text('.pt-now'),g.inner_text('.pt-now')); 
+    g=page(1366,860); g.click('.td-gl button:has-text("Opsiyon")'); g.wait_for_timeout(100); T('goal kept',ls(g,'lab.goal')=='opt'); go(g,'/learn'); T('order follows the goal','Bölüm 7' in g.inner_text('.pt-now'),g.inner_text('.pt-now')); 
     for gl in ('prop','opt','fast',''):
         g.evaluate("g=>localStorage.setItem('tol.lab.goal',JSON.stringify(g))",gl); go(g,'/learn'); go(g,''); g.click('#day-start'); g.wait_for_selector('.lb-q'); lab=set(); n=0
         for i in range(60):
@@ -55,7 +55,7 @@ with P() as p:
         it=g.evaluate("(()=>{const r=JSON.parse(localStorage['tol.lab.run']);return r.place.at})()"); S0.add(it); g.locator('.q-k').click(); g.wait_for_timeout(40)
     T('a miss goes to the next chapter',g.locator('.qr').count()==1 and len(S0)>=9,S0); T('nothing skipped after misses',ls(g,'lab.plc')['done']==[])
     # tabs, rules, formulas, settings, search
-    go(g,'/be'); T('one tab at a time',vis(g,'.tab-p')==1 and vis(g,'.cg-big>div')==3,vis(g,'.cg-big>div')); go(g,'/rules'); T('rules folded',vis(g,'.lb-rl>div')==0 and g.locator('.rl-s').count()==11); g.locator('.rl-s>summary').first.click(); T('one part open',vis(g,'.lb-rl>div')==27,vis(g,'.lb-rl>div'))
+    go(g,'/be'); T('one tab at a time',vis(g,'.tab-p')==1 and vis(g,'.cg-big>div')==3,vis(g,'.cg-big>div')); go(g,'/rules'); T('rules folded',vis(g,'.lb-rl>div')==0 and g.locator('.rl-s').count()==12); g.locator('.rl-s>summary').first.click(); T('one part open',vis(g,'.lb-rl>div')==27,vis(g,'.lb-rl>div'))
     go(g,'/formulas'); g.fill('.af input','vega'); g.wait_for_timeout(100); x=g.inner_text('.af-c'); T('one search over all lists',int(re.search(r'Greekler (\d+)',x)[1])>=1 and int(re.search(r'Dersler (\d+)',x)[1])>=1 and int(re.search(r'Kafadan (\d+)',x)[1])>=1,x)
     go(g,'/settings'); T('short settings',vis(g,'.main .fld')<=12,vis(g,'.main .fld')); g.evaluate("window.__tmHandlers.palette()"); g.keyboard.type('vega'); T('search in groups',g.locator('.pal .pg-h').count()>=3); g.keyboard.press('Escape'); T('no errors at the end',not g.er,g.er[:3])
     # a backup carries the new records

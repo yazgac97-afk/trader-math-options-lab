@@ -2,13 +2,13 @@ import { S, L, LL, h, clear, store } from './core.js';
 import { CSS } from './style.js'; import { CSS2 } from './style2.js'; import { SIMPLE_CSS } from './simplecss.js';
 import { applyPrefs, useTheme, THEMES } from './prefs.js'; import { mathify } from './tex.js';
 import { initKeys, onKey, setContext, getContext, shortcutPanel, confirmDlg, dialog } from './keys.js';
-import { SNIP_CSS } from './snip.js'; import { on, applyOpts, optionsPage, OPT_CSS } from './opt.js';
+import { SNIP_CSS } from './snip.js'; import { STORY_CSS } from './lab/story.js'; import { CFIG_CSS } from './lab/cfig.js'; import { on, applyOpts, optionsPage, OPT_CSS } from './opt.js';
 import { mountAi, setAiContext, openAi, askAi, aiOpen, closeAi, askArea, closeArea } from './ai.js'; import { copyEl } from './clip.js'; import { initZoom } from './zoom.js';
 import { initLab, labRoute, labCtx, labNote, labMod, labItems, LAB_CSS } from './lab/index.js'; import { saveNote, fromPage } from './lab/notes.js'; import { openMis } from './lab/state.js'; import { build, show } from './lab/run.js'; import { byId } from './lab/skills.js';
 import { MD_CSS } from './aimd.js'; import { CALM_CSS, CALM2 } from './calm.js'; import { crumbs, rail, seen, GUIDE_CSS } from './guide.js'; import { qreset, initTidy, setKey } from './qui.js'; import { keyOf } from './lab/summat.js'; import { unify } from './lab/prop/pmem.js';
 import { togglePad, closePad, padOpen, padButton, setPadCtx, PAD_CSS } from './lab/pad.js';
 import { initKpad, hide as hideKp, kpOpen, KP_CSS } from './lab/kpad.js'; import { initShell, groupTabs, sidebar, palette, closeDrawer, toggleSide, appSettings, welcome, SHELL_CSS } from './shell.js';
-document.head.appendChild(h('style', CSS + CSS2 + SIMPLE_CSS + LAB_CSS + SHELL_CSS + SNIP_CSS + OPT_CSS + PAD_CSS + KP_CSS + MD_CSS + CALM_CSS + CALM2 + GUIDE_CSS)); document.documentElement.dataset.theme = S.theme; document.documentElement.dataset.density = S.density; if (!THEMES.some((t) => t[0] === S.theme)) useTheme('tradermath'); applyPrefs(); document.body.classList.add('simple'); applyOpts();
+document.head.appendChild(h('style', CSS + CSS2 + SIMPLE_CSS + LAB_CSS + SHELL_CSS + SNIP_CSS + OPT_CSS + PAD_CSS + KP_CSS + MD_CSS + CALM_CSS + CALM2 + GUIDE_CSS + STORY_CSS + CFIG_CSS)); document.documentElement.dataset.theme = S.theme; document.documentElement.dataset.density = S.density; if (!THEMES.some((t) => t[0] === S.theme)) useTheme('tradermath'); applyPrefs(); document.body.classList.add('simple'); applyOpts();
 const app = h('div#app'); document.body.appendChild(app);
 export function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
 // back and "save to notebook" on every page except the first one

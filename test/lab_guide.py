@@ -37,6 +37,6 @@ with P() as p:
         g.click('.qk-f .txtb')
     r=g.locator('.qk-o .no').count()==0; g.click('.qk-f .pbtn'); g.wait_for_timeout(80); T('right goes to the practice',g.get_attribute('.lb-les','data-k')==('3' if r else '2'))
     g.locator('.pt-st button').nth(3).click(); g.wait_for_timeout(200); T('summary on the last step',vis(g,'.mend .me-s')==1); T('steps kept',ls(g,'lab.stp')['m-mul']==4); go(g,''); go(g,'/s/m-mul'); T('ticks stay',g.locator('.pt-st .was').count()==3)
-    go(g,'/learn'); T('map of eleven',g.locator('.mp-c').count()==11 and g.locator('.mp-c.cur').count()==1); T('three stages',g.locator('.mp-s').count()==3)
+    go(g,'/learn'); T('map of twelve',g.locator('.mp-c').count()==12 and g.locator('.mp-c.cur').count()==1); T('three stages',g.locator('.mp-s').count()==3)
     g.evaluate("localStorage.setItem('tol.opt',JSON.stringify({'nav.path':0,'nav.toc':0,'nav.step':0,'home.rec':0,'home.week':0,'les.check':0}))"); g.reload(); g.wait_for_timeout(200); T('switched off: today',g.locator('.wk,.rcb').count()==0); go(g,'/s/m-mul'); T('switched off: lesson',g.locator('.crb,.rail,.rlm,.nbr,.qk').count()==0); T('no errors at the end',not g.er,g.er[:3])
 print(ok,'passed,',bad,'failed'); sys.exit(1 if bad else 0)

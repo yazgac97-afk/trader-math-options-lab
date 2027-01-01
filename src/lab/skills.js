@@ -1,4 +1,4 @@
-import './s1.js'; import './s2.js'; import './s3.js'; import './s5.js'; import './s4.js'; import './s6.js';
+import './s1.js'; import './s2.js'; import './s3.js'; import './s5.js'; import './s4.js'; import './s6.js'; import './cnt.js';
 export { SK, byId, make, P, n, pn, sg, LVL, GEN_VERSION } from './dsl.js';
 export const AC = [
   ['cards', ['Cards', 'Kartlar'], ['Totals, remaining decks, higher or lower, five-card hands.', 'Toplamlar, kalan deste, büyük-küçük, beş kartlık eller.']],

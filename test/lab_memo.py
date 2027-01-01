@@ -26,7 +26,7 @@ with sync_playwright() as p:
         if k == 'R': return t, str(round(int(v) ** .5))
         c = min((x for x in ALL), key=lambda x: (abs(float(x) - float(v)) > 6e-5, x.denominator)); return t, f'{c.numerator}/{c.denominator}'
     def ans(pg, s): pg.locator('.lb-in').fill(s); pg.keyboard.press('Enter')
-    pg = page(); go(pg, '#/lab'); pg.click('.side a:has-text("Hesap")'); T('Ezber is in the group', 'Ezber' in pg.inner_text('.ssb')); pg.click('.ssb a:has-text("Ezber")'); pg.wait_for_selector('.mm'); T('starts with new facts', '5 yeni bilgi' in pg.inner_text('.pt-now')); shot(pg, 'mm-home', full_page=True)
+    pg = page(); go(pg, '#/lab'); pg.click('.side a:has-text("Hesap")'); pg.wait_for_timeout(80); T('Ezber is in the group', 'Ezber' in pg.inner_text('.ssb'), (pg.url, pg.inner_text('.ssb'))); pg.click('.ssb a:has-text("Ezber")'); pg.wait_for_selector('.mm'); T('starts with new facts', '5 yeni bilgi' in pg.inner_text('.pt-now')); shot(pg, 'mm-home', full_page=True)
     pg.click('a:has-text("Yeni öğren")'); pg.wait_for_selector('.mm-t'); T('teaches first', '0.5' in pg.inner_text('.mm-f').replace('\n', '')); [pg.keyboard.press('Enter') for _ in range(4)]; shot(pg, 'mm-teach'); T('five shown', '5 / 5' in pg.inner_text('.lb-top')); pg.keyboard.press('Enter'); pg.wait_for_selector('.mm-q')
     ask = []; missed = None
     for i in range(40):

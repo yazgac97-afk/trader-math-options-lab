@@ -4,7 +4,7 @@ import * as E from './engine.js';
 import { byId, n, sg, P } from './skills.js';
 import { curves, payChart, normal } from './viz.js';
 import { fillR } from './tools.js';
-import { GREEKS, base } from './greeks.js';
+import { GREEKS, base } from './greeks.js'; import { reg } from './cfig.js';
 const pc = (x, d = 1) => (S.lang === 'tr' ? '%' : '') + n(x * 100, d) + (S.lang === 'tr' ? '' : '%');
 // sl: [key, label, min, max, step, unit]
 function frame(o, sl, view, note) { const out = h('div.fg-o'); const dr = () => { clear(out); put(out, view(o)); }; const rows = sl.map(([k, t, a, b, s, u = '']) => { const f = () => (u === '%' && S.lang === 'tr' ? '%' : '') + n(o[k]) + (u === '%' && S.lang === 'tr' ? '' : u); const v = h('b.mono', f()); const r = h('input.rng', { type: 'range', min: a, max: b, step: s, 'aria-label': LL(t), oninput: (e) => { o[k] = +e.target.value; v.textContent = f(); dr(); } }); r.value = o[k]; fillR(r); return h('div.fld', h('div.fl2.sbt', h('span', LL(t)), v), r); }); dr(); return h('div.fg', { 'data-nomath': '1' }, out, h('div.fg-s', rows), note ? h('p.sm3', LL(note)) : null); }
@@ -40,4 +40,5 @@ set(scale('move'), 's-16 s-hor s-mov v-rea o-rrw a-bnd'); set(scale(), 's-04 s-0
 for (const [k, l] of Object.entries({ delta: 'g-prm g-atm g-dst g-anc g-itm g-new gx-del gx-nam gx-uni o-spd x-del x-amt h-hdg h-net h-csh', gamma: 'g-gam gx-gam g-lnk g-fd gx-dir', vega: 'g-veg gx-veg v-spr o-vol o-qot', theta: 'g-the gx-the', rho: 'gx-rho', vanna: 'gx-van gx-sgn v-skw', vomma: 'gx-vom', charm: 'gx-cha', speed: 'gx-spd', zomma: 'gx-zom', color: 'gx-col', veta: 'gx-vet' })) set(greek(k), l);
 set(pnl(), 'g-ex h-att h-dg h-2nd v-crs'); set(pnl('hedge'), 'h-thm o-day o-reh h-two o-gth h-pth h-rv'); set(lever, 'g-ela o-lev'); set(risk, 'o-siz'); set(term(0), 'v-fwd'); set(term(1), 'v-evt o-aft'); set(smile, 'v-smi'); set(corr, 'v-bas p-cor k-var'); set(fwd(1), 'x-fwd x-car'); set(dist(), 'a-dig a-fly a-ame'); set(dist('touch'), 'a-tch');
 set(dice, 'd-two d-thr d-cond'); set(binom, 'y-exa y-atl y-mom d-atl d-exa y-geo y-maj'); set(bayes, 'p-bay y-bay e-adv p-tot'); set(norm, 'p-nor f-nor'); set(edge, 'e-edge e-dec k-cmm'); set(kelly, 'e-kel k-dkl');
+reg({ set, frame, facts, bars });
 export const hasFig = (id) => !!M[id]; export const fig = (id) => (M[id] ? M[id]() : null); void byId;
