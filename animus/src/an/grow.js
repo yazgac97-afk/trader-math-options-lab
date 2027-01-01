@@ -23,5 +23,5 @@ export function best() { const d = Object.keys(store.get('lab.days', {})).sort()
 export function since(days) { const H = store.get('lab.hist', {}), key = Q.day(Date.now() - days * D); const k = Object.keys(H).filter((x) => x <= key).sort().at(-1); const now = H[Q.day()] || [0, 0, 0], old = k ? H[k] : [0, 0, 0]; return now.map((x, i) => x - old[i]); }
 /** lessons that are fading: known once, due again */
 export const fading = () => { const m = {}; for (const k of Q.due()) { const q = k.split(':'); const u = q[0] === 's' ? 'r:' + Q.SIG[q[1]]?.reg : q[0] === 'l' ? 'l:' + q[1] : q[0] === 't' ? 'p:' + Q.partOf(+q[1]) : null; if (u) m[u] = (m[u] || 0) + 1; } return Object.entries(m).sort((a, b) => b[1] - a[1]); };
-const M = [['sig', [1, 10, 25, 50, 75, 98]], ['tr', [1, 10, 30, 60, 92]], ['les', [1, 5, 10, 25, 40, 51]], ['streak', [3, 7, 14, 30, 60]]];
+const M = [['sig', [1, 10, 25, 50, 75, 98]], ['tr', [1, 10, 30, 60, 92]], ['les', [1, 5, 10, 25, 40, 51, 63]], ['streak', [3, 7, 14, 30, 60]]];
 export function stones() { const t = totals(), v = { sig: t.sig, tr: t.tr, les: t.les, streak: best() }; return M.map(([k, l]) => { const next = l.find((x) => x > v[k]); return { k, v: v[k], next: next ?? null, last: [...l].reverse().find((x) => x <= v[k]) || 0, got: l.filter((x) => x <= v[k]).length, n: l.length }; }); }

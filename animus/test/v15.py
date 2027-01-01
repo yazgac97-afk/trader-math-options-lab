@@ -28,7 +28,7 @@ with sync_playwright() as p:
         T(tag+'areas',(g.locator('.bb a').count()==6 and g.locator('.bb').is_visible()) if W<=900 else g.locator('.side .sgt').count()==4,g.locator('.side .sgt').count())
         if W<=900:
             for i,h in enumerate(['/lab/learn','/lab/work','/lab/obs','/lab/ai','/lab/progress']): g.locator('.bb a').nth(i+1).click(); g.wait_for_timeout(120); T(tag+'bar '+h,url()==h and g.locator('.bb a.on').count()==1,url())
-            nav('#/lab/learn'); T(tag+'tabs',g.locator('.atb a').count()==5 and g.locator('.atb').is_visible()); g.locator('.atb a').nth(3).click(); g.wait_for_timeout(120); T(tag+'tab goes',url()=='/lab/tricks')
+            nav('#/lab/learn'); T(tag+'tabs',g.locator('.atb a').count()==6 and g.locator('.atb').is_visible()); g.locator('.atb a').nth(3).click(); g.wait_for_timeout(120); T(tag+'tab goes',url()=='/lab/tricks')
             T(tag+'AI button not over the text',not g.locator('.ai-bub').is_visible())
         # plan: stable, ticks
         nav('#/lab'); n1=g.locator('.pln-l b').all_inner_texts(); T(tag+'plan',3<=len(n1)<=8,n1); g.reload(); g.wait_for_timeout(200); T(tag+'plan stays',g.locator('.pln-l b').all_inner_texts()==n1); g.locator('.pln .sgm button').first.click(); a=g.locator('.pln-l b').count(); g.locator('.pln .sgm button').last.click(); z=g.locator('.pln-l b').count(); T(tag+'plan by minutes',a<z,(a,z)); T(tag+'nothing done yet',g.locator('.pln-l .ok').count()==0)
