@@ -20,10 +20,11 @@ jobs:
       - name: Signed APK of this version
         run: |
           VER=$(node -p "require('./quantum/package.json').version"); echo "VER=$VER" >> "$GITHUB_ENV"
-          git fetch --depth 1 origin apk && git show "FETCH_HEAD:Quantum-from-Zero-$VER.apk" > Quantum-signed.apk || { echo "::error::Quantum-from-Zero-$VER.apk is not on the branch apk"; exit 1; }
+          git fetch --depth 1 origin apk; git show "FETCH_HEAD:Quantum-from-Zero-2.1.0.apk" > Quantum-old.apk || rm -f Quantum-old.apk
+          git show "FETCH_HEAD:Quantum-from-Zero-$VER.apk" > Quantum-signed.apk || { echo "::error::Quantum-from-Zero-$VER.apk is not on the branch apk"; exit 1; }
       - name: The APK holds the app built from this source
         run: |
-          cd quantum && (cd lab && npm ci && npm test && npm run build) && git diff --exit-code base/www/lab.js
+          cd quantum && (cd lab && npm ci && npm test && npm run build) && git diff --exit-code base/www/lab.js && (cd app && npm ci)
           python3 tools/fix1.py && python3 tools/pics.py && python3 tools/build.py --strict
           for f in $(cd out/app/www && find . -type f); do unzip -p ../Quantum-signed.apk "assets/www/${f#./}" | cmp - "out/app/www/$f"; done
       - run: |
@@ -48,4 +49,4 @@ jobs:
           cp Quantum-signed.apk "Quantum-from-Zero-$VER.apk"
           gh release delete quantum --repo "$REPO" --yes --cleanup-tag || true
           gh release create quantum "Quantum-from-Zero-$VER.apk" --repo "$REPO" --target "${{ github.sha }}" --latest=false --title "Quantum from Zero $VER — Android" \
-            --notes "Quantum from Zero $VER, Android APK. 51 adet 3B interaktif sahne, 168 ders, her derste sezgi bölümü, hepsi Türkçe ve İngilizce. Telefonda Quantum-from-Zero-$VER.apk dosyasını indirip aç. Dersler internetsiz çalışır; ilerleme telefonda kalır. Yeni sürümler bunun üzerine kurulur. Kişisel kullanım içindir."
+            --notes "Quantum from Zero $VER, Android APK. 15 destede 1604 tekrar kartı (formül, element, kabuk, orbital, parçacık, işaret, sabit), her seferinde yeni sayılı 98 hesap konusu, periyodik tablo, 168 ders ve 51 adet 3B sahne; Türkçe ve İngilizce. Telefonda Quantum-from-Zero-$VER.apk dosyasını indirip aç. Dersler internetsiz çalışır; ilerleme telefonda kalır. Yeni sürümler bunun üzerine kurulur. Kişisel kullanım içindir."
